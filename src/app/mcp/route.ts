@@ -1,6 +1,8 @@
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { buildMcpServer } from "@/lib/mcp/server";
 import { isBearerAuthorized, safeEqual, MCP_TOKEN_ENV, MCP_URL_TOKEN_ENV } from "@/lib/mcp/auth";
+import { resolveMcpAccount } from "@/lib/mcp/account";
+import { runAsUser } from "@/lib/auth/request-user";
 
 // Prisma and node:crypto need the Node.js runtime; MCP exchanges are never
 // cached.
@@ -36,7 +38,15 @@ async function handle(request: Request): Promise<Response> {
   if (!authorized) {
     return authError(401, "Unauthorized");
   }
-  return handler.fetch(request);
+
+  // The token names an account; every tool call then runs as that account, so
+  // the MCP server can never reach another user's rows.
+  const account = await resolveMcpAccount();
+  if (!account.ok) {
+    return authError(409, account.reason);
+  }
+
+  return runAsUser(account.account, () => handler.fetch(request));
 }
 
 export async function GET(request: Request): Promise<Response> {

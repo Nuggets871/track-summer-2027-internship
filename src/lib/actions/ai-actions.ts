@@ -17,7 +17,7 @@ import { buildCvFromProfile } from "@/lib/cv-from-profile";
 import { normalizeCvContent, parseCvContent, type CvContent } from "@/lib/cv-content";
 import { selectRelevantCvContent } from "@/lib/cv-selection";
 import { logActivity } from "@/lib/data/activity";
-import { awardXp, applicationKey } from "@/lib/progress/award";
+import { awardXp } from "@/lib/progress/award";
 
 async function buildProfileSummary() {
   const profile = await getProfile();

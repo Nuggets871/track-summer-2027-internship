@@ -417,15 +417,18 @@ Le projet inclut un `Dockerfile`, un `docker-compose.yml` prévu pour le réseau
 Traefik externe `web`, et un script `deploy.sh`. En production, la base SQLite
 et les documents uploadés sont conservés dans des volumes Docker nommés.
 
-Avant le premier lancement, créez un fichier `.env` sur le serveur avec une
-entrée Basic Auth générée par `htpasswd` (ne commitez jamais ce fichier) :
+Avant le premier lancement, créez un fichier `.env` sur le serveur (ne
+commitez jamais ce fichier) avec l'adresse publique et, pour les emails, les
+clés Mailjet :
 
 ```bash
-htpasswd -nbB candidate 'un-mot-de-passe-fort'
+APP_URL="https://track-internship.christopher-bondier.com"
+MAILJET_API_KEY="..."
+MAILJET_SECRET_KEY="..."
+MAILJET_FROM_EMAIL="noreply@christopher-bondier.com"
 ```
 
-Copiez la ligne produite dans `.env` sous la forme
-`BASIC_AUTH_USERS='candidate:$2y$...'`, puis lancez :
+Puis lancez :
 
 ```bash
 FORCE_DEPLOY=1 ./deploy.sh
@@ -433,10 +436,16 @@ FORCE_DEPLOY=1 ./deploy.sh
 
 Le conteneur exécute automatiquement `prisma migrate deploy` avant de démarrer
 Next.js. Le service n'ouvre aucun port hôte : toutes les requêtes passent par
-Traefik, qui applique HTTPS et l'authentification à l'ensemble du sous-domaine.
+Traefik, qui applique HTTPS.
 
-> L'authentification applicative n'existe pas : le Basic Auth Traefik est la
-> seule barrière en production. Ne déployez pas l'app sans lui.
+> La connexion se fait dans l'application, compte par compte : chaque
+> utilisateur a son propre espace, strictement séparé. Le Basic Auth Traefik a
+> été retiré. Le point `/mcp` garde son propre jeton (`MCP_AUTH_TOKEN` ou
+> `MCP_URL_TOKEN`), car ChatGPT ne peut pas envoyer de cookie de session.
+>
+> Sans clés Mailjet, l'application fonctionne quand même : les liens de
+> vérification et de réinitialisation s'affichent à l'écran au lieu d'être
+> envoyés, et l'adresse est considérée comme vérifiée à l'inscription.
 
 ### Lettre de motivation de référence en production
 

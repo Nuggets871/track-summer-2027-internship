@@ -7,10 +7,14 @@ recherche de stage depuis l'extérieur : ajouter et lister des offres, mais auss
 consigner une note, et **déclencher la génération du CV et de la lettre** — sans
 jamais exposer la base de données.
 
-Tous les outils travaillent dans le **profil actif** de l'application : les
-pistes, opportunités et le profil candidat renvoyés sont ceux de cet espace de
-travail. Changer de profil dans l'interface change donc aussi ce que voit
-ChatGPT, sans paramètre supplémentaire.
+Tous les outils travaillent sur **un compte précis**, celui auquel le jeton est
+rattaché : les pistes, opportunités et le profil candidat renvoyés sont ceux de
+ce compte, et jamais ceux d'un autre. Le jeton ne donne accès à rien d'autre.
+
+Le compte se choisit avec `MCP_USER_EMAIL` (voir la section Authentification).
+Sans cette variable, l'endpoint n'accepte de travailler que si la base ne
+contient qu'un seul compte ; s'il y en a plusieurs, il refuse de deviner et
+répond 409, plutôt que de risquer d'exposer les données de quelqu'un d'autre.
 
 L'implémentation s'appuie sur le SDK officiel
 [`@modelcontextprotocol/server`](https://www.npmjs.com/package/@modelcontextprotocol/server)
@@ -94,10 +98,18 @@ En production, l'URL est :
 https://track-internship.christopher-bondier.com/mcp
 ```
 
-Le routeur Traefik dédié (`track-internship-mcp`) contourne volontairement le
-Basic Auth pour `/mcp` : ChatGPT ne peut pas envoyer à la fois le Basic Auth et
-son jeton. La protection repose donc entièrement sur `MCP_URL_TOKEN` (clé en
-URL) et/ou `MCP_AUTH_TOKEN` (header).
+Le routeur Traefik dédié (`track-internship-mcp`) est séparé du routeur
+principal. La connexion au site se fait par compte, avec un cookie de session
+que ChatGPT ne peut pas envoyer ; `/mcp` a donc son propre jeton, et sa
+protection repose entièrement sur `MCP_URL_TOKEN` (clé en URL) et/ou
+`MCP_AUTH_TOKEN` (header).
+
+Ajoutez `MCP_USER_EMAIL` avec l'adresse du compte auquel ce jeton appartient :
+
+```bash
+MCP_AUTH_TOKEN="..."          # openssl rand -hex 32
+MCP_USER_EMAIL="vous@exemple.com"
+```
 
 ## 3. Connecter ChatGPT
 
