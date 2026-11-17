@@ -9,8 +9,8 @@ import { generateSecret } from "@/lib/auth/password";
 import { hashSecret } from "@/lib/auth/tokens";
 import { createSession, destroySession, destroyAllSessions, getSessionUser } from "@/lib/auth/session";
 import { consume, clearLimit, clientKey, LIMITS } from "@/lib/auth/rate-limit";
-import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/email/templates";
-import { isEmailConfigured } from "@/lib/email/mailer";
+import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/email/mailer";
+import { isEmailConfigured } from "@/lib/email/config";
 
 /**
  * Sign-up, sign-in and password recovery.
@@ -118,12 +118,10 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   const verifySecret = await issueToken(user.id, "VERIFY_EMAIL", 24 * 60 * 60 * 1000);
   const verifyUrl = appUrl(`/verifier-email?token=${verifySecret}`);
   const result = await sendVerificationEmail(email, verifyUrl);
-  if (!result.sent) {
-    // No inbox to check before Mailjet is configured: confirm on the spot so
-    // the first deploy is not stuck behind a banner forever.
-    if (!isEmailConfigured()) {
-      await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
-    }
+  if (result.status !== "sent" && !isEmailConfigured()) {
+    // No mail can leave yet: confirm on the spot so the first deploy is not
+    // stuck behind a banner forever.
+    await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
   }
 
   redirect("/");
@@ -201,7 +199,7 @@ export async function requestPasswordReset(_state: AuthState, formData: FormData
   const url = appUrl(`/nouveau-mot-de-passe?token=${secret}`);
   const result = await sendPasswordResetEmail(email, url);
 
-  if (!result.sent) {
+  if (result.status !== "sent") {
     return {
       notice,
       fallbackLink: { url, label: "Ouvrir le lien de réinitialisation" },
@@ -243,6 +241,6 @@ export async function resendVerification(): Promise<AuthState> {
   const secret = await issueToken(user.id, "VERIFY_EMAIL", 24 * 60 * 60 * 1000);
   const url = appUrl(`/verifier-email?token=${secret}`);
   const result = await sendVerificationEmail(user.email, url);
-  if (!result.sent) return { fallbackLink: { url, label: "Confirmer mon adresse maintenant" } };
+  if (result.status !== "sent") return { fallbackLink: { url, label: "Confirmer mon adresse maintenant" } };
   return { notice: "Email envoyé." };
 }

@@ -1,89 +1,136 @@
+import nodemailer, { type Transporter } from "nodemailer";
+import { readEmailConfig } from "@/lib/email/config";
+import { buildPasswordResetEmail, buildVerificationEmail } from "@/lib/email/templates";
+
 /**
- * Transactional email.
+ * Sending mail.
  *
- * Mailjet is the provider, configured entirely through environment variables
- * so no key ever reaches the database or the repository:
- *   MAILJET_API_KEY, MAILJET_SECRET_KEY, MAILJET_FROM_EMAIL, MAILJET_FROM_NAME
+ * Modelled on the mailer already running in nuggetskit, which is the most
+ * complete of the projects on this server:
+ * - `EMAIL_DRIVER=console` prints the message instead of sending it;
+ * - in development, `EMAIL_DEV_RECIPIENT` redirects every message to one
+ *   mailbox, with the real recipient named in the body;
+ * - reserved domains (example.com, .test...) are never delivered to;
+ * - a send failure is logged and swallowed: it must never break the sign-up
+ *   or the password reset that triggered it.
  *
- * When the keys are absent the app still works: sendEmail() reports that it
- * was not configured, and the caller shows the link on screen instead (see
- * src/lib/auth/actions.ts). That keeps local development and the first deploy
- * usable before the keys are in place.
+ * Nothing here throws to its caller: the result says what happened.
  */
 
-export type EmailMessage = {
+export type MailResult =
+  | { status: "sent" }
+  | { status: "console"; reason: "driver" | "not-configured" | "undeliverable" }
+  | { status: "failed"; error: string };
+
+export type OutgoingMail = {
   to: string;
   subject: string;
   text: string;
   html: string;
+  /** Set when a development redirect changed the actual recipient. */
+  intendedTo?: string;
 };
 
-export type SendResult = { sent: true } | { sent: false; reason: "not-configured" | "failed"; detail?: string };
+const RESERVED_DOMAINS = new Set(["example.com", "example.net", "example.org"]);
+const RESERVED_SUFFIXES = [".local", ".test", ".invalid", ".localhost"];
 
-const MAILJET_ENDPOINT = "https://api.mailjet.com/v3.1/send";
-
-type MailjetConfig = {
-  apiKey: string;
-  secretKey: string;
-  fromEmail: string;
-  fromName: string;
-};
-
-export function getMailjetConfig(): MailjetConfig | null {
-  const apiKey = process.env.MAILJET_API_KEY?.trim();
-  const secretKey = process.env.MAILJET_SECRET_KEY?.trim();
-  const fromEmail = process.env.MAILJET_FROM_EMAIL?.trim();
-  if (!apiKey || !secretKey || !fromEmail) return null;
-  return {
-    apiKey,
-    secretKey,
-    fromEmail,
-    fromName: process.env.MAILJET_FROM_NAME?.trim() || "Stage Copilot",
-  };
+/** Reserved domains (RFC 2606) never receive anything: no real mailbox is
+ * behind them, and test accounts must not leak mail to strangers. */
+export function isUndeliverable(email: string): boolean {
+  const at = email.lastIndexOf("@");
+  const domain = (at >= 0 ? email.slice(at + 1) : email).trim().toLowerCase();
+  return RESERVED_DOMAINS.has(domain) || RESERVED_SUFFIXES.some((suffix) => domain.endsWith(suffix));
 }
 
-export function isEmailConfigured(): boolean {
-  return getMailjetConfig() !== null;
+let transporter: Transporter | null = null;
+
+function getTransporter(): Transporter {
+  if (transporter) return transporter;
+  const config = readEmailConfig();
+  transporter = nodemailer.createTransport({
+    host: config.host ?? undefined,
+    port: config.port,
+    secure: config.secure,
+    auth: config.user && config.pass ? { user: config.user, pass: config.pass } : undefined,
+    // A slow relay must not hold a sign-up request open.
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 15_000,
+  });
+  return transporter;
 }
 
-export async function sendEmail(message: EmailMessage): Promise<SendResult> {
-  const config = getMailjetConfig();
-  if (!config) return { sent: false, reason: "not-configured" };
+/** Drops the cached connection, e.g. after a configuration change in tests. */
+export function resetTransporter(): void {
+  transporter = null;
+}
 
-  const auth = Buffer.from(`${config.apiKey}:${config.secretKey}`).toString("base64");
+function resolveRecipient(intended: string): { to: string; realRecipient: string | null } {
+  const config = readEmailConfig();
+  if (config.isProduction || !config.devRecipient) return { to: intended, realRecipient: null };
+  if (config.devRecipient.toLowerCase() === intended.toLowerCase()) return { to: intended, realRecipient: null };
+  return { to: config.devRecipient, realRecipient: intended };
+}
+
+function prefixSubject(subject: string): string {
+  return readEmailConfig().isProduction ? subject : `[DEV] ${subject}`;
+}
+
+/**
+ * Sends one message. Never throws: the caller's business action has already
+ * happened and must not be undone by a mail server being down.
+ */
+export async function sendMail(mail: OutgoingMail): Promise<MailResult> {
+  const config = readEmailConfig();
+  const { to, realRecipient } = resolveRecipient(mail.to);
+  const subject = prefixSubject(mail.subject);
+  const intended = realRecipient ?? undefined;
+
+  if (config.driver === "console") {
+    // Outside production the body is printed so the link can be followed
+    // without a mailbox. Never in production: it holds a one-time token.
+    if (!config.isProduction) {
+      console.log(
+        `\n[email:console] -> ${to}${intended ? ` (redirigé depuis ${intended})` : ""}\n  sujet : ${subject}\n  texte : ${mail.text.split("\n").filter(Boolean).slice(-3).join(" | ")}\n`,
+      );
+    }
+    return { status: "console", reason: config.host ? "driver" : "not-configured" };
+  }
+
+  if (isUndeliverable(to)) {
+    console.log(`[email] destinataire réservé, envoi ignoré : ${to}`);
+    return { status: "console", reason: "undeliverable" };
+  }
 
   try {
-    const response = await fetch(MAILJET_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${auth}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        SandboxMode: false,
-        Messages: [
-          {
-            From: { Email: config.fromEmail, Name: config.fromName },
-            To: [{ Email: message.to }],
-            Subject: message.subject,
-            TextPart: message.text,
-            HTMLPart: message.html,
-          },
-        ],
-      }),
-      // A slow provider must not hang a sign-up request.
-      signal: AbortSignal.timeout(10_000),
+    const info = await getTransporter().sendMail({
+      from: config.from,
+      to,
+      subject,
+      text: mail.text,
+      html: mail.html,
     });
-
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error("[email] Mailjet rejected the message:", response.status, detail.slice(0, 500));
-      return { sent: false, reason: "failed", detail: `HTTP ${response.status}` };
+    if (!config.isProduction) {
+      console.log(`[email] accepté par le serveur : ${String(info.response ?? "").split("\n")[0]}`);
     }
-
-    return { sent: true };
+    return { status: "sent" };
   } catch (error) {
-    console.error("[email] Mailjet request failed:", error instanceof Error ? error.message : error);
-    return { sent: false, reason: "failed", detail: "network" };
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[email] échec de l'envoi à ${to} : ${message}`);
+    return { status: "failed", error: message };
   }
+}
+
+/** Address verification. Returns whether the message actually left. */
+export async function sendVerificationEmail(to: string, url: string): Promise<MailResult> {
+  const { to: recipient, realRecipient } = resolveRecipient(to);
+  const built = buildVerificationEmail(url, realRecipient);
+  return sendMail({ to: recipient, subject: built.subject, text: built.text, html: built.html, intendedTo: realRecipient ?? undefined });
+}
+
+/** Password reset. Returns whether the message actually left. */
+export async function sendPasswordResetEmail(to: string, url: string): Promise<MailResult> {
+  const { to: recipient, realRecipient } = resolveRecipient(to);
+  const built = buildPasswordResetEmail(url, realRecipient);
+  return sendMail({ to: recipient, subject: built.subject, text: built.text, html: built.html, intendedTo: realRecipient ?? undefined });
 }
