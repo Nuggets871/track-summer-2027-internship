@@ -101,12 +101,25 @@ export function OpportunitiesCsvActions() {
             <FileSpreadsheet className="size-4" /> Exporter
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuContent align="end" className="w-64">
           <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
             Pour France Travail
           </DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => window.location.assign("/api/exports/pdf?kind=recapitulatif")}>
+            <Download className="size-4" /> Récapitulatif PDF
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => window.location.assign("/api/exports/excel")}>
+            <FileSpreadsheet className="size-4" /> Tableau Excel
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={handleExport}>
             <Download className="size-4" /> Tableau CSV
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            Planning
+          </DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => window.location.assign("/api/exports/pdf?kind=planning")}>
+            <Download className="size-4" /> Semaine en PDF
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={handleGoogleSheetsExport}>
             <Download className="size-4" /> Version Google Sheets
