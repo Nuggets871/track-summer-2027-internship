@@ -11,6 +11,7 @@ import path from "node:path";
 import { DEFAULT_PIPELINE_STAGES, DEFAULT_CURRENCIES, DEFAULT_MATCH_WEIGHTS } from "../src/lib/constants";
 import { computeJobMatch, computeEligibility } from "../src/lib/job-matching";
 import { extractTextFromCvFile } from "../src/lib/cv-file-text";
+import { hashPassword } from "../src/lib/auth/password";
 
 const prisma = new PrismaClient();
 
@@ -52,28 +53,15 @@ const DEMO_PROFILE = {
 async function main() {
   console.log("🌱 Seeding database...");
 
-  // 1. Settings singleton -----------------------------------------------
-  await prisma.setting.upsert({
-    where: { id: "singleton" },
-    create: {
-      id: "singleton",
-      userName: "",
-      userEmail: "",
-      preferredCurrencies: JSON.stringify(DEFAULT_CURRENCIES),
-      preferredCountries: JSON.stringify(["Royaume-Uni", "Singapour", "Suisse"]),
-      preferredSectors: JSON.stringify(["Finance", "Tech", "Conseil"]),
-    },
-    update: {},
-  });
-
-  // 2. Candidate profile (used by the Match Score) ------------------------
-  // The profile migration creates a blank default profile on a fresh database,
-  // so fill it in when it is still empty; never overwrite a real profile.
+  // 1. Demo account -------------------------------------------------------
+  // A real account, so the demo data can be explored by signing in. The
+  // password is printed at the end and is meant for local use only.
+  const demoEmail = process.env.SEED_EMAIL?.trim().toLowerCase() || DEMO_PROFILE.email;
+  const demoPassword = process.env.SEED_PASSWORD || "demo1234";
   const demoProfileData = {
     name: `${DEMO_PROFILE.firstName} ${DEMO_PROFILE.lastName}`,
     firstName: DEMO_PROFILE.firstName,
     lastName: DEMO_PROFILE.lastName,
-    email: DEMO_PROFILE.email,
     phone: DEMO_PROFILE.phone,
     educationLevel: DEMO_PROFILE.educationLevel,
     fieldOfStudy: DEMO_PROFILE.fieldOfStudy,
@@ -85,14 +73,27 @@ async function main() {
     workAuthorization: DEMO_PROFILE.workAuthorization,
     availabilityNote: DEMO_PROFILE.availabilityNote,
   };
-  let profileRow = await prisma.profile.upsert({
-    where: { id: "singleton" },
-    create: { id: "singleton", ...demoProfileData },
-    update: {},
-  });
-  if (!profileRow.firstName && !profileRow.lastName && !profileRow.cvRawText) {
-    profileRow = await prisma.profile.update({ where: { id: profileRow.id }, data: demoProfileData });
-  }
+
+  const existingUser = await prisma.user.findUnique({ where: { email: demoEmail } });
+  const profileRow = existingUser
+    ? // Never overwrite a real account that happens to use this address.
+      existingUser
+    : await prisma.user.create({
+        data: {
+          email: demoEmail,
+          passwordHash: await hashPassword(demoPassword),
+          emailVerifiedAt: new Date(),
+          ...demoProfileData,
+          settings: {
+            create: {
+              preferredCurrencies: JSON.stringify(DEFAULT_CURRENCIES),
+              preferredCountries: JSON.stringify(["Royaume-Uni", "Singapour", "Suisse"]),
+              preferredSectors: JSON.stringify(["Finance", "Tech", "Conseil"]),
+            },
+          },
+        },
+      });
+  const userId = profileRow.id;
 
   // 2b. Reference cover letter — if a local file was dropped in local-assets/,
   // import its text into the profile. Local-only data: the folder is
@@ -105,7 +106,7 @@ async function main() {
       if (referenceText.trim()) {
         const referenceDocument = await prisma.document.create({
           data: {
-            profileId: profileRow.id,
+            userId,
             name: "Lettre de motivation de référence",
             category: "COVER_LETTER",
             version: "v1",
@@ -114,8 +115,8 @@ async function main() {
             mimeType: "application/pdf",
           },
         });
-        await prisma.profile.update({
-          where: { id: "singleton" },
+        await prisma.user.update({
+          where: { id: userId },
           data: { coverLetterReference: referenceText, coverLetterReferenceDocumentId: referenceDocument.id },
         });
         console.log("✉️  Lettre de motivation de référence importée depuis local-assets/.");
@@ -336,7 +337,7 @@ async function main() {
   for (const a of appDefs) {
     const app = await prisma.application.create({
       data: {
-        profileId: profileRow.id,
+        userId,
         title: a.title,
         companyId: companies[a.company],
         countryId: countries[a.country],
@@ -478,9 +479,9 @@ Compétences : Excel, PowerPoint, Financial Modeling, Valorisation, Python
 Langues : Français (natif), Anglais (courant), Espagnol (intermédiaire)`;
   writeFileSync(path.join(uploadsDir, "demo-cv.txt"), cvText, "utf-8");
   const cvDocument = await prisma.document.create({
-    data: { profileId: profileRow.id, name: "CV_Alex_Martin", category: "CV", version: "v1", filePath: "demo-cv.txt", fileSize: Buffer.byteLength(cvText), mimeType: "text/plain" },
+    data: { userId, name: "CV_Alex_Martin", category: "CV", version: "v1", filePath: "demo-cv.txt", fileSize: Buffer.byteLength(cvText), mimeType: "text/plain" },
   });
-  await prisma.profile.update({ where: { id: "singleton" }, data: { cvDocumentId: cvDocument.id, cvRawText: cvText, cvParsedAt: new Date() } });
+  await prisma.user.update({ where: { id: userId }, data: { cvDocumentId: cvDocument.id, cvRawText: cvText, cvParsedAt: new Date() } });
 
   await prisma.coverLetter.create({
     data: {
@@ -541,6 +542,7 @@ Langues : Français (natif), Anglais (courant), Espagnol (intermédiaire)`;
   });
 
   console.log("✅ Seed terminé.");
+  console.log(`   Connexion : ${demoEmail} / ${demoPassword}`);
 }
 
 main()

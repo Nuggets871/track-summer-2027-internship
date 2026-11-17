@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { parseCvWithAI } from "@/lib/ai/prompts/cv-parsing";
 import { extractTextFromCvFile } from "@/lib/cv-file-text";
 import { normalizeSkillList } from "@/lib/skill-normalization";
@@ -79,7 +79,7 @@ const profileSchema = z.object({
 export type ProfileInput = z.infer<typeof profileSchema>;
 
 export async function updateProfile(raw: ProfileInput) {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const data = profileSchema.parse(raw);
   if (data.availabilityStart && data.availabilityEnd && data.availabilityStart > data.availabilityEnd) {
     throw new Error("La date de fin de disponibilité doit être postérieure à la date de début.");
@@ -88,12 +88,14 @@ export async function updateProfile(raw: ProfileInput) {
     throw new Error("La durée maximale doit être supérieure ou égale à la durée minimale.");
   }
 
-  await prisma.profile.update({
-    where: { id: profileId },
+  await prisma.user.update({
+    where: { id: userId },
     data: {
       firstName: data.firstName,
       lastName: data.lastName,
-      email: data.email,
+      // The email is the sign-in identifier and is changed through the
+      // dedicated, verified flow, never as a side effect of editing the
+      // profile.
       phone: data.phone,
       location: data.location,
       headline: data.headline,
@@ -126,11 +128,11 @@ export async function updateProfile(raw: ProfileInput) {
 /** Adds one user-confirmed skill without replacing the rest of the profile. */
 export async function addSkillToProfile(rawSkill: string) {
   const skill = z.string().trim().min(1).max(80).parse(rawSkill);
-  const profileId = await getActiveProfileId();
-  const profile = await prisma.profile.findUniqueOrThrow({ where: { id: profileId }, select: { skills: true } });
+  const { id: userId } = await requireUser();
+  const profile = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { skills: true } });
   const current = JSON.parse(profile.skills ?? "[]") as string[];
   const skills = normalizeSkillList([...current, skill]);
-  await prisma.profile.update({ where: { id: profileId }, data: { skills: JSON.stringify(skills) } });
+  await prisma.user.update({ where: { id: userId }, data: { skills: JSON.stringify(skills) } });
   revalidatePath("/", "layout");
   revalidatePath("/profile");
   return skills;
@@ -174,10 +176,10 @@ export async function uploadAndParseCv(formData: FormData): Promise<CvParsePrevi
   const storedName = `${randomUUID()}${ext}`;
   await writeFile(path.join(uploadsDir, storedName), buffer);
 
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const document = await prisma.document.create({
     data: {
-      profileId,
+      userId,
       name: file.name.replace(/\.[^.]+$/, ""),
       category: "CV",
       version: "v1",
@@ -220,10 +222,10 @@ const applyCvSchema = z.object({
  */
 export async function applyCvToProfile(raw: z.infer<typeof applyCvSchema>) {
   const data = applyCvSchema.parse(raw);
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
 
-  await prisma.profile.update({
-    where: { id: profileId },
+  await prisma.user.update({
+    where: { id: userId },
     data: {
       cvDocumentId: data.documentId,
       cvRawText: data.rawText,
@@ -284,10 +286,10 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
   const storedName = `${randomUUID()}${extension || ".txt"}`;
   await writeFile(path.join(uploadsDir, storedName), buffer);
 
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const document = await prisma.document.create({
     data: {
-      profileId,
+      userId,
       name: `${file.name.replace(/\.[^.]+$/, "")} (lettre de référence)`,
       category: "COVER_LETTER",
       version: "v1",
@@ -297,8 +299,8 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
     },
   });
 
-  await prisma.profile.update({
-    where: { id: profileId },
+  await prisma.user.update({
+    where: { id: userId },
     data: { coverLetterReference: rawText, coverLetterReferenceDocumentId: document.id },
   });
 
@@ -309,9 +311,9 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
 
 export async function saveReferenceCoverLetterText(rawText: string) {
   const text = z.string().trim().max(50_000).parse(rawText);
-  const profileId = await getActiveProfileId();
-  await prisma.profile.update({
-    where: { id: profileId },
+  const { id: userId } = await requireUser();
+  await prisma.user.update({
+    where: { id: userId },
     data: { coverLetterReference: text || null },
   });
   revalidatePath("/", "layout");
@@ -319,9 +321,9 @@ export async function saveReferenceCoverLetterText(rawText: string) {
 }
 
 export async function clearReferenceCoverLetter() {
-  const profileId = await getActiveProfileId();
-  await prisma.profile.update({
-    where: { id: profileId },
+  const { id: userId } = await requireUser();
+  await prisma.user.update({
+    where: { id: userId },
     data: { coverLetterReference: null, coverLetterReferenceDocumentId: null },
   });
   revalidatePath("/", "layout");

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { generateCoverLetter, type CoverLetterTone, type CoverLetterLanguage } from "@/lib/ai/prompts/cover-letter";
 import { optimizeCvForJob, type CvOptimizationResult } from "@/lib/ai/prompts/cv-optimization";
@@ -24,9 +24,9 @@ async function buildProfileSummary() {
 }
 
 async function getApplicationContext(applicationId: string) {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const application = await prisma.application.findFirst({
-    where: { id: applicationId, profileId },
+    where: { id: applicationId, userId },
     include: { company: true, jobAnalysis: true, coverLetter: true, generatedCv: true },
   });
   if (!application) throw new Error("Opportunité introuvable dans ce profil.");
@@ -36,8 +36,8 @@ async function getApplicationContext(applicationId: string) {
 /** Guards the actions that write a child row by application id without
  * reading the application first. */
 async function assertActiveApplication(applicationId: string) {
-  const profileId = await getActiveProfileId();
-  const found = await prisma.application.findFirst({ where: { id: applicationId, profileId }, select: { id: true } });
+  const { id: userId } = await requireUser();
+  const found = await prisma.application.findFirst({ where: { id: applicationId, userId }, select: { id: true } });
   if (!found) throw new Error("Opportunité introuvable dans ce profil.");
 }
 

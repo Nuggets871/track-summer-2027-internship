@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 
 export type CalendarEventKind = "DEADLINE" | "NEXT_ACTION" | "APPLIED";
 
@@ -13,9 +13,9 @@ export type CalendarEvent = {
 
 /** Every dated item the tracker knows about, derived live (never stored). */
 export async function getCalendarEvents(): Promise<CalendarEvent[]> {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const applications = await prisma.application.findMany({
-    where: { profileId, deletedAt: null },
+    where: { userId, deletedAt: null },
     select: {
       id: true,
       title: true,
