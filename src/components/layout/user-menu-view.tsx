@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { LogOut, Settings2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 /**
  * Who is signed in, and the way out. Purely presentational: the server
@@ -37,7 +36,7 @@ export function UserMenuView({
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[12px] font-bold text-primary-soft-foreground">
         {name.slice(0, 1).toUpperCase()}
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1" title={email}>
         <p className="truncate text-[13px] font-semibold leading-tight">{name}</p>
         <p className="truncate text-[11px] leading-tight text-muted-foreground">{email}</p>
       </div>
