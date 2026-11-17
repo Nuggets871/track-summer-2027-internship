@@ -2,14 +2,14 @@ import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 
 const UPLOADS_DIR = path.resolve(process.cwd(), "uploads");
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const profileId = await getActiveProfileId();
-  const document = await prisma.document.findFirst({ where: { id, profileId } });
+  const { id: userId } = await requireUser();
+  const document = await prisma.document.findFirst({ where: { id, userId } });
   if (!document) return NextResponse.json({ error: "Document introuvable" }, { status: 404 });
 
   // Confine the stored path to /uploads. A backup import (or a future bug)

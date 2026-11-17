@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 
 export type ActivityType =
   | "CREATED"
@@ -25,9 +25,9 @@ export async function logActivity(applicationId: string, type: ActivityType, sum
 }
 
 export async function getApplicationTimeline(applicationId: string) {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   return prisma.activity.findMany({
-    where: { applicationId, application: { profileId } },
+    where: { applicationId, application: { userId } },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
@@ -50,11 +50,11 @@ export type ActivityFeedEntry = {
  * the client can group them by its own timezone rather than the server's.
  */
 export async function getActivityFeed(days = 380): Promise<ActivityFeedEntry[]> {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
 
   const rows = await prisma.activity.findMany({
-    where: { createdAt: { gte: since }, application: { profileId } },
+    where: { createdAt: { gte: since }, application: { userId } },
     orderBy: { createdAt: "desc" },
     select: {
       id: true,

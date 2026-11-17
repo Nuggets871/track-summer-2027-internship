@@ -5,8 +5,6 @@ import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, Compass } from "lucide-react";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
 import { useUIStore } from "@/store/ui-store";
-import { ProfileSwitcher } from "@/components/layout/profile-switcher";
-import type { ProfileSummary } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
 import {
   Tooltip,
@@ -15,13 +13,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export function Sidebar({
-  profiles,
-  activeProfileId,
-}: {
-  profiles: ProfileSummary[];
-  activeProfileId: string;
-}) {
+/** The signed-in menu is rendered on the server and passed in as a slot: a
+ * client component cannot import the session layer itself. */
+export function Sidebar({ userMenu }: { userMenu: React.ReactNode }) {
   const pathname = usePathname();
   const collapsed = useUIStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
@@ -41,9 +35,7 @@ export function Sidebar({
           {!collapsed && <span className="truncate text-sm font-semibold text-sidebar-foreground">Stage Copilot</span>}
         </div>
 
-        <div className={cn("px-2.5 pb-2", collapsed && "px-2")}>
-          <ProfileSwitcher profiles={profiles} activeProfileId={activeProfileId} collapsed={collapsed} />
-        </div>
+        <div className={cn("px-2.5 pb-2", collapsed && "px-2")}>{userMenu}</div>
 
         <nav className="flex-1 overflow-y-auto px-2.5 pt-2">
           <ul className="flex flex-col gap-0.5">

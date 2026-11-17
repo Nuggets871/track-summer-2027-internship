@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 
 export type McpActivityRow = {
   id: string;
@@ -24,16 +24,16 @@ export type McpSummary = {
 /** Read-only roll-up of what ChatGPT did through the MCP server, for the
  * Pistes page's monitoring panel. */
 export async function getMcpSummary(): Promise<McpSummary> {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const [lastActivity, lastIngest, totals, pending, recent] = await Promise.all([
-    prisma.mcpActivity.findFirst({ where: { profileId }, orderBy: { createdAt: "desc" } }),
-    prisma.mcpActivity.findFirst({ where: { profileId, tool: "addInternships" }, orderBy: { createdAt: "desc" } }),
+    prisma.mcpActivity.findFirst({ where: { userId }, orderBy: { createdAt: "desc" } }),
+    prisma.mcpActivity.findFirst({ where: { userId, tool: "addInternships" }, orderBy: { createdAt: "desc" } }),
     prisma.mcpActivity.aggregate({
-      where: { profileId, tool: "addInternships" },
+      where: { userId, tool: "addInternships" },
       _sum: { created: true, skipped: true, rejected: true },
     }),
-    prisma.lead.count({ where: { profileId, status: "NEW" } }),
-    prisma.mcpActivity.findMany({ where: { profileId }, orderBy: { createdAt: "desc" }, take: 5 }),
+    prisma.lead.count({ where: { userId, status: "NEW" } }),
+    prisma.mcpActivity.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 5 }),
   ]);
 
   return {

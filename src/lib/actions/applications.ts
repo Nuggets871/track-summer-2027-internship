@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { getSettings } from "@/lib/data/settings";
 import { logActivity } from "@/lib/data/activity";
@@ -36,10 +36,10 @@ export type ApplicationUpdateInput = z.infer<typeof applicationUpdateSchema>;
 /** Mutations are scoped to the active workspace: an id belonging to another
  * profile must never be readable or writable through the UI. */
 async function assertActiveApplication(id: string) {
-  const profileId = await getActiveProfileId();
-  const found = await prisma.application.findFirst({ where: { id, profileId }, select: { id: true } });
+  const { id: userId } = await requireUser();
+  const found = await prisma.application.findFirst({ where: { id, userId }, select: { id: true } });
   if (!found) throw new Error("Opportunité introuvable dans ce profil.");
-  return profileId;
+  return userId;
 }
 
 function revalidateApplicationPaths(id?: string) {
@@ -164,26 +164,26 @@ export async function markApplicationAsSent(id: string) {
 
 /** Soft delete: the row stops appearing everywhere but stays restorable. */
 export async function deleteApplication(id: string) {
-  const profileId = await getActiveProfileId();
-  await prisma.application.updateMany({ where: { id, profileId }, data: { deletedAt: new Date() } });
+  const { id: userId } = await requireUser();
+  await prisma.application.updateMany({ where: { id, userId }, data: { deletedAt: new Date() } });
   revalidateApplicationPaths();
 }
 
 export async function restoreApplication(id: string) {
-  const profileId = await getActiveProfileId();
-  await prisma.application.updateMany({ where: { id, profileId }, data: { deletedAt: null } });
+  const { id: userId } = await requireUser();
+  await prisma.application.updateMany({ where: { id, userId }, data: { deletedAt: null } });
   revalidateApplicationPaths(id);
 }
 
 export async function purgeApplication(id: string) {
-  const profileId = await getActiveProfileId();
-  await prisma.application.deleteMany({ where: { id, profileId } });
+  const { id: userId } = await requireUser();
+  await prisma.application.deleteMany({ where: { id, userId } });
   revalidateApplicationPaths();
 }
 
 export async function purgeTrash() {
-  const profileId = await getActiveProfileId();
-  await prisma.application.deleteMany({ where: { profileId, deletedAt: { not: null } } });
+  const { id: userId } = await requireUser();
+  await prisma.application.deleteMany({ where: { userId, deletedAt: { not: null } } });
   revalidateApplicationPaths();
 }
 
@@ -206,11 +206,11 @@ export type SpontaneousApplicationInput = z.infer<typeof spontaneousApplicationS
  * user's company research, target role and channel to build a grounded angle. */
 export async function createSpontaneousApplication(raw: SpontaneousApplicationInput) {
   const data = spontaneousApplicationSchema.parse(raw);
-  const [stages, company, settings, profileId] = await Promise.all([
+  const [{ id: userId }, stages, company, settings] = await Promise.all([
+    requireUser(),
     ensureApplicationPipelineStages(),
     prisma.company.findFirst({ where: { name: data.companyName } }),
     getSettings(),
-    getActiveProfileId(),
   ]);
   const companyRow = company ?? (await prisma.company.create({ data: { name: data.companyName } }));
   const sent = data.action === "ALREADY_APPLIED";
@@ -221,7 +221,7 @@ export async function createSpontaneousApplication(raw: SpontaneousApplicationIn
   const followUpAt = sent ? new Date(now.getTime() + settings.followUpRuleDays * 24 * 60 * 60 * 1000) : null;
   const application = await prisma.application.create({
     data: {
-      profileId,
+      userId,
       title: data.targetRole,
       targetRole: data.targetRole,
       companyId: companyRow.id,

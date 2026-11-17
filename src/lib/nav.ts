@@ -1,4 +1,4 @@
-import { Home, Briefcase, User, Settings, Calendar, Inbox, Users, type LucideIcon } from "lucide-react";
+import { Home, Briefcase, User, Settings, Calendar, Inbox, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -17,5 +17,3 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const SETTINGS_NAV_ITEM: NavItem = { label: "Paramètres", href: "/settings", icon: Settings };
 
-/** Not in the sidebar: the profile switcher and the profile page lead here. */
-export const PROFILES_NAV_ITEM: NavItem = { label: "Gérer les profils", href: "/profiles", icon: Users };

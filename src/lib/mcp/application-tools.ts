@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { logActivity } from "@/lib/data/activity";
@@ -66,9 +66,9 @@ export async function listApplications(filters: ApplicationListFilters = {}): Pr
   const query = filters.query?.trim().toLowerCase();
   const status = filters.status?.trim().toLowerCase();
 
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const rows = await prisma.application.findMany({
-    where: { profileId, deletedAt: null },
+    where: { userId, deletedAt: null },
     orderBy: { updatedAt: "desc" },
     select: {
       id: true,
@@ -132,10 +132,10 @@ export type ApplicationPack = Awaited<ReturnType<typeof buildApplicationPack>>;
  * to fetch them.
  */
 export async function buildApplicationPack(applicationId: string) {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const [application, profile] = await Promise.all([
     prisma.application.findFirst({
-      where: { id: applicationId, profileId },
+      where: { id: applicationId, userId },
       include: {
         company: true,
         country: true,
@@ -291,9 +291,9 @@ export async function setApplicationStatus(applicationId: string, status: string
  */
 export async function markSent(applicationId: string) {
   await markApplicationAsSent(applicationId);
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const application = await prisma.application.findFirstOrThrow({
-    where: { id: applicationId, profileId },
+    where: { id: applicationId, userId },
     select: { status: { select: { key: true, label: true } }, appliedAt: true, followUpAt: true, nextAction: true, nextActionDate: true },
   });
   await logMcpActivity("markSent", { detail: JSON.stringify({ applicationId }) });
@@ -319,9 +319,9 @@ export async function appendNote(applicationId: string, input: ApplicationNoteIn
   const note = input.note.trim();
   if (!note) throw new Error("Note vide.");
 
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const existing = await prisma.application.findFirstOrThrow({
-    where: { id: applicationId, profileId },
+    where: { id: applicationId, userId },
     select: { notes: true },
   });
 

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { getSettings } from "@/lib/data/settings";
 import { TERMINAL_STAGE_KEYS } from "@/lib/constants";
 import { daysUntil, safeJsonParse } from "@/lib/utils";
@@ -22,17 +22,17 @@ export type SmartAlert = {
  * the topbar and Home's "Actions à faire".
  */
 export async function getSmartAlerts(): Promise<SmartAlert[]> {
-  const [settings, profileId] = await Promise.all([getSettings(), getActiveProfileId()]);
+  const [{ id: userId }, settings] = await Promise.all([requireUser(), getSettings()]);
 
-  const [activeApplications, profile] = await Promise.all([
+  const [activeApplications, owner] = await Promise.all([
     prisma.application.findMany({
-      where: { profileId, deletedAt: null, status: { key: { notIn: TERMINAL_STAGE_KEYS } } },
+      where: { userId, deletedAt: null, status: { key: { notIn: TERMINAL_STAGE_KEYS } } },
       include: { company: true, status: true },
     }),
-    prisma.profile.findUnique({ where: { id: profileId }, select: { readAlertIds: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { readAlertIds: true } }),
   ]);
 
-  const readIds = new Set(safeJsonParse<string[]>(profile?.readAlertIds, []));
+  const readIds = new Set(safeJsonParse<string[]>(owner?.readAlertIds, []));
   const alerts: Omit<SmartAlert, "read">[] = [];
 
   for (const app of activeApplications) {

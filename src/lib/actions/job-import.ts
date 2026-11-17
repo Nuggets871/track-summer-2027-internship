@@ -7,7 +7,7 @@ import { extractJobPostingFromHtml, extractJobPostingFromText, normalizeLanguage
 import { extractJobPostingWithAI } from "@/lib/ai/prompts/job-extraction";
 import { isAiConfigured } from "@/lib/ai/provider";
 import { computeJobMatch, computeEligibility, type MatchResult, type EligibilityResult } from "@/lib/job-matching";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { getSettings } from "@/lib/data/settings";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
@@ -59,10 +59,10 @@ async function fetchHtml(url: string): Promise<string | null> {
 }
 
 async function findDuplicate(url: string | null, companyName: string | null, title: string | null): Promise<DuplicateMatch> {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   if (url) {
     const exact = await prisma.application.findFirst({
-      where: { profileId, jobUrl: url },
+      where: { userId, jobUrl: url },
       include: { company: true },
     });
     if (exact) return { id: exact.id, title: exact.title, companyName: exact.company.name };
@@ -70,7 +70,7 @@ async function findDuplicate(url: string | null, companyName: string | null, tit
   if (companyName && title) {
     const fuzzy = await prisma.application.findFirst({
       where: {
-        profileId,
+        userId,
         title: { contains: title },
         company: { name: { contains: companyName } },
       },
@@ -258,7 +258,7 @@ export type SaveOpportunityInput = z.infer<typeof saveOpportunitySchema>;
 
 export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
   const data = saveOpportunitySchema.parse(raw);
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
 
   // Company.name has no unique constraint in the schema (deliberately, to
   // allow same-named companies in different contexts), so find-or-create
@@ -295,7 +295,7 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
   const application = await prisma.$transaction(async (tx) => {
     const created = await tx.application.create({
       data: {
-        profileId,
+        userId,
         title: data.title,
         companyId: company.id,
         countryId,
@@ -354,8 +354,8 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
 }
 
 export async function recalculateJobMatch(applicationId: string) {
-  const profileId = await getActiveProfileId();
-  const owned = await prisma.application.findFirst({ where: { id: applicationId, profileId }, select: { id: true } });
+  const { id: userId } = await requireUser();
+  const owned = await prisma.application.findFirst({ where: { id: applicationId, userId }, select: { id: true } });
   if (!owned) throw new Error("Opportunité introuvable dans ce profil.");
   const analysis = await prisma.jobAnalysis.findUniqueOrThrow({ where: { applicationId } });
 
@@ -423,9 +423,9 @@ export async function recalculateJobMatch(applicationId: string) {
  * been edited since it was first imported.
  */
 export async function reanalyzeOpportunity(applicationId: string) {
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const application = await prisma.application.findFirst({
-    where: { id: applicationId, profileId },
+    where: { id: applicationId, userId },
     include: { jobAnalysis: true, company: true },
   });
   if (!application) throw new Error("Opportunité introuvable dans ce profil.");

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getActiveProfileId } from "@/lib/data/active-profile";
+import { requireUser } from "@/lib/auth/dal";
 import { logActivity } from "@/lib/data/activity";
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -21,9 +21,9 @@ export async function uploadApplicationDocument(applicationId: string, formData:
   const extension = (file.name.match(/\.[^.]+$/)?.[0] ?? "").toLowerCase();
   if (extension && !ALLOWED_EXTENSIONS.has(extension)) throw new Error("Format non pris en charge.");
 
-  const profileId = await getActiveProfileId();
+  const { id: userId } = await requireUser();
   const application = await prisma.application.findFirst({
-    where: { id: applicationId, profileId },
+    where: { id: applicationId, userId },
     select: { id: true },
   });
   if (!application) throw new Error("Opportunité introuvable dans ce profil.");
@@ -39,7 +39,7 @@ export async function uploadApplicationDocument(applicationId: string, formData:
 
   const document = await prisma.document.create({
     data: {
-      profileId,
+      userId,
       name: file.name.replace(/\.[^.]+$/, "") || "Document",
       category,
       filePath: storedName,
@@ -55,8 +55,8 @@ export async function uploadApplicationDocument(applicationId: string, formData:
 }
 
 export async function deleteApplicationDocument(id: string) {
-  const profileId = await getActiveProfileId();
-  const document = await prisma.document.findFirst({ where: { id, profileId } });
+  const { id: userId } = await requireUser();
+  const document = await prisma.document.findFirst({ where: { id, userId } });
   if (!document) return;
   await prisma.document.delete({ where: { id } });
   if (document.applicationId) {

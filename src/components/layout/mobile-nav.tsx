@@ -7,17 +7,9 @@ import { Menu, Compass } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
-import { ProfileSwitcher } from "@/components/layout/profile-switcher";
-import type { ProfileSummary } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
 
-export function MobileNav({
-  profiles,
-  activeProfileId,
-}: {
-  profiles: ProfileSummary[];
-  activeProfileId: string;
-}) {
+export function MobileNav({ userMenu }: { userMenu: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const items = [...NAV_ITEMS, SETTINGS_NAV_ITEM];
@@ -35,14 +27,7 @@ export function MobileNav({
           </div>
           <span className="text-sm font-semibold">Stage Copilot</span>
         </div>
-        <div className="border-b border-border px-2.5 py-3">
-          <ProfileSwitcher
-            profiles={profiles}
-            activeProfileId={activeProfileId}
-            onSwitch={() => setOpen(false)}
-            onNavigate={() => setOpen(false)}
-          />
-        </div>
+        <div className="border-b border-border px-2.5 py-3">{userMenu}</div>
         <nav className="overflow-y-auto px-2.5 py-3">
           <ul className="flex flex-col gap-0.5">
             {items.map((item) => {
