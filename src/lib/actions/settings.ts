@@ -8,8 +8,6 @@ import { getOrCreateSettingsRow } from "@/lib/data/settings";
 const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 
 const settingsSchema = z.object({
-  userName: z.string().optional(),
-  userEmail: z.string().optional(),
   searchPeriodStart: z.preprocess(emptyToNull, z.coerce.date().nullable().optional()),
   searchPeriodEnd: z.preprocess(emptyToNull, z.coerce.date().nullable().optional()),
   preferredCountries: z.array(z.string()).optional(),
@@ -20,16 +18,17 @@ const settingsSchema = z.object({
   followUpRuleDays: z.coerce.number().int().min(1).optional(),
   staleOpportunityDays: z.coerce.number().int().min(1).optional(),
   deadlineWarningDays: z.coerce.number().int().min(0).optional(),
+  weeklyGoal: z.coerce.number().int().min(1).max(50).optional(),
 });
 
 export async function updateSettings(raw: z.infer<typeof settingsSchema>) {
-  await getOrCreateSettingsRow();
+  const row = await getOrCreateSettingsRow();
   const data = settingsSchema.parse(raw);
 
   const { preferredCountries, preferredSectors, preferredCurrencies, sourceOptions, ...rest } = data;
 
   await prisma.setting.update({
-    where: { id: "singleton" },
+    where: { id: row.id },
     data: {
       ...rest,
       ...(preferredCountries ? { preferredCountries: JSON.stringify(preferredCountries) } : {}),
