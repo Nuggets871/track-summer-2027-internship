@@ -13,14 +13,11 @@ export default async function InboxPage() {
   ]);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-5">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">Pistes</h1>
-        <p className="text-sm text-muted-foreground">
-          Offres publiées et candidatures spontanées déposées par ChatGPT via MCP, à convertir en opportunité ou à écarter.
-        </p>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">Pistes</h1>
+        <McpMonitor summary={summary} />
       </div>
-      <McpMonitor summary={summary} />
       <InboxView advertisedLeads={advertisedLeads} spontaneousLeads={spontaneousLeads} />
     </div>
   );
