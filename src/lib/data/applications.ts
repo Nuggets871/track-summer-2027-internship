@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 
 export const applicationListInclude = {
   company: true,
@@ -16,16 +17,19 @@ export const applicationListInclude = {
 export type ApplicationWithRelations = Prisma.ApplicationGetPayload<{ include: typeof applicationListInclude }>;
 
 export async function getOpportunities(): Promise<ApplicationWithRelations[]> {
+  const profileId = await getActiveProfileId();
   return prisma.application.findMany({
-    where: { deletedAt: null },
+    where: { profileId, deletedAt: null },
     include: applicationListInclude,
     orderBy: { updatedAt: "desc" },
   });
 }
 
 export async function getApplicationDetail(id: string) {
+  const profileId = await getActiveProfileId();
   return prisma.application.findFirst({
-    where: { id, deletedAt: null },
+    // Scoped by profile so an id from another workspace can never be opened.
+    where: { id, profileId, deletedAt: null },
     include: {
       company: true,
       country: true,
@@ -41,8 +45,9 @@ export async function getApplicationDetail(id: string) {
 
 /** Trashed applications, restorable from Settings. */
 export async function getTrashedApplications() {
+  const profileId = await getActiveProfileId();
   return prisma.application.findMany({
-    where: { deletedAt: { not: null } },
+    where: { profileId, deletedAt: { not: null } },
     include: { company: true, status: true },
     orderBy: { deletedAt: "desc" },
   });

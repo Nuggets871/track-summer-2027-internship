@@ -5,22 +5,27 @@ import Papa from "papaparse";
 import path from "node:path";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 import { ELIGIBILITY_STATUSES, LEGACY_STAGE_KEY_MAP, labelFor } from "@/lib/constants";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { safeJsonParse } from "@/lib/utils";
 
+// Parents first: a restore recreates rows in this order, so profileId
+// references always resolve. Setting is handled separately (the local AI key
+// must survive a restore).
 const EXPORTABLE_MODELS = [
   "country",
   "city",
   "pipelineStage",
   "company",
+  "profile",
+  "lead",
   "application",
   "jobAnalysis",
   "document",
   "coverLetter",
   "generatedCv",
-  "setting",
-  "profile",
+  "mcpActivity",
 ] as const;
 
 // Guards against a hostile or accidental multi-gigabyte import freezing the
@@ -40,6 +45,9 @@ export async function exportFullBackup() {
     // @ts-expect-error - dynamic model access, all keys are valid Prisma delegates
     data[model] = await prisma[model].findMany();
   }
+  // Settings live outside the data models list above: they are app-level
+  // configuration, not workspace data.
+  data.setting = await prisma.setting.findMany();
   // API keys are credentials, not portable user data. Never place them in
   // a downloadable backup that may be shared or stored in the cloud.
   if (Array.isArray(data.setting)) {
@@ -69,16 +77,33 @@ export async function importFullBackup(jsonText: string) {
   }
   const source = parsed as Record<string, unknown>;
 
-  const currentSecret = await prisma.setting.findUnique({ where: { id: "singleton" }, select: { deepseekApiKey: true } });
+  const currentSetting = await prisma.setting.findUnique({
+    where: { id: "singleton" },
+    select: { deepseekApiKey: true, activeProfileId: true },
+  });
+  const currentSecret = currentSetting?.deepseekApiKey;
+
+  const backupProfiles = Array.isArray(source.profile)
+    ? source.profile.filter(
+        (row): row is Record<string, unknown> =>
+          Boolean(row) && typeof row === "object" && !Array.isArray(row) && typeof (row as Record<string, unknown>).id === "string",
+      )
+    : [];
+  // Backups made before profiles existed carry no profileId anywhere: attach
+  // their rows to a single default profile rather than dropping them.
+  const fallbackProfileId = (backupProfiles[0]?.id as string | undefined) ?? "singleton";
+  const backupProfileIds = new Set(backupProfiles.map((row) => row.id as string));
+  const scopedModels = new Set(["lead", "application", "document", "mcpActivity"]);
 
   await prisma.$transaction(async (tx) => {
-    // Delete in dependency order (children first).
+    // Delete in dependency order (children first). Profiles go last so their
+    // cascade does not fight the explicit deletes above them.
     const deletionOrder = [...EXPORTABLE_MODELS].reverse();
     for (const model of deletionOrder) {
-      if (model === "setting" || model === "profile") continue;
       // @ts-expect-error - dynamic model access
       await tx[model].deleteMany();
     }
+
     // Recreate in dependency order (parents first).
     for (const model of EXPORTABLE_MODELS) {
       const rows = source[model];
@@ -88,29 +113,42 @@ export async function importFullBackup(jsonText: string) {
         const cleaned = reviveDates(rawRow as Record<string, unknown>);
         // Every row needs a stable id; a backup without one is malformed.
         if (typeof cleaned.id !== "string" || cleaned.id.length === 0) continue;
-        if (model === "setting") {
-          // A backup cannot overwrite or erase the locally configured key.
-          delete cleaned.deepseekApiKey;
-          await tx.setting.upsert({ where: { id: cleaned.id }, create: cleaned, update: cleaned });
-        } else if (model === "profile") {
-          await tx.profile.upsert({ where: { id: cleaned.id }, create: cleaned, update: cleaned });
-        } else {
-          // Stored file paths must stay inside /uploads — never trust a
-          // backup for something that feeds a filesystem read.
-          if (model === "document") {
-            const safeName = path.basename(String(cleaned.filePath ?? ""));
-            if (!safeName) continue;
-            cleaned.filePath = safeName;
-          }
-          // @ts-expect-error - dynamic model access
-          await tx[model].create({ data: cleaned });
+        if (scopedModels.has(model) && typeof cleaned.profileId !== "string") {
+          cleaned.profileId = fallbackProfileId;
         }
+        // Stored file paths must stay inside /uploads — never trust a
+        // backup for something that feeds a filesystem read.
+        if (model === "document") {
+          const safeName = path.basename(String(cleaned.filePath ?? ""));
+          if (!safeName) continue;
+          cleaned.filePath = safeName;
+        }
+        // @ts-expect-error - dynamic model access
+        await tx[model].create({ data: cleaned });
       }
     }
+
+    // A backup with no profile at all (very old export) still needs one.
+    if (backupProfiles.length === 0) {
+      await tx.profile.create({
+        data: { id: fallbackProfileId, name: "Mon profil", skills: "[]", languages: "[]", experiences: "[]", educationHistory: "[]", projects: "[]" },
+      });
+    }
+
+    const activeProfileId =
+      currentSetting?.activeProfileId && backupProfileIds.has(currentSetting.activeProfileId)
+        ? currentSetting.activeProfileId
+        : backupProfiles[0]?.id as string | undefined;
+
+    await tx.setting.upsert({
+      where: { id: "singleton" },
+      update: { activeProfileId: activeProfileId ?? fallbackProfileId },
+      create: { id: "singleton", activeProfileId: activeProfileId ?? fallbackProfileId },
+    });
   });
 
-  if (currentSecret?.deepseekApiKey) {
-    await prisma.setting.update({ where: { id: "singleton" }, data: { deepseekApiKey: currentSecret.deepseekApiKey } });
+  if (currentSecret) {
+    await prisma.setting.update({ where: { id: "singleton" }, data: { deepseekApiKey: currentSecret } });
   }
 
   revalidatePath("/", "layout");
@@ -193,7 +231,9 @@ const CSV_COLUMNS = [
 ] as const;
 
 export async function exportApplicationsCsv() {
+  const profileId = await getActiveProfileId();
   const applications = await prisma.application.findMany({
+    where: { profileId },
     include: { company: true, country: true, city: true, status: true },
     orderBy: { createdAt: "desc" },
   });
@@ -274,8 +314,9 @@ const GOOGLE_SHEETS_COLUMNS = [
  * while exportApplicationsCsv stays stable for re-importing into the app.
  */
 export async function exportApplicationsForGoogleSheetsCsv() {
+  const profileId = await getActiveProfileId();
   const applications = await prisma.application.findMany({
-    where: { deletedAt: null },
+    where: { profileId, deletedAt: null },
     include: { company: true, country: true, city: true, status: true, jobAnalysis: true },
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
   });
@@ -314,6 +355,7 @@ export async function exportApplicationsForGoogleSheetsCsv() {
 }
 
 export async function importApplicationsCsv(rows: Record<string, string>[]) {
+  const profileId = await getActiveProfileId();
   const stages = await prisma.pipelineStage.findMany({ where: { kind: "APPLICATION" } });
   const defaultStage = stages.find((s) => s.key === "SAVED") ?? stages[0];
   if (!defaultStage) throw new Error("Aucun statut de candidature configuré.");
@@ -343,6 +385,7 @@ export async function importApplicationsCsv(rows: Record<string, string>[]) {
 
     await prisma.application.create({
       data: {
+        profileId,
         title: r.title,
         companyId: company.id,
         countryId,

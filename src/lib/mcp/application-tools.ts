@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 import { getProfile } from "@/lib/data/profile";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { logActivity } from "@/lib/data/activity";
@@ -65,8 +66,9 @@ export async function listApplications(filters: ApplicationListFilters = {}): Pr
   const query = filters.query?.trim().toLowerCase();
   const status = filters.status?.trim().toLowerCase();
 
+  const profileId = await getActiveProfileId();
   const rows = await prisma.application.findMany({
-    where: { deletedAt: null },
+    where: { profileId, deletedAt: null },
     orderBy: { updatedAt: "desc" },
     select: {
       id: true,
@@ -130,9 +132,10 @@ export type ApplicationPack = Awaited<ReturnType<typeof buildApplicationPack>>;
  * to fetch them.
  */
 export async function buildApplicationPack(applicationId: string) {
+  const profileId = await getActiveProfileId();
   const [application, profile] = await Promise.all([
-    prisma.application.findUnique({
-      where: { id: applicationId },
+    prisma.application.findFirst({
+      where: { id: applicationId, profileId },
       include: {
         company: true,
         country: true,
@@ -288,8 +291,9 @@ export async function setApplicationStatus(applicationId: string, status: string
  */
 export async function markSent(applicationId: string) {
   await markApplicationAsSent(applicationId);
-  const application = await prisma.application.findUniqueOrThrow({
-    where: { id: applicationId },
+  const profileId = await getActiveProfileId();
+  const application = await prisma.application.findFirstOrThrow({
+    where: { id: applicationId, profileId },
     select: { status: { select: { key: true, label: true } }, appliedAt: true, followUpAt: true, nextAction: true, nextActionDate: true },
   });
   await logMcpActivity("markSent", { detail: JSON.stringify({ applicationId }) });
@@ -315,8 +319,9 @@ export async function appendNote(applicationId: string, input: ApplicationNoteIn
   const note = input.note.trim();
   if (!note) throw new Error("Note vide.");
 
-  const existing = await prisma.application.findUniqueOrThrow({
-    where: { id: applicationId },
+  const profileId = await getActiveProfileId();
+  const existing = await prisma.application.findFirstOrThrow({
+    where: { id: applicationId, profileId },
     select: { notes: true },
   });
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Sparkles, ClipboardList, Bell } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { getOpportunities } from "@/lib/data/applications";
@@ -30,10 +30,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">Bonjour 👋</h1>
-        <p className="text-sm text-muted-foreground">Retrouve les opportunités qui méritent ton attention et leur prochaine action.</p>
-      </div>
+      <h1 className="text-xl font-semibold text-foreground">Bonjour 👋</h1>
 
       <OnboardingChecklist
         steps={[
@@ -51,14 +48,10 @@ export default async function HomePage() {
             <CardTitle className="flex items-center gap-2 text-base">
               <Sparkles className="size-4 text-primary" /> Meilleurs matches
             </CardTitle>
-            <CardDescription>Les offres où ton profil colle le mieux, tous statuts confondus.</CardDescription>
           </CardHeader>
           <CardContent>
             {topMatches.length === 0 ? (
-              <EmptyState
-                title="Aucune analyse pour l'instant"
-                description="Utilise le bouton Ajouter pour analyser ta première offre."
-              />
+              <EmptyState title="Aucune analyse pour l'instant" />
             ) : (
               <div className="flex flex-col divide-y divide-border">
                 {topMatches.map((o) => (
@@ -97,7 +90,7 @@ export default async function HomePage() {
           </CardHeader>
           <CardContent>
             {alerts.length === 0 ? (
-              <EmptyState title="Tout est à jour" description="Aucune deadline ni relance en attente." />
+              <EmptyState title="Tout est à jour" />
             ) : (
               <div className="flex flex-col gap-2">
                 {alerts.slice(0, 6).map((a) => (
@@ -127,7 +120,6 @@ export default async function HomePage() {
             <CardTitle className="flex items-center gap-2 text-base">
               <ClipboardList className="size-4 text-primary" /> Candidatures actives
             </CardTitle>
-            <CardDescription>Tout ce qui n&apos;est ni classé, ni refusé, ni terminé.</CardDescription>
           </div>
           <Link href="/opportunities" className="flex items-center gap-1 text-sm text-primary hover:underline">
             Voir tout <ArrowUpRight className="size-3.5" />
@@ -135,7 +127,7 @@ export default async function HomePage() {
         </CardHeader>
         <CardContent>
           {active.length === 0 ? (
-            <EmptyState title="Aucune candidature active" description="Sauvegarde ou postule à une offre pour la voir apparaître ici." />
+            <EmptyState title="Aucune candidature active" />
           ) : (
             <div className="flex flex-col divide-y divide-border">
               {active.map((o) => (

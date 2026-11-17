@@ -5,6 +5,8 @@ import type { AppProfile } from "@/lib/data/profile";
 describe("AI profile context harness", () => {
   it("passes detailed identity, experience, education and projects to prompts", () => {
     const profile = {
+      id: "test-profile",
+      name: "Test profile",
       firstName: "Test",
       lastName: "Candidate",
       email: "candidate@example.com",
@@ -31,6 +33,7 @@ describe("AI profile context harness", () => {
       cvParsedAt: null,
       coverLetterReference: null,
       coverLetterReferenceDocumentId: null,
+      createdAt: new Date(),
       updatedAt: new Date(),
     } satisfies AppProfile;
 

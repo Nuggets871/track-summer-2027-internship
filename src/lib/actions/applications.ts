@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { getSettings } from "@/lib/data/settings";
 import { logActivity } from "@/lib/data/activity";
@@ -32,6 +33,15 @@ const applicationUpdateSchema = z.object({
 
 export type ApplicationUpdateInput = z.infer<typeof applicationUpdateSchema>;
 
+/** Mutations are scoped to the active workspace: an id belonging to another
+ * profile must never be readable or writable through the UI. */
+async function assertActiveApplication(id: string) {
+  const profileId = await getActiveProfileId();
+  const found = await prisma.application.findFirst({ where: { id, profileId }, select: { id: true } });
+  if (!found) throw new Error("Opportunité introuvable dans ce profil.");
+  return profileId;
+}
+
 function revalidateApplicationPaths(id?: string) {
   revalidatePath("/", "layout");
   revalidatePath("/opportunities");
@@ -46,6 +56,7 @@ function revalidateApplicationPaths(id?: string) {
  * has to deal with ids.
  */
 export async function updateApplication(id: string, raw: ApplicationUpdateInput) {
+  await assertActiveApplication(id);
   const data = applicationUpdateSchema.parse(raw);
   const { companyName, countryName, city, ...rest } = data;
 
@@ -104,6 +115,7 @@ export async function updateApplication(id: string, raw: ApplicationUpdateInput)
 }
 
 export async function updateApplicationStatus(id: string, statusId: string) {
+  await assertActiveApplication(id);
   const [previous, next] = await Promise.all([
     prisma.application.findUnique({ where: { id }, select: { status: { select: { label: true } } } }),
     prisma.pipelineStage.findUnique({ where: { id: statusId }, select: { label: true } }),
@@ -123,6 +135,7 @@ export async function updateApplicationStatus(id: string, statusId: string) {
  * `followUpRuleDays` setting so nothing silently slips through.
  */
 export async function markApplicationAsSent(id: string) {
+  await assertActiveApplication(id);
   const [stages, current, settings] = await Promise.all([
     ensureApplicationPipelineStages(),
     prisma.application.findUniqueOrThrow({ where: { id }, select: { appliedAt: true } }),
@@ -151,22 +164,26 @@ export async function markApplicationAsSent(id: string) {
 
 /** Soft delete: the row stops appearing everywhere but stays restorable. */
 export async function deleteApplication(id: string) {
-  await prisma.application.update({ where: { id }, data: { deletedAt: new Date() } });
+  const profileId = await getActiveProfileId();
+  await prisma.application.updateMany({ where: { id, profileId }, data: { deletedAt: new Date() } });
   revalidateApplicationPaths();
 }
 
 export async function restoreApplication(id: string) {
-  await prisma.application.update({ where: { id }, data: { deletedAt: null } });
+  const profileId = await getActiveProfileId();
+  await prisma.application.updateMany({ where: { id, profileId }, data: { deletedAt: null } });
   revalidateApplicationPaths(id);
 }
 
 export async function purgeApplication(id: string) {
-  await prisma.application.delete({ where: { id } });
+  const profileId = await getActiveProfileId();
+  await prisma.application.deleteMany({ where: { id, profileId } });
   revalidateApplicationPaths();
 }
 
 export async function purgeTrash() {
-  await prisma.application.deleteMany({ where: { deletedAt: { not: null } } });
+  const profileId = await getActiveProfileId();
+  await prisma.application.deleteMany({ where: { profileId, deletedAt: { not: null } } });
   revalidateApplicationPaths();
 }
 
@@ -189,10 +206,11 @@ export type SpontaneousApplicationInput = z.infer<typeof spontaneousApplicationS
  * user's company research, target role and channel to build a grounded angle. */
 export async function createSpontaneousApplication(raw: SpontaneousApplicationInput) {
   const data = spontaneousApplicationSchema.parse(raw);
-  const [stages, company, settings] = await Promise.all([
+  const [stages, company, settings, profileId] = await Promise.all([
     ensureApplicationPipelineStages(),
     prisma.company.findFirst({ where: { name: data.companyName } }),
     getSettings(),
+    getActiveProfileId(),
   ]);
   const companyRow = company ?? (await prisma.company.create({ data: { name: data.companyName } }));
   const sent = data.action === "ALREADY_APPLIED";
@@ -203,6 +221,7 @@ export async function createSpontaneousApplication(raw: SpontaneousApplicationIn
   const followUpAt = sent ? new Date(now.getTime() + settings.followUpRuleDays * 24 * 60 * 60 * 1000) : null;
   const application = await prisma.application.create({
     data: {
+      profileId,
       title: data.targetRole,
       targetRole: data.targetRole,
       companyId: companyRow.id,
