@@ -17,7 +17,7 @@ export async function getAiKeyStatus(): Promise<{ configured: boolean; masked: s
   return { configured: false, masked: null, source: "none" };
 }
 
-/** The key is never returned to the client in full — only saved, tested by
+/** The key is never returned to the client in full - only saved, tested by
  * calling the provider from the server, or deleted. */
 export async function saveDeepSeekKey(key: string) {
   const trimmed = key.trim();

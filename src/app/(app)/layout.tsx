@@ -40,7 +40,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       {/* suppressHydrationWarning: some browser extensions (e.g. ColorZilla's
           cz-shortcut-listen) inject attributes onto <body> before React
-          hydrates — a real mismatch React would otherwise warn about, but
+          hydrates · a real mismatch React would otherwise warn about, but
           one entirely outside the app's control. */}
       <body className="flex h-dvh min-h-full overflow-hidden bg-background text-foreground" suppressHydrationWarning>
         <Providers>
@@ -48,7 +48,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <div className="flex min-w-0 flex-1 flex-col">
             <Topbar userMenu={<UserMenu collapsed={false} />} />
             <main className="flex-1 overflow-y-auto">
-              <div className="mx-auto w-full max-w-[1600px] px-4 py-6 md:px-8">{children}</div>
+              <div className="mx-auto w-full max-w-[1180px] px-5 py-8 md:px-8">{children}</div>
             </main>
           </div>
           <CommandPalette items={searchIndex} />

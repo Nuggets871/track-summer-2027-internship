@@ -54,7 +54,7 @@ export function CvPreview({
       </div>
 
       {content.sections.length === 0 && (
-        <p className="mt-6 text-sm text-zinc-400">CV vide — génère une première version ou ajoute une section.</p>
+        <p className="mt-6 text-sm text-zinc-400">CV vide · génère une première version ou ajoute une section.</p>
       )}
     </div>
   );

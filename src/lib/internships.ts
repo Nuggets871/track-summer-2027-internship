@@ -5,8 +5,8 @@ import { clamp } from "@/lib/utils";
 
 /**
  * Ingestion of external internship offers (used by the MCP server for
- * ChatGPT). Offers are staged in the "Pistes" inbox — not turned into
- * opportunities directly — so they can be reviewed and triaged by hand.
+ * ChatGPT). Offers are staged in the "Pistes" inbox - not turned into
+ * opportunities directly - so they can be reviewed and triaged by hand.
  * Deduplication is by normalized URL, then by company + title, against both
  * the inbox and the opportunities already tracked. The database is never
  * exposed to the caller.

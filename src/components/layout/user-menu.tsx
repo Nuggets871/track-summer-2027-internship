@@ -7,5 +7,12 @@ import { UserMenuView } from "@/components/layout/user-menu-view";
 export async function UserMenu({ collapsed }: { collapsed: boolean }) {
   const user = await getSessionUser();
   if (!user) return null;
-  return <UserMenuView name={profileDisplayName(user)} collapsed={collapsed} signOutAction={signOut} />;
+  return (
+    <UserMenuView
+      name={profileDisplayName(user)}
+      email={user.email}
+      collapsed={collapsed}
+      signOutAction={signOut}
+    />
+  );
 }

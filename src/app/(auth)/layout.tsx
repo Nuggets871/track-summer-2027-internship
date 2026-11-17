@@ -20,9 +20,9 @@ export const metadata: Metadata = {
 
 /**
  * Root layout for the signed-out screens (sign in, sign up, password reset).
- * It renders no app shell: there is no user yet to show a sidebar for.
+ * It renders no app shell: there is no account yet to show a sidebar for.
  */
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function AuthRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full bg-background text-foreground" suppressHydrationWarning>

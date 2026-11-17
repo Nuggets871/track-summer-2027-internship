@@ -18,7 +18,7 @@ import type { CvLanguage } from "@/lib/ai/prompts/cv-generation";
  * to fill an external application form), move it through the pipeline, record
  * notes, and trigger the app's own cover-letter / tailored-CV generation.
  *
- * Everything is thin glue over the existing business logic — status changes go
+ * Everything is thin glue over the existing business logic - status changes go
  * through the same `markApplicationAsSent`/`updateApplicationStatus` actions as
  * the UI, and generation reuses `generateCoverLetterForApplication` /
  * `generateCvForApplication`, so the timeline, follow-up scheduling and AI
@@ -262,7 +262,7 @@ export async function listPipelineStages(): Promise<PipelineStageOption[]> {
 
 /**
  * Resolves a status given either its stable key ("APPLIED") or its French label
- * ("Envoyée"), case-insensitively — so an agent can use whichever it has.
+ * ("Envoyée"), case-insensitively - so an agent can use whichever it has.
  */
 async function resolveStage(raw: string) {
   const stages = await ensureApplicationPipelineStages();
@@ -286,7 +286,7 @@ export async function setApplicationStatus(applicationId: string, status: string
 
 /**
  * Marks an opportunity as "Envoyée": stamps appliedAt, schedules the follow-up
- * from the `followUpRuleDays` setting and records the activity — the exact same
+ * from the `followUpRuleDays` setting and records the activity - the exact same
  * path as the UI's one-click shortcut.
  */
 export async function markSent(applicationId: string) {

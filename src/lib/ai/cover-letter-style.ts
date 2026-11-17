@@ -21,7 +21,7 @@ const GENERIC_CLICHES = [
 /** A transparent style check, deliberately not an unreliable “AI detector”. */
 export function inspectCoverLetterStyle(text: string, companyName?: string): StyleWarning[] {
   const warnings: StyleWarning[] = [];
-  const emDashes = (text.match(/—/g) ?? []).length;
+  const emDashes = (text.match(/·/g) ?? []).length;
   if (emDashes > 0) warnings.push({ id: "em-dash", label: "Tiret cadratin", detail: `${emDashes} trouvé${emDashes > 1 ? "s" : ""}. Préfère une ponctuation naturelle.` });
 
   if (/(?:ce n['’]est|il ne s['’]agit|it['’]s not|not only).{0,80}(?:mais|c['’]est|it['’]s|but also)/i.test(text)) {

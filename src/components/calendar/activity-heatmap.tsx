@@ -150,7 +150,7 @@ export function ActivityHeatmap({ entries }: { entries: ActivityFeedEntry[] }) {
             <ActivityIcon className="size-4 text-primary" /> Activité
           </CardTitle>
           <CardDescription>
-            {format(calendar.start, "d MMM yyyy", { locale: fr })} – {format(calendar.today, "d MMM yyyy", { locale: fr })}
+            {format(calendar.start, "d MMM yyyy", { locale: fr })} · {format(calendar.today, "d MMM yyyy", { locale: fr })}
           </CardDescription>
         </CardHeader>
         <CardContent>

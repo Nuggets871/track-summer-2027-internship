@@ -19,7 +19,7 @@ const STEP_TITLES: Record<string, string> = {
 };
 
 /**
- * The "Add by link" workflow — the app's primary action: paste a job URL,
+ * The "Add by link" workflow - the app's primary action: paste a job URL,
  * get it fetched, extracted, scored against your profile, and reviewed
  * before anything is saved.
  *

@@ -52,16 +52,14 @@ function shortDate(date: Date | string | null | undefined) {
 
 /** Column widths that keep every column on screen from `xl` up. */
 const COLUMN_WIDTHS = {
-  company: "xl:w-[11%]",
-  title: "xl:w-[12%]",
-  location: "xl:w-[10%]",
-  match: "xl:w-[7.5%]",
-  status: "xl:w-[12.5%]",
-  deadline: "xl:w-[8.5%]",
-  nextAction: "xl:w-[11.5%]",
-  documents: "xl:w-[8%]",
-  createdAt: "xl:w-[9%]",
-  updatedAt: "xl:w-[10%]",
+  company: "lg:w-[17%]",
+  title: "lg:w-[21%]",
+  location: "lg:w-[14%]",
+  match: "lg:w-[8%]",
+  status: "lg:w-[14%]",
+  deadline: "lg:w-[10%]",
+  nextAction: "lg:w-[16%]",
+  documents: "lg:w-[8%]",
 } as const;
 
 /** "City, Country" with the empty pieces dropped, so the cell never shows ", ." */
@@ -271,8 +269,8 @@ export function OpportunitiesTable({
       {filtered.length === 0 ? (
         <EmptyState title="Aucune opportunité" description="Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter." />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <Table className="xl:table-fixed xl:[&_td]:px-2 xl:[&_th]:px-2">
+        <div className="rounded-2xl border border-border">
+          <Table className="lg:table-fixed lg:[&_td]:px-2 lg:[&_th]:px-2">
             <TableHeader>
               <TableRow>
                 <TableHead onClick={() => toggleSort("company")} className={cn("cursor-pointer select-none", COLUMN_WIDTHS.company)}>
@@ -289,12 +287,6 @@ export function OpportunitiesTable({
                 </TableHead>
                 <TableHead className={COLUMN_WIDTHS.nextAction}>Prochaine action</TableHead>
                 <TableHead className={COLUMN_WIDTHS.documents}>Documents</TableHead>
-                <TableHead onClick={() => toggleSort("createdAt")} className={cn("cursor-pointer select-none", COLUMN_WIDTHS.createdAt)}>
-                  <span className="inline-flex items-center gap-1">Ajoutée {renderSortIcon("createdAt")}</span>
-                </TableHead>
-                <TableHead onClick={() => toggleSort("updatedAt")} className={cn("cursor-pointer select-none", COLUMN_WIDTHS.updatedAt)}>
-                  <span className="inline-flex items-center gap-1">Modifiée {renderSortIcon("updatedAt")}</span>
-                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -320,7 +312,7 @@ export function OpportunitiesTable({
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     <span className="block truncate" title={locationLabel(o) || undefined}>
-                      {locationLabel(o) || "—"}
+                      {locationLabel(o) || "·"}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -329,7 +321,7 @@ export function OpportunitiesTable({
                         {o.jobAnalysis.matchScore}%
                       </span>
                     ) : (
-                      <span className="text-muted-foreground" title="Non analysée">—</span>
+                      <span className="text-muted-foreground" title="Non analysée">·</span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -337,7 +329,7 @@ export function OpportunitiesTable({
                       value={o.statusId}
                       onValueChange={(next) => startTransition(() => updateApplicationStatus(o.id, next))}
                     >
-                      <SelectTrigger className="h-7 w-36 text-xs xl:w-full xl:px-2" title={o.status.label}>
+                      <SelectTrigger className="h-7 w-full min-w-0 px-2 text-xs" title={o.status.label}>
                         <SelectValue className="truncate" />
                       </SelectTrigger>
                       <SelectContent>
@@ -355,8 +347,8 @@ export function OpportunitiesTable({
                     {shortDate(o.deadline)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    <span className="block max-w-[180px] truncate" title={o.nextAction || undefined}>
-                      {o.nextAction || "—"}
+                    <span className="block truncate" title={o.nextAction || undefined}>
+                      {o.nextAction || "·"}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -365,12 +357,6 @@ export function OpportunitiesTable({
                       hasCv={o.generatedCv != null}
                       hasLetter={o.coverLetter != null}
                     />
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground" title={formatDate(o.createdAt)}>
-                    {shortDate(o.createdAt)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground" title={formatDate(o.updatedAt)}>
-                    {shortDate(o.updatedAt)}
                   </TableCell>
                 </TableRow>
               ))}

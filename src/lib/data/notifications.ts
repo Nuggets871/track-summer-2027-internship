@@ -11,13 +11,13 @@ export type SmartAlert = {
   href: string;
   category: "deadline" | "next-action" | "stale";
   date: Date;
-  /** Already seen in the bell — cleared when the panel is opened. */
+  /** Already seen in the bell - cleared when the panel is opened. */
   read: boolean;
 };
 
 /**
  * Every alert here is derived live from opportunities using the thresholds
- * in Settings — nothing is persisted, so there is never a stale
+ * in Settings - nothing is persisted, so there is never a stale
  * notification to clean up. This is the single source for both the bell in
  * the topbar and Home's "Actions à faire".
  */
@@ -66,7 +66,7 @@ export async function getSmartAlerts(): Promise<SmartAlert[]> {
           id: `next-action-${app.id}`,
           severity: d < -2 ? "critical" : "warning",
           category: "next-action",
-          message: d === 0 ? `${label} — ${app.company.name} (aujourd'hui)` : `${label} — ${app.company.name} (en retard de ${-d} j)`,
+          message: d === 0 ? `${label} · ${app.company.name} (aujourd'hui)` : `${label} · ${app.company.name} (en retard de ${-d} j)`,
           href: `/opportunities/${app.id}`,
           date: app.nextActionDate,
         });

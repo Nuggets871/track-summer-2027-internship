@@ -1,16 +1,16 @@
 // Turns a job posting page (or a manually pasted description) into
-// structured data — without ever inventing a field that isn't genuinely
+// structured data - without ever inventing a field that isn't genuinely
 // present in the source. Two extraction strategies, tried in order:
 //
-// 1. STRUCTURED_DATA — most job boards (LinkedIn, Indeed, Welcome to the
+// 1. STRUCTURED_DATA - most job boards (LinkedIn, Indeed, Welcome to the
 //    Jungle, most ATS-powered career sites) embed a schema.org `JobPosting`
 //    JSON-LD block for SEO. When present, this is by far the most reliable
 //    source and is used as-is.
-// 2. HEURISTIC — otherwise, the page's visible text is scanned with
+// 2. HEURISTIC - otherwise, the page's visible text is scanned with
 //    keyword/regex rules (skills list, language names, salary patterns,
 //    deadline-like dates, remote/hybrid/on-site wording...). Every field
 //    that isn't confidently found stays `null` and is shown as
-//    "Non renseigné" in the UI — never guessed from thin air.
+//    "Non renseigné" in the UI - never guessed from thin air.
 //
 // A third mode, MANUAL_PASTE, reuses the same heuristics on text the user
 // pasted by hand when the page couldn't be fetched at all.
@@ -66,12 +66,12 @@ const EMPTY: Omit<ExtractedJobData, "extractionMethod" | "rawText"> = {
   contractType: null,
 };
 
-// About 7–8k tokens: large enough for long ATS pages while staying well
+// About 7-8k tokens: large enough for long ATS pages while staying well
 // within the provider context window after the system prompt is added.
 const MAX_RAW_TEXT = 30_000;
 
-// Job pages routinely bury the actual posting under recurring UI chrome —
-// cookie banners, nav menus, footers, share/login buttons — which eats into
+// Job pages routinely bury the actual posting under recurring UI chrome -
+// cookie banners, nav menus, footers, share/login buttons - which eats into
 // the (bounded) text budget sent downstream without ever containing real job
 // info. Dropping obviously-boilerplate lines before truncating lets more of
 // the real posting survive into that budget, both for the heuristics above
@@ -134,7 +134,7 @@ function extractTitleTag(html: string): string | null {
   if (!match) return null;
   const raw = decodeEntities(match[1]).trim();
   // "Job Title - Company | Site" style titles: keep the first segment.
-  return raw.split(/\s[-|–]\s/)[0]?.trim() || raw || null;
+  return raw.split(/\s[-|·]\s/)[0]?.trim() || raw || null;
 }
 
 // --- Strategy 1: schema.org JobPosting JSON-LD -----------------------------

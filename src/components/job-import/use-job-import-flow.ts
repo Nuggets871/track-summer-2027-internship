@@ -99,7 +99,7 @@ export function useJobImportFlow(
     startTransition(async () => {
       const outcome = await analyzeJobText(pastedText, url.trim() || undefined);
       if (!outcome.ok) {
-        toast.error("Impossible d'analyser ce texte — essayez de coller un extrait plus complet.");
+        toast.error("Impossible d'analyser ce texte · essayez de coller un extrait plus complet.");
         setStep("paste_fallback");
         return;
       }
@@ -135,7 +135,7 @@ export function useJobImportFlow(
   const save = (action: "SAVE_LATER" | "ALREADY_APPLIED" | "PREPARE") => {
     if (!payload || !fields) return;
     if (!fields.title.trim() || !fields.companyName.trim()) {
-      toast.error("Le poste et l'entreprise sont requis — complétez-les avant de sauvegarder.");
+      toast.error("Le poste et l'entreprise sont requis · complétez-les avant de sauvegarder.");
       return;
     }
     if (action === "ALREADY_APPLIED" && step !== "already_applied") {
@@ -190,7 +190,7 @@ export function useJobImportFlow(
           action === "ALREADY_APPLIED"
             ? "Candidature enregistrée comme envoyée"
             : action === "PREPARE"
-              ? "Opportunité sauvegardée — préparons la candidature"
+              ? "Opportunité sauvegardée · préparons la candidature"
               : "Opportunité sauvegardée",
         );
         reset();

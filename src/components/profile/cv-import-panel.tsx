@@ -27,7 +27,7 @@ export function CvImportPanel({ profile }: { profile: AppProfile }) {
         formData.append("file", file);
         const result = await uploadAndParseCv(formData);
         if (!result.detected) {
-          toast.error("L'IA n'est pas configurée — impossible d'extraire automatiquement les champs. Le texte du CV a tout de même été enregistré.");
+          toast.error("L'IA n'est pas configurée · impossible d'extraire automatiquement les champs. Le texte du CV a tout de même été enregistré.");
           setPreview(result);
           setInclude({});
           return;
@@ -91,7 +91,7 @@ export function CvImportPanel({ profile }: { profile: AppProfile }) {
       <CardHeader>
         <CardTitle className="text-base">CV</CardTitle>
         <CardDescription>
-          Importe ton CV pour pré-remplir ton profil — rien n&apos;est écrasé sans ta confirmation, champ par champ.
+          Importe ton CV pour pré-remplir ton profil · rien n&apos;est écrasé sans ta confirmation, champ par champ.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex items-center justify-between gap-3">
@@ -175,7 +175,7 @@ export function CvImportPanel({ profile }: { profile: AppProfile }) {
                   label="Formation"
                   value={
                     preview.detected.educationLevel
-                      ? `${labelFor(EDUCATION_LEVELS, preview.detected.educationLevel)}${preview.detected.fieldOfStudy ? ` — ${preview.detected.fieldOfStudy}` : ""}`
+                      ? `${labelFor(EDUCATION_LEVELS, preview.detected.educationLevel)}${preview.detected.fieldOfStudy ? ` · ${preview.detected.fieldOfStudy}` : ""}`
                       : "Non renseigné"
                   }
                   checked={!!include.educationLevel}
@@ -212,14 +212,14 @@ export function CvImportPanel({ profile }: { profile: AppProfile }) {
                 />
                 <FieldRow
                   label={`Expériences (${preview.detected.experiences.length})`}
-                  value={preview.detected.experiences.map((e) => `${e.title} — ${e.company}`).join(", ") || "Non renseigné"}
+                  value={preview.detected.experiences.map((e) => `${e.title} · ${e.company}`).join(", ") || "Non renseigné"}
                   checked={!!include.experiences}
                   onCheckedChange={(v) => setInclude((p) => ({ ...p, experiences: v }))}
                   disabled={preview.detected.experiences.length === 0}
                 />
                 <FieldRow
                   label={`Formations détaillées (${preview.detected.educationHistory.length})`}
-                  value={preview.detected.educationHistory.map((e) => `${e.degree} — ${e.institution}`).join(", ") || "Non renseigné"}
+                  value={preview.detected.educationHistory.map((e) => `${e.degree} · ${e.institution}`).join(", ") || "Non renseigné"}
                   checked={!!include.educationHistory}
                   onCheckedChange={(v) => setInclude((p) => ({ ...p, educationHistory: v }))}
                   disabled={preview.detected.educationHistory.length === 0}

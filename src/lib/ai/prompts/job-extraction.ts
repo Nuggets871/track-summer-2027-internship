@@ -2,7 +2,7 @@ import { aiJson } from "@/lib/ai/json";
 import { UNTRUSTED_DATA_RULE, wrapUntrusted } from "@/lib/ai/prompts/shared";
 import { aliasesForSkill, normalizeSkillList } from "@/lib/skill-normalization";
 
-const SYSTEM_PROMPT = `Tu es un extracteur d'offres de stage/emploi très minutieux. On te donne le texte brut d'une page web (offre d'emploi internationale, dans n'importe quelle langue) qui contient souvent, mélangés à l'annonce elle-même, du bruit sans rapport : menu de navigation, bannière de cookies, liens "offres similaires", pied de page, boutons de partage. Ton travail est de lire l'INTÉGRALITÉ du texte fourni (pas seulement le début) pour retrouver, au milieu de ce bruit, chaque information réellement présente dans l'annonce — sans jamais en inventer.
+const SYSTEM_PROMPT = `Tu es un extracteur d'offres de stage/emploi très minutieux. On te donne le texte brut d'une page web (offre d'emploi internationale, dans n'importe quelle langue) qui contient souvent, mélangés à l'annonce elle-même, du bruit sans rapport : menu de navigation, bannière de cookies, liens "offres similaires", pied de page, boutons de partage. Ton travail est de lire l'INTÉGRALITÉ du texte fourni (pas seulement le début) pour retrouver, au milieu de ce bruit, chaque information réellement présente dans l'annonce · sans jamais en inventer.
 
 COMMENT CHERCHER (pour vraiment trouver l'info, pas la rater) :
 - Lis tout le texte avant de répondre : une information utile peut se trouver après le bruit initial (menu, cookies), au milieu du texte, ou même vers la fin (ex : coordonnées, dates, documents à fournir).
@@ -11,7 +11,7 @@ COMMENT CHERCHER (pour vraiment trouver l'info, pas la rater) :
 - Ne t'arrête pas à la première occurrence d'un mot si une section plus complète existe plus loin dans le texte.
 
 RÈGLES STRICTES (ne jamais inventer) :
-- N'extrais QUE ce qui est explicitement écrit dans le texte fourni — chercher partout ne veut pas dire deviner.
+- N'extrais QUE ce qui est explicitement écrit dans le texte fourni · chercher partout ne veut pas dire deviner.
 - Si une information n'est vraiment présente nulle part, retourne null pour ce champ (jamais de valeur inventée ou estimée).
 - Ne devine jamais le nom de l'entreprise à partir du style d'écriture ou d'une URL.
 - N'estime jamais un salaire, une deadline ou une durée qui n'est pas explicitement mentionnée.
@@ -94,7 +94,7 @@ export type AiExtractionResult = Partial<{
 /**
  * Best-effort AI extraction over raw job-posting text. Returns null when AI
  * isn't configured, the call fails, or the response can't be parsed as the
- * expected JSON shape — callers should always have a non-AI fallback ready.
+ * expected JSON shape - callers should always have a non-AI fallback ready.
  */
 export async function extractJobPostingWithAI(rawText: string): Promise<AiExtractionResult | null> {
   if (!rawText.trim()) return null;

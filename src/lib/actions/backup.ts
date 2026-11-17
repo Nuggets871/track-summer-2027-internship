@@ -62,7 +62,7 @@ export async function exportFullBackup() {
 }
 
 /**
- * Restores a full backup. This REPLACES all current data — the caller
+ * Restores a full backup. This REPLACES all current data - the caller
  * (Settings > Data & Backup) must have the user confirm explicitly since
  * this is a destructive, irreversible action from the app's point of view.
  */
@@ -156,7 +156,7 @@ export async function ensureDefaultPipelineStages() {
  * earlier version of the app (15 statuses instead of 7): every application
  * on a legacy status is repointed to its consolidated replacement (see
  * LEGACY_STAGE_KEY_MAP), then the now-unused legacy stage is removed.
- * No application is ever deleted — only its statusId changes.
+ * No application is ever deleted - only its statusId changes.
  */
 export async function migrateLegacyPipelineStages() {
   const legacyKeys = Object.keys(LEGACY_STAGE_KEY_MAP);
@@ -172,7 +172,7 @@ export async function migrateLegacyPipelineStages() {
     for (const legacy of legacyStages) {
       const newKey = LEGACY_STAGE_KEY_MAP[legacy.key];
       const target = byKey.get(newKey);
-      if (!target) continue; // shouldn't happen — the 7 defaults are ensured above
+      if (!target) continue; // shouldn't happen · the 7 defaults are ensured above
       await tx.application.updateMany({ where: { statusId: legacy.id }, data: { statusId: target.id } });
       await tx.pipelineStage.delete({ where: { id: legacy.id } });
     }

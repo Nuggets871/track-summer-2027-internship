@@ -37,7 +37,7 @@ export type ActivityFeedEntry = {
   id: string;
   type: ActivityType;
   summary: string;
-  /** ISO timestamp — the heatmap groups by the viewer's local day. */
+  /** ISO timestamp - the heatmap groups by the viewer's local day. */
   createdAt: string;
   applicationId: string;
   companyName: string;

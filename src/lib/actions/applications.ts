@@ -52,7 +52,7 @@ function revalidateApplicationPaths(id?: string) {
 
 /**
  * Updates the editable fields of an opportunity from its detail page.
- * `companyName`/`countryName` are plain strings here (not foreign keys) —
+ * `companyName`/`countryName` are plain strings here (not foreign keys) -
  * they upsert the underlying Company/Country rows so the simple UI never
  * has to deal with ids.
  */
@@ -65,7 +65,7 @@ export async function updateApplication(id: string, raw: ApplicationUpdateInput)
     let companyId: string | undefined;
     if (companyName) {
       // Company.name has no unique constraint (deliberately, to allow
-      // same-named companies in different contexts) — find-or-create.
+      // same-named companies in different contexts) - find-or-create.
       const company =
         (await tx.company.findFirst({ where: { name: companyName } })) ??
         (await tx.company.create({ data: { name: companyName } }));
@@ -168,7 +168,7 @@ export async function markApplicationAsSent(id: string) {
       nextActionDate: followUpAt,
     },
   });
-  await logActivity(id, "APPLIED", `Candidature envoyée — relance planifiée dans ${settings.followUpRuleDays} jours`);
+  await logActivity(id, "APPLIED", `Candidature envoyée · relance planifiée dans ${settings.followUpRuleDays} jours`);
   await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", id) });
   revalidateApplicationPaths(id);
 }

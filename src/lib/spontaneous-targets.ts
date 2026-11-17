@@ -8,7 +8,7 @@ import { duplicateKey, logMcpActivity } from "@/lib/internships";
  * Ingestion of spontaneous application targets (used by the MCP server for
  * ChatGPT). A target is a company to reach out to without a published offer:
  * it carries a targeted role, an outreach channel and an optional contact,
- * then lands in the "Pistes" inbox next to the advertised offers — in its own
+ * then lands in the "Pistes" inbox next to the advertised offers - in its own
  * section, with its own fields.
  */
 

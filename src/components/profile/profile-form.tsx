@@ -98,7 +98,7 @@ export function ProfileForm({ profile }: { profile: AppProfile }) {
             <Input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Lyon, France" />
           </Field>
           <Field label="Titre professionnel">
-            <Input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Étudiant ingénieur — Développeur full-stack" />
+            <Input value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="Étudiant ingénieur · Développeur full-stack" />
           </Field>
           <div className="sm:col-span-2">
             <Field label="Présentation">
@@ -135,7 +135,7 @@ export function ProfileForm({ profile }: { profile: AppProfile }) {
         <CardHeader>
           <CardTitle>Liens</CardTitle>
           <CardDescription>
-            Affichés avec un bouton de copie sur chaque candidature — pratique quand un formulaire externe les demande.
+            Affichés avec un bouton de copie sur chaque candidature · pratique quand un formulaire externe les demande.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -308,7 +308,7 @@ export function ProfileForm({ profile }: { profile: AppProfile }) {
                 className="flex-1"
                 value={lang.detail ?? ""}
                 onChange={(e) => setLanguages((prev) => prev.map((l, idx) => (idx === i ? { ...l, detail: e.target.value || null } : l)))}
-                placeholder="Ex : C1 — TOEIC 950/990"
+                placeholder="Ex : C1 · TOEIC 950/990"
               />
               <button className="text-muted-foreground hover:text-danger" onClick={() => setLanguages((prev) => prev.filter((_, idx) => idx !== i))}>
                 <Trash2 className="size-4" />
@@ -324,7 +324,7 @@ export function ProfileForm({ profile }: { profile: AppProfile }) {
       <Card>
         <CardHeader>
           <CardTitle>Préférences & disponibilité</CardTitle>
-          <CardDescription>Notes personnelles — pas un conseil juridique.</CardDescription>
+          <CardDescription>Notes personnelles · pas un conseil juridique.</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Droit de travail / visa">

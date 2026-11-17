@@ -26,7 +26,7 @@ function todayInput() {
 
 type LinkColor = "linkedin" | "github" | "portfolio";
 
-// Brand-associated, theme-aware (light/dark) — a soft tint at rest, filled
+// Brand-associated, theme-aware (light/dark) - a soft tint at rest, filled
 // in a touch more on hover so the whole chip reads as one clickable target.
 const LINK_COLOR_STYLES: Record<LinkColor, string> = {
   linkedin: "border-[#0A66C2]/30 bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2]/20 dark:text-[#6DB3F2]",
@@ -34,7 +34,7 @@ const LINK_COLOR_STYLES: Record<LinkColor, string> = {
   portfolio: "border-violet-500/30 bg-violet-500/10 text-violet-600 hover:bg-violet-500/20 dark:text-violet-400",
 };
 
-/** A quick copy-to-clipboard chip for a profile link — most application
+/** A quick copy-to-clipboard chip for a profile link - most application
  * forms ask for LinkedIn/GitHub/portfolio as separate fields, so a single
  * combined "copy all" wouldn't actually save a step. The whole chip is the
  * click target (no separate button-within-a-button), and briefly flashes a
@@ -50,7 +50,7 @@ function LinkChip({ label, url, color }: { label: string; url: string; color: Li
         toast.success(`${label} copié`);
         setTimeout(() => setCopied(false), 1200);
       })
-      .catch(() => toast.error("Impossible de copier — copie le lien manuellement."));
+      .catch(() => toast.error("Impossible de copier · copie le lien manuellement."));
   };
 
   return (
@@ -87,7 +87,7 @@ export function OpportunityApplication({ application, profile }: { application: 
   const [pending, startTransition] = useTransition();
   const [letterPending, startLetterTransition] = useTransition();
   // Défaut sur aujourd'hui : on ouvre cette étape juste avant/pendant l'envoi
-  // de la candidature, donc la date la plus probable est le jour même — pas
+  // de la candidature, donc la date la plus probable est le jour même - pas
   // besoin d'ouvrir le sélecteur pour la resaisir à chaque fois. Une date déjà
   // enregistrée reste bien sûr prioritaire.
   const [appliedAt, setAppliedAt] = useState(() => toDateInput(application.appliedAt) || todayInput());
@@ -95,7 +95,7 @@ export function OpportunityApplication({ application, profile }: { application: 
   const [nextActionDate, setNextActionDate] = useState(toDateInput(application.nextActionDate));
   const [notes, setNotes] = useState(application.notes ?? "");
   // Les champs secondaires restent repliés par défaut pour ne montrer que
-  // l'essentiel — sauf s'il y a déjà des données dedans, pour ne rien cacher.
+  // l'essentiel - sauf s'il y a déjà des données dedans, pour ne rien cacher.
   const [detailsOpen, setDetailsOpen] = useState(Boolean(application.nextAction || application.nextActionDate || application.notes));
   const [messageDraft, setMessageDraft] = useState(application.messageDraft ?? "");
 
@@ -155,7 +155,7 @@ export function OpportunityApplication({ application, profile }: { application: 
                   </Link>
                 ) : (
                   <Link href="/profile" className="text-sm text-muted-foreground hover:underline">
-                    Aucun CV — en ajouter un dans ton profil
+                    Aucun CV · en ajouter un dans ton profil
                   </Link>
                 )}
               </div>
@@ -186,7 +186,7 @@ export function OpportunityApplication({ application, profile }: { application: 
               <h4 className="text-sm font-medium text-foreground">CV adapté</h4>
               <p className="text-xs text-muted-foreground">
                 {application.generatedCv
-                  ? `Version ${application.generatedCv.version} enregistrée — ajuste et télécharge-le (Word / PDF) dans son espace dédié.`
+                  ? `Version ${application.generatedCv.version} enregistrée · ajuste et télécharge-le (Word / PDF) dans son espace dédié.`
                   : "Génère un CV taillé pour cette offre à partir de ton profil et de ton CV actuel."}
               </p>
             </div>
@@ -205,7 +205,7 @@ export function OpportunityApplication({ application, profile }: { application: 
               <h4 className="text-sm font-medium text-foreground">Lettre de motivation</h4>
               <p className="text-xs text-muted-foreground">
                 {application.coverLetter
-                  ? `Version ${application.coverLetter.version} enregistrée — génère, itère et télécharge-la (Word / PDF) dans son espace dédié.`
+                  ? `Version ${application.coverLetter.version} enregistrée · génère, itère et télécharge-la (Word / PDF) dans son espace dédié.`
                   : "Génère une lettre ancrée sur ton profil et ta lettre de référence, puis itère dans son espace dédié."}
               </p>
             </div>

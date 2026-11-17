@@ -15,7 +15,7 @@ const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 const MAX_CV_BYTES = 10 * 1024 * 1024;
 const ALLOWED_CV_EXTENSIONS = new Set([".pdf", ".docx", ".doc", ".txt", ".md"]);
 
-/** Accepts "github.com/x" as readily as "https://github.com/x" — job forms
+/** Accepts "github.com/x" as readily as "https://github.com/x" - job forms
  * and users alike rarely bother typing the scheme, and a link without one
  * silently breaks both the "open" button and copy-paste into most fields. */
 const normalizeUrl = (v: unknown) => {
@@ -148,7 +148,7 @@ export type CvParsePreview = {
 
 /**
  * Step 1 of "Upload CV": saves the file as a Document (category CV),
- * extracts its text, and asks the AI to detect structured fields — but
+ * extracts its text, and asks the AI to detect structured fields - but
  * does NOT touch the Profile yet. The caller shows a review screen and the
  * user explicitly confirms via `applyCvToProfile` before anything is
  * merged in, so an upload never silently overwrites existing profile data.
@@ -160,7 +160,7 @@ export async function uploadAndParseCv(formData: FormData): Promise<CvParsePrevi
 
   const extension = (file.name.match(/\.[^.]+$/)?.[0] ?? "").toLowerCase();
   if (extension && !ALLOWED_CV_EXTENSIONS.has(extension)) {
-    throw new Error("Format non pris en charge — utilise un PDF, DOCX ou TXT.");
+    throw new Error("Format non pris en charge · utilise un PDF, DOCX ou TXT.");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -217,7 +217,7 @@ const applyCvSchema = z.object({
 
 /**
  * Step 2: the user has reviewed the detected fields (and possibly edited or
- * unchecked some) — this merges only what was confirmed. Existing profile
+ * unchecked some) - this merges only what was confirmed. Existing profile
  * values are only replaced for the fields explicitly included here.
  */
 export async function applyCvToProfile(raw: z.infer<typeof applyCvSchema>) {
@@ -261,7 +261,7 @@ export type ReferenceLetterPreview = { documentId: string; rawText: string };
 
 /**
  * Stores the candidate's own past cover letter as a local reference. Used as
- * the voice/structure anchor when drafting a new one — it never overwrites
+ * the voice/structure anchor when drafting a new one - it never overwrites
  * anything else and is entirely optional.
  */
 export async function importReferenceCoverLetter(formData: FormData): Promise<ReferenceLetterPreview> {
@@ -271,7 +271,7 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
 
   const extension = (file.name.match(/\.[^.]+$/)?.[0] ?? "").toLowerCase();
   if (extension && !ALLOWED_CV_EXTENSIONS.has(extension)) {
-    throw new Error("Format non pris en charge — utilise un PDF, DOCX ou TXT.");
+    throw new Error("Format non pris en charge · utilise un PDF, DOCX ou TXT.");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

@@ -20,76 +20,71 @@ export function Sidebar({ userMenu }: { userMenu: React.ReactNode }) {
   const collapsed = useUIStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
 
-  return (
-    <TooltipProvider delayDuration={200}>
-      <aside
+  const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
+
+  const item = (href: string, label: string, Icon: typeof Compass) => {
+    const active = isActive(href);
+    const link = (
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
         className={cn(
-          "hidden md:flex h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-150",
-          collapsed ? "w-[68px]" : "w-[212px]",
+          "group flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium transition-colors",
+          active ? "bg-sidebar-active text-primary-soft-foreground" : "text-sidebar-foreground hover:bg-surface-hover",
+          collapsed && "justify-center px-0",
         )}
       >
-        <div className={cn("flex h-14 items-center gap-2 px-4", collapsed && "justify-center px-0")}>
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Compass className="size-4" />
-          </div>
-          {!collapsed && <span className="truncate text-sm font-semibold text-sidebar-foreground">Stage Copilot</span>}
+        <Icon className={cn("size-[19px] shrink-0", active ? "text-primary" : "text-subtle-foreground group-hover:text-foreground")} />
+        {!collapsed && <span className="truncate">{label}</span>}
+      </Link>
+    );
+
+    return (
+      <li key={href}>
+        {collapsed ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{link}</TooltipTrigger>
+            <TooltipContent side="right">{label}</TooltipContent>
+          </Tooltip>
+        ) : (
+          link
+        )}
+      </li>
+    );
+  };
+
+  return (
+    <TooltipProvider delayDuration={150}>
+      <aside
+        className={cn(
+          "hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-150 md:flex",
+          collapsed ? "w-[72px]" : "w-[252px]",
+        )}
+      >
+        <div className={cn("flex h-16 items-center gap-2.5 px-4", collapsed && "justify-center px-0")}>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Compass className="size-[18px]" />
+          </span>
+          {!collapsed && <span className="truncate text-[15px] font-bold tracking-tight">Stage Copilot</span>}
         </div>
 
-        <div className={cn("px-2.5 pb-2", collapsed && "px-2")}>{userMenu}</div>
-
-        <nav className="flex-1 overflow-y-auto px-2.5 pt-2">
-          <ul className="flex flex-col gap-0.5">
-            {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
-              const link = (
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-active/60",
-                    active && "bg-sidebar-active text-foreground",
-                    collapsed && "justify-center px-0 py-2",
-                  )}
-                >
-                  <item.icon className="size-[17px] shrink-0" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </Link>
-              );
-              return (
-                <li key={item.href}>
-                  {collapsed ? (
-                    <Tooltip>
-                      <TooltipTrigger asChild>{link}</TooltipTrigger>
-                      <TooltipContent side="right">{item.label}</TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    link
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+        <nav className="flex-1 overflow-y-auto px-3">
+          <ul className="flex flex-col gap-1">{NAV_ITEMS.map((entry) => item(entry.href, entry.label, entry.icon))}</ul>
         </nav>
 
-        <div className="border-t border-sidebar-border p-2.5">
-          <Link
-            href={SETTINGS_NAV_ITEM.href}
-            className={cn(
-              "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-sidebar-foreground transition-colors hover:bg-sidebar-active/60",
-              pathname.startsWith("/settings") && "bg-sidebar-active text-foreground",
-              collapsed && "justify-center px-0 py-2",
-            )}
-          >
-            <SETTINGS_NAV_ITEM.icon className="size-[17px] shrink-0" />
-            {!collapsed && <span>{SETTINGS_NAV_ITEM.label}</span>}
-          </Link>
+        <div className="flex flex-col gap-1 border-t border-sidebar-border p-3 pb-2">
+          {item(SETTINGS_NAV_ITEM.href, SETTINGS_NAV_ITEM.label, SETTINGS_NAV_ITEM.icon)}
+          <div className={cn("mt-1", collapsed && "hidden")}>{userMenu}</div>
           <button
+            type="button"
             onClick={toggleSidebar}
             className={cn(
-              "mt-1 flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] font-medium text-sidebar-foreground/70 transition-colors hover:bg-sidebar-active/60",
-              collapsed && "justify-center px-0",
+              "flex items-center gap-2 rounded-lg px-3 py-1.5 text-[12px] font-medium text-subtle-foreground transition-colors hover:bg-surface-hover hover:text-foreground",
+              collapsed && "mt-1 justify-center px-0",
             )}
+            aria-label={collapsed ? "Déplier le menu" : "Réduire le menu"}
           >
-            {collapsed ? <PanelLeftOpen className="size-[17px]" /> : <PanelLeftClose className="size-[17px]" />}
+            {collapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
             {!collapsed && <span>Réduire</span>}
           </button>
         </div>

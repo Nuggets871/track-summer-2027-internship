@@ -24,7 +24,7 @@ export async function getSearchIndex(): Promise<SearchItem[]> {
   return applications.map((a) => ({
     id: a.id,
     type: "opportunity" as const,
-    label: `${a.company.name} — ${a.title}`,
+    label: `${a.company.name} · ${a.title}`,
     sublabel: a.status.label,
     href: `/opportunities/${a.id}`,
   }));
