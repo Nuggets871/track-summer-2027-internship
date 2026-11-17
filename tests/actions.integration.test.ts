@@ -6,7 +6,7 @@
  * round trips.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import Papa from "papaparse";
@@ -24,15 +24,14 @@ const TEST_DB_PATH = path.join(process.cwd(), "prisma", "test.db");
 
 beforeAll(() => {
   if (existsSync(TEST_DB_PATH)) rmSync(TEST_DB_PATH);
-  // Apply the checked-in SQLite migrations directly. This keeps the harness
-  // deterministic and also preserves migrations that create FTS virtual
-  // tables, which `prisma db push` treats as unmanaged drift.
-  const migrationsRoot = path.join(process.cwd(), "prisma", "migrations");
-  for (const directory of readdirSync(migrationsRoot).sort()) {
-    const migrationPath = path.join(migrationsRoot, directory, "migration.sql");
-    if (!existsSync(migrationPath)) continue;
-    execFileSync("sqlite3", [TEST_DB_PATH], { input: readFileSync(migrationPath), stdio: ["pipe", "pipe", "pipe"] });
-  }
+  // Apply the checked-in migrations through Prisma itself, so the harness
+  // needs no external sqlite3 binary and runs exactly the SQL that ships.
+  // DATABASE_URL is pointed at prisma/test.db by tests/setup-test-db.ts.
+  execFileSync("npx", ["prisma", "migrate", "deploy"], {
+    cwd: process.cwd(),
+    env: process.env,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
 });
 
 afterAll(async () => {
@@ -63,14 +62,16 @@ describe("core opportunity workflows", () => {
 
   it("creates an opportunity, updates it, and moves it through the pipeline", async () => {
     const { prisma } = await import("@/lib/prisma");
+    const { getActiveProfileId } = await import("@/lib/data/active-profile");
     const { updateApplication, updateApplicationStatus } = await import("@/lib/actions/applications");
 
+    const profileId = await getActiveProfileId();
     const company = await prisma.company.create({ data: { name: "Test Co" } });
     const stageA = await prisma.pipelineStage.create({ data: { key: "TEST_SAVED", label: "Sauvegardée", order: 0, isSystem: true } });
     const stageB = await prisma.pipelineStage.create({ data: { key: "TEST_APPLIED", label: "Envoyée", order: 1, isSystem: true } });
 
     const application = await prisma.application.create({
-      data: { title: "Integration Test Intern", companyId: company.id, statusId: stageA.id, salaryCurrency: "EUR" },
+      data: { profileId, title: "Integration Test Intern", companyId: company.id, statusId: stageA.id, salaryCurrency: "EUR" },
     });
 
     await updateApplication(application.id, { title: "Integration Test Intern (updated)", notes: "Test note" });
@@ -86,8 +87,10 @@ describe("core opportunity workflows", () => {
   it("analyzes an opportunity that has no job analysis yet, like a lead converted from Pistes", async () => {
     const { prisma } = await import("@/lib/prisma");
     const { ensureApplicationPipelineStages } = await import("@/lib/data/pipeline-stages");
+    const { getActiveProfileId } = await import("@/lib/data/active-profile");
     const { reanalyzeOpportunity } = await import("@/lib/actions/job-import");
 
+    const profileId = await getActiveProfileId();
     const stages = await ensureApplicationPipelineStages();
     const saved = stages.find((stage) => stage.key === "SAVED");
     if (!saved) throw new Error("SAVED stage missing");
@@ -95,6 +98,7 @@ describe("core opportunity workflows", () => {
     const company = await prisma.company.create({ data: { name: "Reanalyze Co" } });
     const application = await prisma.application.create({
       data: {
+        profileId,
         title: "Data analyst intern",
         companyId: company.id,
         statusId: saved.id,
@@ -271,5 +275,78 @@ describe("MCP internship ingestion", () => {
 
     const logged = await prisma.mcpActivity.findFirst({ where: { tool: "addSpontaneousTargets" }, orderBy: { createdAt: "desc" } });
     expect(logged?.created).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("multiple candidate profiles", () => {
+  it("creates a profile, switches to it, and keeps every workspace isolated", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    const { getActiveProfileId } = await import("@/lib/data/active-profile");
+    const { getProfile } = await import("@/lib/data/profile");
+    const { getOpportunities } = await import("@/lib/data/applications");
+    const { createProfile, deleteProfile, switchProfile } = await import("@/lib/actions/profiles");
+    const { ensureApplicationPipelineStages } = await import("@/lib/data/pipeline-stages");
+
+    const originalProfileId = await getActiveProfileId();
+    const originalApps = (await getOpportunities()).map((application) => application.id);
+
+    const created = await createProfile({ name: "Isolation test", duplicateCurrent: false });
+    expect(await getActiveProfileId()).toBe(created.id);
+    expect((await getProfile()).name).toBe("Isolation test");
+
+    const stages = await ensureApplicationPipelineStages();
+    const saved = stages.find((stage) => stage.key === "SAVED");
+    if (!saved) throw new Error("SAVED stage missing");
+    const company = await prisma.company.create({ data: { name: "Isolated Co" } });
+    await prisma.application.create({
+      data: { profileId: created.id, title: "Isolated intern", companyId: company.id, statusId: saved.id },
+    });
+
+    const isolated = await getOpportunities();
+    expect(isolated).toHaveLength(1);
+    expect(isolated[0].title).toBe("Isolated intern");
+
+    await switchProfile(originalProfileId);
+    expect((await getOpportunities()).map((application) => application.id)).toEqual(originalApps);
+
+    await deleteProfile(created.id);
+    expect(await prisma.profile.findUnique({ where: { id: created.id } })).toBeNull();
+    expect(await prisma.application.count({ where: { profileId: created.id } })).toBe(0);
+  });
+
+  it("copies the candidate dossier (but not opportunities) when duplicating a profile", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    const { getActiveProfileId } = await import("@/lib/data/active-profile");
+    const { getProfile } = await import("@/lib/data/profile");
+    const { getOpportunities } = await import("@/lib/data/applications");
+    const { createProfile, deleteProfile, switchProfile } = await import("@/lib/actions/profiles");
+
+    const sourceId = await getActiveProfileId();
+    const source = await getProfile();
+    await prisma.profile.update({ where: { id: sourceId }, data: { skills: JSON.stringify(["Excel", "SQL"]) } });
+
+    const created = await createProfile({ name: "Copy test", duplicateCurrent: true });
+    const copy = await getProfile();
+    expect(copy.name).toBe("Copy test");
+    expect(copy.skills).toEqual(["Excel", "SQL"]);
+    expect(copy.firstName).toBe(source.firstName);
+    expect(await getOpportunities()).toHaveLength(0);
+
+    await switchProfile(sourceId);
+    await deleteProfile(created.id);
+  });
+});
+
+describe("profile safety", () => {
+  it("refuses to delete the last remaining profile", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    const { deleteProfile } = await import("@/lib/actions/profiles");
+
+    const profiles = await prisma.profile.findMany({ select: { id: true } });
+    for (const profile of profiles.slice(1)) await deleteProfile(profile.id);
+
+    const remaining = await prisma.profile.findMany({ select: { id: true } });
+    expect(remaining).toHaveLength(1);
+    await expect(deleteProfile(remaining[0].id)).rejects.toThrow("dernier profil");
   });
 });

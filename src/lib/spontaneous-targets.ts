@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 import { OUTREACH_CHANNELS } from "@/lib/constants";
 import { duplicateKey, logMcpActivity } from "@/lib/internships";
 
@@ -85,14 +86,15 @@ function validateTarget(
  */
 export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Promise<SpontaneousTargetResult[]> {
   const batch = items.slice(0, MAX_SPONTANEOUS_TARGETS_PER_CALL);
+  const profileId = await getActiveProfileId();
 
   const [leads, applications] = await Promise.all([
     prisma.lead.findMany({
-      where: { kind: "SPONTANEOUS" },
+      where: { profileId, kind: "SPONTANEOUS" },
       select: { id: true, company: true, role: true },
     }),
     prisma.application.findMany({
-      where: { deletedAt: null },
+      where: { profileId, deletedAt: null },
       select: { id: true, title: true, company: { select: { name: true } } },
     }),
   ]);
@@ -132,6 +134,7 @@ export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Pr
 
     const lead = await prisma.lead.create({
       data: {
+        profileId,
         kind: "SPONTANEOUS",
         company,
         role: targetRole,

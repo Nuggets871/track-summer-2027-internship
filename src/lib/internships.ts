@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 import { clamp } from "@/lib/utils";
 
 /**
@@ -147,11 +148,12 @@ function validateInternship(
  */
 export async function addInternships(items: InternshipInput[]): Promise<InternshipIngestResult[]> {
   const batch = items.slice(0, MAX_INTERNSHIPS_PER_CALL);
+  const profileId = await getActiveProfileId();
 
   const [leads, applications] = await Promise.all([
-    prisma.lead.findMany({ where: { kind: "ADVERTISED" }, select: { id: true, url: true, company: true, role: true } }),
+    prisma.lead.findMany({ where: { profileId, kind: "ADVERTISED" }, select: { id: true, url: true, company: true, role: true } }),
     prisma.application.findMany({
-      where: { deletedAt: null },
+      where: { profileId, deletedAt: null },
       select: { id: true, jobUrl: true, title: true, company: { select: { name: true } } },
     }),
   ]);
@@ -195,6 +197,7 @@ export async function addInternships(items: InternshipInput[]): Promise<Internsh
 
     const lead = await prisma.lead.create({
       data: {
+        profileId,
         kind: "ADVERTISED",
         url,
         company,
@@ -238,12 +241,13 @@ export async function listInternships(options: { query?: string | null; status?:
   const status = options.status?.trim().toLowerCase();
   const kind = options.kind?.trim().toUpperCase();
   const kindFilter = kind === "ADVERTISED" || kind === "SPONTANEOUS" ? kind : undefined;
+  const profileId = await getActiveProfileId();
 
   const [leads, applications] = await Promise.all([
     // Only NEW leads: converted ones are already represented by their application.
-    prisma.lead.findMany({ where: { status: "NEW", ...(kindFilter ? { kind: kindFilter } : {}) }, orderBy: { createdAt: "desc" } }),
+    prisma.lead.findMany({ where: { profileId, status: "NEW", ...(kindFilter ? { kind: kindFilter } : {}) }, orderBy: { createdAt: "desc" } }),
     prisma.application.findMany({
-      where: { deletedAt: null },
+      where: { profileId, deletedAt: null },
       select: {
         id: true,
         title: true,
@@ -312,7 +316,8 @@ export type McpActivityInput = {
 
 export async function logMcpActivity(tool: string, data: McpActivityInput): Promise<void> {
   try {
-    await prisma.mcpActivity.create({ data: { tool, ...data } });
+    const profileId = await getActiveProfileId();
+    await prisma.mcpActivity.create({ data: { profileId, tool, ...data } });
   } catch {
     // Best-effort: monitoring must never break ingestion.
   }

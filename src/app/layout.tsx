@@ -8,6 +8,8 @@ import { Topbar } from "@/components/layout/topbar";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { QuickAddDialog } from "@/components/layout/quick-add-dialog";
 import { getSearchIndex } from "@/lib/data/search-index";
+import { getProfileSummaries } from "@/lib/data/profile";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +31,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // request prevents `next build` from freezing empty build-database results
   // into static pages that would hide persisted production data after deploy.
   await connection();
-  const searchIndex = await getSearchIndex();
+  const [searchIndex, profiles, activeProfileId] = await Promise.all([
+    getSearchIndex(),
+    getProfileSummaries(),
+    getActiveProfileId(),
+  ]);
 
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
@@ -39,9 +45,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           one entirely outside the app's control. */}
       <body className="flex h-dvh min-h-full overflow-hidden bg-background text-foreground" suppressHydrationWarning>
         <Providers>
-          <Sidebar />
+          <Sidebar profiles={profiles} activeProfileId={activeProfileId} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <Topbar />
+            <Topbar profiles={profiles} activeProfileId={activeProfileId} />
             <main className="flex-1 overflow-y-auto">
               <div className="mx-auto w-full max-w-[1600px] px-4 py-6 md:px-8">{children}</div>
             </main>

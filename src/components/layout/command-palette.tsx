@@ -5,7 +5,7 @@ import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
 import { Briefcase, Search as SearchIcon, Plus } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
-import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
+import { NAV_ITEMS, PROFILES_NAV_ITEM, SETTINGS_NAV_ITEM } from "@/lib/nav";
 import type { SearchItem } from "@/lib/data/search-index";
 import "@/components/layout/command-palette.css";
 
@@ -62,7 +62,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
         </Command.Group>
 
         <Command.Group heading="Navigation" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
-          {NAV_ITEMS.concat(SETTINGS_NAV_ITEM).map((item) => (
+          {NAV_ITEMS.concat(PROFILES_NAV_ITEM, SETTINGS_NAV_ITEM).map((item) => (
             <Command.Item
               key={item.href}
               onSelect={() => go(item.href)}

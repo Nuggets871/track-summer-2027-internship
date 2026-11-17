@@ -7,6 +7,7 @@
 import { BorderStyle, Document, Packer, Paragraph, TextRun } from "docx";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 import { getProfile } from "@/lib/data/profile";
 import { countCvWords, fitCvToOnePage, isCvEmpty, parseCvContent, type CvContent } from "@/lib/cv-content";
 
@@ -34,9 +35,10 @@ export function cvFileName(ctx: Pick<CvExportContext, "candidateName" | "company
 }
 
 export async function loadCvExportContext(applicationId: string): Promise<CvExportContext | null> {
+  const profileId = await getActiveProfileId();
   const [application, profile] = await Promise.all([
-    prisma.application.findUnique({
-      where: { id: applicationId },
+    prisma.application.findFirst({
+      where: { id: applicationId, profileId },
       include: { company: true, generatedCv: true },
     }),
     getProfile(),

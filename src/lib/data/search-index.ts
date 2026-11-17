@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getActiveProfileId } from "@/lib/data/active-profile";
 
 export type SearchItem = {
   id: string;
@@ -12,8 +13,9 @@ const LIMIT = 1000;
 
 /** Global search only ever needs to find one thing: an opportunity. */
 export async function getSearchIndex(): Promise<SearchItem[]> {
+  const profileId = await getActiveProfileId();
   const applications = await prisma.application.findMany({
-    where: { deletedAt: null },
+    where: { profileId, deletedAt: null },
     take: LIMIT,
     include: { company: true, status: true },
     orderBy: { updatedAt: "desc" },

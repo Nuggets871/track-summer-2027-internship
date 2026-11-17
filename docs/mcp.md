@@ -7,6 +7,11 @@ recherche de stage depuis l'extérieur : ajouter et lister des offres, mais auss
 consigner une note, et **déclencher la génération du CV et de la lettre** — sans
 jamais exposer la base de données.
 
+Tous les outils travaillent dans le **profil actif** de l'application : les
+pistes, opportunités et le profil candidat renvoyés sont ceux de cet espace de
+travail. Changer de profil dans l'interface change donc aussi ce que voit
+ChatGPT, sans paramètre supplémentaire.
+
 L'implémentation s'appuie sur le SDK officiel
 [`@modelcontextprotocol/server`](https://www.npmjs.com/package/@modelcontextprotocol/server)
 (v2) et réutilise la logique métier existante (`src/lib/internships.ts`, mêmes
@@ -39,7 +44,7 @@ appels (créés / ignorés / rejetés). Chaque appel d'outil MCP est journalisé
 la table `McpActivity` (best-effort, jamais bloquant). Le sas est scindé en deux
 sections aux champs adaptés — **Offres** (lien d'annonce, description) et
 **Candidatures spontanées** (rôle visé, canal de contact, contact, notes) —
-chacune avec son badge de **source** (`ChatGPT`, `Manuel`, `Recherche`). Il n'y
+chacune avec son badge de **source** (`ChatGPT`, `Manuel`). Il n'y
 a plus de collage manuel : tout entre par MCP.
 
 Pour un ajout **quotidien** : crée une *Scheduled Task* ChatGPT qui cherche des

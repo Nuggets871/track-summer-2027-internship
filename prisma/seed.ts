@@ -67,26 +67,32 @@ async function main() {
   });
 
   // 2. Candidate profile (used by the Match Score) ------------------------
-  const profileRow = await prisma.profile.upsert({
+  // The profile migration creates a blank default profile on a fresh database,
+  // so fill it in when it is still empty; never overwrite a real profile.
+  const demoProfileData = {
+    name: `${DEMO_PROFILE.firstName} ${DEMO_PROFILE.lastName}`,
+    firstName: DEMO_PROFILE.firstName,
+    lastName: DEMO_PROFILE.lastName,
+    email: DEMO_PROFILE.email,
+    phone: DEMO_PROFILE.phone,
+    educationLevel: DEMO_PROFILE.educationLevel,
+    fieldOfStudy: DEMO_PROFILE.fieldOfStudy,
+    graduationYear: DEMO_PROFILE.graduationYear,
+    yearsOfExperience: DEMO_PROFILE.yearsOfExperience,
+    skills: JSON.stringify(DEMO_PROFILE.skills),
+    languages: JSON.stringify(DEMO_PROFILE.languages),
+    experiences: JSON.stringify(DEMO_PROFILE.experiences),
+    workAuthorization: DEMO_PROFILE.workAuthorization,
+    availabilityNote: DEMO_PROFILE.availabilityNote,
+  };
+  let profileRow = await prisma.profile.upsert({
     where: { id: "singleton" },
-    create: {
-      id: "singleton",
-      firstName: DEMO_PROFILE.firstName,
-      lastName: DEMO_PROFILE.lastName,
-      email: DEMO_PROFILE.email,
-      phone: DEMO_PROFILE.phone,
-      educationLevel: DEMO_PROFILE.educationLevel,
-      fieldOfStudy: DEMO_PROFILE.fieldOfStudy,
-      graduationYear: DEMO_PROFILE.graduationYear,
-      yearsOfExperience: DEMO_PROFILE.yearsOfExperience,
-      skills: JSON.stringify(DEMO_PROFILE.skills),
-      languages: JSON.stringify(DEMO_PROFILE.languages),
-      experiences: JSON.stringify(DEMO_PROFILE.experiences),
-      workAuthorization: DEMO_PROFILE.workAuthorization,
-      availabilityNote: DEMO_PROFILE.availabilityNote,
-    },
+    create: { id: "singleton", ...demoProfileData },
     update: {},
   });
+  if (!profileRow.firstName && !profileRow.lastName && !profileRow.cvRawText) {
+    profileRow = await prisma.profile.update({ where: { id: profileRow.id }, data: demoProfileData });
+  }
 
   // 2b. Reference cover letter — if a local file was dropped in local-assets/,
   // import its text into the profile. Local-only data: the folder is
@@ -99,6 +105,7 @@ async function main() {
       if (referenceText.trim()) {
         const referenceDocument = await prisma.document.create({
           data: {
+            profileId: profileRow.id,
             name: "Lettre de motivation de référence",
             category: "COVER_LETTER",
             version: "v1",
@@ -329,6 +336,7 @@ async function main() {
   for (const a of appDefs) {
     const app = await prisma.application.create({
       data: {
+        profileId: profileRow.id,
         title: a.title,
         companyId: companies[a.company],
         countryId: countries[a.country],
@@ -403,6 +411,56 @@ async function main() {
     }
   }
 
+  // 6b. Demo activity — the calendar heatmap reads this timeline. Spread the
+  // events over the last three months so the graph has real relief.
+  const demoActivities: { app: string; type: string; days: number; summary: string }[] = [
+    { app: "Propulsion Systems Intern", type: "CREATED", days: -80, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Propulsion Systems Intern", type: "APPLIED", days: -60, summary: "Candidature envoyée — relance planifiée dans 7 jours" },
+    { app: "Growth & Ops Intern", type: "CREATED", days: -90, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Growth & Ops Intern", type: "APPLIED", days: -70, summary: "Candidature envoyée — relance planifiée dans 7 jours" },
+    { app: "Growth & Ops Intern", type: "STATUS_CHANGE", days: -30, summary: "Statut : Envoyée → Offre" },
+    { app: "Summer Analyst — M&A", type: "CREATED", days: -70, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Summer Analyst — M&A", type: "STATUS_CHANGE", days: -66, summary: "Statut : Sauvegardée → En préparation" },
+    { app: "Summer Analyst — M&A", type: "COVER_LETTER", days: -64, summary: "Lettre de motivation générée par l'IA" },
+    { app: "Summer Analyst — M&A", type: "CV", days: -63, summary: "CV adapté généré par l'IA" },
+    { app: "Summer Analyst — M&A", type: "APPLIED", days: -55, summary: "Candidature envoyée — relance planifiée dans 7 jours" },
+    { app: "Summer Analyst — M&A", type: "FOLLOW_UP", days: -48, summary: "Relance envoyée à Meridian Bank International" },
+    { app: "Summer Analyst — M&A", type: "STATUS_CHANGE", days: -20, summary: "Statut : Envoyée → Entretien" },
+    { app: "Summer Analyst — M&A", type: "INTERVIEW_PREP", days: -6, summary: "Préparation d'entretien générée" },
+    { app: "Summer Intern — Payments Product", type: "CREATED", days: -60, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Summer Intern — Payments Product", type: "APPLIED", days: -45, summary: "Candidature envoyée — relance planifiée dans 7 jours" },
+    { app: "Summer Intern — Payments Product", type: "NOTE", days: -38, summary: "Note ajoutée : relancer le recruteur si pas de réponse" },
+    { app: "Summer Intern — Payments Product", type: "STATUS_CHANGE", days: -12, summary: "Statut : Envoyée → Entretien" },
+    { app: "Summer Intern — Payments Product", type: "INTERVIEW_PREP", days: -4, summary: "Préparation d'entretien générée" },
+    { app: "Data Science Intern", type: "CREATED", days: -40, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Data Science Intern", type: "COVER_LETTER", days: -28, summary: "Lettre de motivation générée par l'IA" },
+    { app: "Data Science Intern", type: "APPLIED", days: -20, summary: "Candidature envoyée — relance planifiée dans 7 jours" },
+    { app: "Strategy Intern", type: "CREATED", days: -35, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Strategy Intern", type: "APPLIED", days: -18, summary: "Candidature envoyée — relance planifiée dans 7 jours" },
+    { app: "Strategy Intern", type: "FOLLOW_UP", days: -9, summary: "Relance envoyée à Vantage Point Consulting" },
+    { app: "Software Engineering Intern", type: "CREATED", days: -10, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Software Engineering Intern", type: "NOTE", days: -7, summary: "Note ajoutée : finir la lettre de motivation" },
+    { app: "Growth & Ops Intern", type: "NOTE", days: -5, summary: "Note ajoutée : comparer l'offre avec les autres pistes" },
+    { app: "Software Engineering Intern", type: "DOCUMENT", days: -3, summary: "Document ajouté : CV_Alex_Martin" },
+    { app: "Data Science Intern", type: "NOTE", days: -2, summary: "Note ajoutée : vérifier les prérequis SQL" },
+    { app: "Automation Engineering Intern", type: "CREATED", days: -3, summary: "Opportunité ajoutée depuis un lien d'offre" },
+    { app: "Software Engineering Intern", type: "STATUS_CHANGE", days: -1, summary: "Statut : Sauvegardée → En préparation" },
+    { app: "Summer Analyst — M&A", type: "DOCUMENT", days: 0, summary: "Document ajouté : notes d'entretien" },
+    { app: "Summer Intern — Payments Product", type: "NOTE", days: 0, summary: "Note ajoutée : préparer la présentation produit" },
+  ];
+  for (const activity of demoActivities) {
+    const applicationId = applications[activity.app];
+    if (!applicationId) continue;
+    await prisma.activity.create({
+      data: {
+        applicationId,
+        type: activity.type,
+        summary: activity.summary,
+        createdAt: daysFromNow(activity.days),
+      },
+    });
+  }
+
   // 7. A demo CV + cover letter, so Profile/Opportunity pages aren't empty --
   const uploadsDir = path.join(process.cwd(), "uploads");
   mkdirSync(uploadsDir, { recursive: true });
@@ -420,7 +478,7 @@ Compétences : Excel, PowerPoint, Financial Modeling, Valorisation, Python
 Langues : Français (natif), Anglais (courant), Espagnol (intermédiaire)`;
   writeFileSync(path.join(uploadsDir, "demo-cv.txt"), cvText, "utf-8");
   const cvDocument = await prisma.document.create({
-    data: { name: "CV_Alex_Martin", category: "CV", version: "v1", filePath: "demo-cv.txt", fileSize: Buffer.byteLength(cvText), mimeType: "text/plain" },
+    data: { profileId: profileRow.id, name: "CV_Alex_Martin", category: "CV", version: "v1", filePath: "demo-cv.txt", fileSize: Buffer.byteLength(cvText), mimeType: "text/plain" },
   });
   await prisma.profile.update({ where: { id: "singleton" }, data: { cvDocumentId: cvDocument.id, cvRawText: cvText, cvParsedAt: new Date() } });
 
