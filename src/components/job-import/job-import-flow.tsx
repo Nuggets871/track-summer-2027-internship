@@ -31,7 +31,7 @@ export function JobImportEntryStep({ flow }: { flow: JobImportFlow }) {
       </div>
       <p className="text-xs text-muted-foreground">
         L&apos;offre est analysée automatiquement (données structurées de la page, puis analyse du texte) et un
-        score de correspondance avec ton profil est calculé — rien n&apos;est enregistré avant que tu valides.
+        score de correspondance avec ton profil est calculé · rien n&apos;est enregistré avant que tu valides.
       </p>
     </div>
   );
@@ -119,7 +119,7 @@ export function JobImportReviewStep({ flow }: { flow: JobImportFlow }) {
     <div className="flex flex-col gap-5">
       {payload.duplicate && !flow.ignoreDuplicate && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-warning/40 bg-warning-soft/50 p-3">
-          <p className="text-sm text-foreground">Cette opportunité semble déjà exister : {payload.duplicate.companyName} — {payload.duplicate.title}</p>
+          <p className="text-sm text-foreground">Cette opportunité semble déjà exister : {payload.duplicate.companyName} · {payload.duplicate.title}</p>
           <div className="flex gap-2">
             <Button size="sm" variant="secondary" asChild>
               <Link href={`/opportunities/${payload.duplicate.id}`}>Ouvrir l&apos;existant</Link>

@@ -55,10 +55,15 @@ function startOfWeek(today: string): string {
   return date.toISOString().slice(0, 10);
 }
 
+function yesterdayOf(today: string): string {
+  const date = new Date(`${today}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
 export async function getProgress(): Promise<ProgressSnapshot> {
   const [{ id: userId }, settings] = await Promise.all([requireUser(), getSettings()]);
   const today = localDay();
-
   const [user, awards, weekActivity, applicationsSentThisWeek, recent] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -81,13 +86,17 @@ export async function getProgress(): Promise<ProgressSnapshot> {
   ]);
 
   const activeDays = new Set(weekActivity.map((row) => row.day));
+  // A streak is only alive if the last useful action was today or yesterday;
+  // otherwise it is shown as 0 rather than as a number the calendar contradicts.
+  const streakAlive = user.lastActiveDay === today || user.lastActiveDay === yesterdayOf(today);
+  const currentStreak = streakAlive ? user.currentStreak : 0;
   const earnedByKey = new Map(awards.map((row) => [row.badgeKey, row.createdAt]));
 
   return {
     xp: user.xp,
     level: levelFor(user.xp),
     streak: {
-      current: user.currentStreak,
+      current: currentStreak,
       longest: user.longestStreak,
       doneToday: user.lastActiveDay === today,
       week: lastSevenDays(today).map((day) => ({ day, active: activeDays.has(day), isToday: day === today })),

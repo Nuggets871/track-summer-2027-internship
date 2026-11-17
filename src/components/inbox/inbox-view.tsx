@@ -96,7 +96,7 @@ export function InboxView({
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <p className="truncate text-sm font-medium text-foreground">
-                      {[lead.company, lead.role].filter(Boolean).join(" — ") || lead.url}
+                      {[lead.company, lead.role].filter(Boolean).join(" · ") || lead.url}
                     </p>
                     {(lead.city || lead.country) && (
                       <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">

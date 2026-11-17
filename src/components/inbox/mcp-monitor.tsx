@@ -25,7 +25,7 @@ export function McpMonitor({ summary }: { summary: McpSummary }) {
         <div className="grid grid-cols-3 gap-3 text-center">
           <Stat label="En attente de tri" value={pending} />
           <Stat label="Ajoutées par ChatGPT" value={totalCreated} />
-          <Stat label="Dernier ajout" value={lastIngest ? formatDateTime(lastIngest.createdAt) : "—"} small />
+          <Stat label="Dernier ajout" value={lastIngest ? formatDateTime(lastIngest.createdAt) : "·"} small />
         </div>
         {recent.length > 0 && (
           <div className="flex flex-col divide-y divide-border">

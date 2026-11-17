@@ -36,7 +36,7 @@ async function fetchHtml(url: string): Promise<string | null> {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     // Reject non-http(s) and private/loopback/metadata addresses before any
-    // network call — these URLs come from the user or from stored data.
+    // network call - these URLs come from the user or from stored data.
     const safeUrl = await assertPublicHttpUrl(url);
     const res = await fetch(safeUrl, {
       signal: controller.signal,
@@ -83,7 +83,7 @@ async function findDuplicate(url: string | null, companyName: string | null, tit
 }
 
 /** Merges AI extraction into the heuristic/structured baseline: the AI only
- * fills gaps (or adds new skills/languages) — it never overrides fields the
+ * fills gaps (or adds new skills/languages) - it never overrides fields the
  * baseline already found with confidence (e.g. a schema.org salary). */
 function mergeAiIntoBaseline(baseline: ExtractedJobData, ai: Awaited<ReturnType<typeof extractJobPostingWithAI>>): ExtractedJobData {
   if (!ai) return baseline;
@@ -424,7 +424,7 @@ export async function recalculateJobMatch(applicationId: string) {
  * the previously extracted text if there's no URL or the page can no longer
  * be fetched) and fully re-runs extraction + match + eligibility, updating
  * the existing JobAnalysis in place. Unlike recalculateJobMatch (score-only,
- * cheap), this re-does the extraction itself — useful when a listing has
+ * cheap), this re-does the extraction itself - useful when a listing has
  * been edited since it was first imported.
  */
 export async function reanalyzeOpportunity(applicationId: string) {

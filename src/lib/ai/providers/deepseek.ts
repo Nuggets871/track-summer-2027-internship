@@ -65,7 +65,7 @@ export function createDeepSeekProvider(getApiKey: () => Promise<string | null>):
       const apiKey = await getApiKey();
       if (!apiKey) return { ok: false, message: "Aucune clé configurée." };
       const reply = await call([{ role: "user", content: "Réponds uniquement: ok" }], { temperature: 0 });
-      if (reply === null) return { ok: false, message: "Échec de connexion — vérifiez la clé et votre connexion internet." };
+      if (reply === null) return { ok: false, message: "Échec de connexion · vérifiez la clé et votre connexion internet." };
       return { ok: true, message: "Connexion réussie." };
     },
   };

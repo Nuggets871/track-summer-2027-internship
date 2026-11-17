@@ -56,7 +56,7 @@ export function AiSettingsForm({ status }: { status: Status }) {
         <CardTitle>Intelligence artificielle</CardTitle>
         <CardDescription>
           Utilisée pour l&apos;extraction avancée d&apos;offres, les lettres de motivation, l&apos;analyse de CV et la préparation d&apos;entretien.
-          La clé reste stockée localement dans ta base de données — jamais dans le code, jamais journalisée.
+          La clé reste stockée localement dans ta base de données · jamais dans le code, jamais journalisée.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

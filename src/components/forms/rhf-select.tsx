@@ -9,7 +9,7 @@ export function RhfSelect<T extends FieldValues>({
   options,
   placeholder,
   allowEmpty,
-  emptyLabel = "—",
+  emptyLabel = "·",
 }: {
   control: Control<T>;
   name: Path<T>;

@@ -339,7 +339,7 @@ function CvEditor({ content, mutate }: { content: CvContent; mutate: (fn: (draft
                 <Input
                   value={entry.heading}
                   onChange={(e) => mutate((d) => { d.sections[sectionIndex].entries[entryIndex].heading = e.target.value; })}
-                  placeholder="Intitulé (poste — entreprise, diplôme — école, projet)"
+                  placeholder="Intitulé (poste · entreprise, diplôme · école, projet)"
                 />
                 <Button size="sm" variant="ghost" onClick={() => mutate((d) => { d.sections[sectionIndex].entries.splice(entryIndex, 1); })} aria-label="Supprimer l'entrée">
                   <Trash2 className="size-3.5" />

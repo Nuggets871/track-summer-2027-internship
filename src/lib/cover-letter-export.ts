@@ -68,7 +68,7 @@ export async function loadCoverLetterExportContext(applicationId: string): Promi
     contactLines,
     date,
     recipientLines,
-    subject: `${application.coverLetter.language === "EN" ? "Subject" : "Objet"} : ${application.title} — ${application.company.name}`,
+    subject: `${application.coverLetter.language === "EN" ? "Subject" : "Objet"} : ${application.title} · ${application.company.name}`,
     content: application.coverLetter.content,
     language: application.coverLetter.language === "FR" ? "FR" : "EN",
   };

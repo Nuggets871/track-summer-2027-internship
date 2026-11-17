@@ -5,7 +5,7 @@ export const MCP_TOKEN_ENV = "MCP_AUTH_TOKEN";
 
 /**
  * Shared secret sent as `?key=<token>` in the connector URL (ChatGPT's web
- * connector UI only supports OAuth / None / Mixed, never a static header — so
+ * connector UI only supports OAuth / None / Mixed, never a static header - so
  * the token rides in the URL instead).
  */
 export const MCP_URL_TOKEN_ENV = "MCP_URL_TOKEN";

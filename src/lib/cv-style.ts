@@ -20,7 +20,7 @@ const GENERIC_CLICHES = [
 ];
 
 /**
- * A transparent, deterministic quality check on a generated CV — deliberately
+ * A transparent, deterministic quality check on a generated CV - deliberately
  * not an unreliable "AI detector". It only points at concrete habits to fix.
  */
 export function inspectCvStyle(content: CvContent): CvStyleWarning[] {
@@ -31,7 +31,7 @@ export function inspectCvStyle(content: CvContent): CvStyleWarning[] {
     ...content.sections.flatMap((section) => [section.title, ...section.entries.flatMap((entry) => [entry.heading, entry.meta ?? "", ...entry.bullets, ...entry.tags])]),
   ].join("\n");
 
-  const emDashes = (text.match(/—/g) ?? []).length;
+  const emDashes = (text.match(/·/g) ?? []).length;
   if (emDashes > 0) warnings.push({ id: "em-dash", label: "Tiret cadratin", detail: `${emDashes} trouvé${emDashes > 1 ? "s" : ""}. Préfère une ponctuation naturelle.` });
 
   const clichés = GENERIC_CLICHES.filter((pattern) => pattern.test(text)).length;

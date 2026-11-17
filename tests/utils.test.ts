@@ -31,7 +31,7 @@ describe("daysBetween / daysUntil", () => {
 describe("formatCurrency", () => {
   it("formats an amount with the given currency", () => {
     expect(formatCurrency(1000, "EUR")).toContain("1");
-    expect(formatCurrency(null)).toBe("—");
+    expect(formatCurrency(null)).toBe("·");
   });
 });
 

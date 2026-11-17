@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatCurrency(amount: number | null | undefined, currency = "EUR") {
-  if (amount === null || amount === undefined) return "—";
+  if (amount === null || amount === undefined) return "·";
   try {
     return new Intl.NumberFormat("fr-FR", {
       style: "currency",
@@ -19,9 +19,9 @@ export function formatCurrency(amount: number | null | undefined, currency = "EU
 }
 
 export function formatDate(date: Date | string | null | undefined, opts?: Intl.DateTimeFormatOptions) {
-  if (!date) return "—";
+  if (!date) return "·";
   const d = typeof date === "string" ? new Date(date) : date;
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "·";
   return new Intl.DateTimeFormat("fr-FR", opts ?? { day: "2-digit", month: "short", year: "numeric" }).format(d);
 }
 

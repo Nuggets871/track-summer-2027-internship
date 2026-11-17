@@ -4,8 +4,16 @@ import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Papa from "papaparse";
-import { Download, Upload } from "lucide-react";
+import { Download, Upload, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   exportApplicationsCsv,
   exportApplicationsForGoogleSheetsCsv,
@@ -22,6 +30,11 @@ function downloadText(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
+/**
+ * One entry point for getting data out and in. Three separate buttons at the
+ * top of the list competed with the list itself; the formats are a detail of
+ * the export, not three different tasks.
+ */
 export function OpportunitiesCsvActions() {
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -39,14 +52,10 @@ export function OpportunitiesCsvActions() {
     startTransition(async () => {
       try {
         const csv = await exportApplicationsForGoogleSheetsCsv();
-        downloadText(
-          `stage-copilot-google-sheets-${new Date().toISOString().slice(0, 10)}.csv`,
-          `\uFEFF${csv}`,
-          "text/csv;charset=utf-8",
-        );
-        toast.success("Export Google Sheets téléchargé");
+        downloadText(`opportunites-sheets-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8");
+        toast.success("Fichier prêt pour Google Sheets");
       } catch {
-        toast.error("Impossible de préparer l’export Google Sheets");
+        toast.error("Export impossible pour le moment.");
       }
     });
   };
@@ -66,7 +75,7 @@ export function OpportunitiesCsvActions() {
           toast.success(`${imported} opportunité${imported > 1 ? "s" : ""} importée${imported > 1 ? "s" : ""}`);
           router.refresh();
         } catch {
-          toast.error("Import CSV impossible — vérifie le format du fichier.");
+          toast.error("Import CSV impossible · vérifie le format du fichier.");
         }
       });
     };
@@ -74,13 +83,7 @@ export function OpportunitiesCsvActions() {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Button variant="outline" size="sm" onClick={handleGoogleSheetsExport} disabled={pending}>
-        <Download className="size-3.5" /> Exporter pour Google Sheets
-      </Button>
-      <Button variant="outline" size="sm" onClick={handleExport} disabled={pending}>
-        <Download className="size-3.5" /> Exporter CSV
-      </Button>
+    <>
       <input
         ref={fileInputRef}
         type="file"
@@ -92,9 +95,28 @@ export function OpportunitiesCsvActions() {
           e.target.value = "";
         }}
       />
-      <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={pending}>
-        <Upload className="size-3.5" /> Importer CSV
-      </Button>
-    </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" size="sm" disabled={pending}>
+            <FileSpreadsheet className="size-4" /> Exporter
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60">
+          <DropdownMenuLabel className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+            Pour France Travail
+          </DropdownMenuLabel>
+          <DropdownMenuItem onSelect={handleExport}>
+            <Download className="size-4" /> Tableau CSV
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={handleGoogleSheetsExport}>
+            <Download className="size-4" /> Version Google Sheets
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => fileInputRef.current?.click()}>
+            <Upload className="size-4" /> Importer un CSV
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }

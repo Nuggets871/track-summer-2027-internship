@@ -1,12 +1,13 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A table that fits its container. The scroll container is the caller's
+ * decision (a wide table on a narrow screen), not something every table
+ * forces by wrapping itself in another scroll box.
+ */
 export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
-  return (
-    <div className="w-full overflow-x-auto">
-      <table className={cn("w-full caption-bottom text-sm border-collapse", className)} {...props} />
-    </div>
-  );
+  return <table className={cn("w-full caption-bottom text-sm border-collapse", className)} {...props} />;
 }
 
 export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {

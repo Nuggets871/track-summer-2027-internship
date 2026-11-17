@@ -1,158 +1,185 @@
 import Link from "next/link";
-import { ArrowUpRight, Sparkles, ClipboardList, Bell } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { EmptyState } from "@/components/ui/empty-state";
-import { getOpportunities } from "@/lib/data/applications";
-import { getSmartAlerts } from "@/lib/data/notifications";
-import { getProfile, isProfileMinimallyComplete } from "@/lib/data/profile";
-import { isAiConfigured } from "@/lib/ai/provider";
-import { TERMINAL_STAGE_KEYS } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
-import { OnboardingChecklist } from "@/components/home/onboarding-checklist";
+import { ArrowRight, Plus } from "lucide-react";
+import { getHomeData } from "@/lib/data/home";
+import { getProgress } from "@/lib/data/progress";
+import { getSessionUser } from "@/lib/auth/session";
+import { profileDisplayName } from "@/lib/data/profile";
+import { GoalRing, StreakFlame, LevelBar } from "@/components/progress/progress-visuals";
+import { Button } from "@/components/ui/button";
+import { QuickAddButton } from "@/components/home/quick-add-button";
 
+/**
+ * Home.
+ *
+ * One screen, one question: what do I do today? The goal and the streak sit
+ * at the top because they are the habit, the list in the middle is the work,
+ * and the counts at the bottom are context, not decoration.
+ */
 export default async function HomePage() {
-  const [opportunities, alerts, profile, aiConfigured] = await Promise.all([
-    getOpportunities(),
-    getSmartAlerts(),
-    getProfile(),
-    isAiConfigured(),
-  ]);
-
-  const analyzed = opportunities.filter((o) => o.jobAnalysis?.matchScore != null);
-  const topMatches = [...analyzed]
-    .sort((a, b) => (b.jobAnalysis!.matchScore ?? 0) - (a.jobAnalysis!.matchScore ?? 0))
-    .slice(0, 4);
-
-  const active = opportunities
-    .filter((o) => !TERMINAL_STAGE_KEYS.includes(o.status.key))
-    .slice(0, 6);
+  const [data, progress, user] = await Promise.all([getHomeData(), getProgress(), getSessionUser()]);
+  const firstName = profileDisplayName(user ?? {}).split(" ")[0];
+  const goalDone = progress.weekly.done >= progress.weekly.goal;
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-xl font-semibold text-foreground">Bonjour 👋</h1>
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[13px] font-medium text-muted-foreground">Bonjour {firstName}</p>
+          <h1 className="mt-0.5 text-2xl font-bold tracking-tight">
+            {goalDone
+              ? "Objectif de la semaine atteint"
+              : progress.weekly.done === 0
+                ? "On commence la semaine ?"
+                : `Encore ${progress.weekly.goal - progress.weekly.done} candidature${progress.weekly.goal - progress.weekly.done > 1 ? "s" : ""} cette semaine`}
+          </h1>
+        </div>
+        <StreakFlame days={progress.streak.current} doneToday={progress.streak.doneToday} />
+      </header>
 
-      <OnboardingChecklist
-        steps={[
-          { label: "Compléter ton profil (formation, compétences)", href: "/profile", done: isProfileMinimallyComplete(profile) },
-          { label: "Ajouter ton CV", href: "/profile", done: !!profile.cvRawText },
-          { label: "Importer ta lettre de motivation de référence", href: "/profile", done: !!profile.coverLetterReference },
-          { label: "Ajouter ta première offre", href: "/opportunities", done: opportunities.length > 0 },
-          { label: "Configurer l'IA (optionnel)", href: "/settings", done: aiConfigured },
-        ]}
-      />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Sparkles className="size-4 text-primary" /> Meilleurs matches
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {topMatches.length === 0 ? (
-              <EmptyState title="Aucune analyse pour l'instant" />
-            ) : (
-              <div className="flex flex-col divide-y divide-border">
-                {topMatches.map((o) => (
-                  <Link
-                    key={o.id}
-                    href={`/opportunities/${o.id}`}
-                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-foreground">{o.title}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {o.company.name}
-                        {o.country ? ` · ${o.country.name}` : ""}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <Badge variant="outline" style={{ borderColor: o.status.color, color: o.status.color }}>
-                        {o.status.label}
-                      </Badge>
-                      <span className="w-12 text-right text-sm font-semibold tabular-nums text-foreground">
-                        {o.jobAnalysis!.matchScore}%
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Bell className="size-4 text-primary" /> Actions à faire
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {alerts.length === 0 ? (
-              <EmptyState title="Tout est à jour" />
-            ) : (
-              <div className="flex flex-col gap-2">
-                {alerts.slice(0, 6).map((a) => (
-                  <Link
-                    key={a.id}
-                    href={a.href}
-                    className="flex items-start gap-2 rounded-md p-1.5 text-sm hover:bg-surface-muted/60"
-                  >
-                    <span
-                      className={
-                        "mt-1.5 size-1.5 shrink-0 rounded-full " +
-                        (a.severity === "critical" ? "bg-danger" : a.severity === "warning" ? "bg-warning" : "bg-muted-foreground")
-                      }
-                    />
-                    <span className="text-foreground">{a.message}</span>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ClipboardList className="size-4 text-primary" /> Candidatures actives
-            </CardTitle>
+      {/* The week's goal and the level, side by side: the habit and the climb. */}
+      <section className="flex items-center gap-5 rounded-2xl border border-border bg-surface p-5">
+        <GoalRing
+          ratio={progress.weekly.ratio}
+          label={`${progress.weekly.done}/${progress.weekly.goal}`}
+          caption="cette semaine"
+        />
+        <div className="min-w-0 flex-1">
+          <LevelBar
+            levelName={progress.level.level.name}
+            levelNumber={progress.level.level.level}
+            ratio={progress.level.ratio}
+            xp={progress.xp}
+            nextXp={progress.level.next?.minXp ?? null}
+          />
+          <div className="mt-3 flex items-center gap-1.5">
+            {progress.streak.week.map((day) => (
+              <span
+                key={day.day}
+                title={day.day}
+                className={
+                  "flex size-6 items-center justify-center rounded-full text-[10px] font-semibold " +
+                  (day.active
+                    ? "bg-primary text-primary-foreground"
+                    : day.isToday
+                      ? "border border-dashed border-primary text-primary"
+                      : "bg-surface-muted text-subtle-foreground")
+                }
+              >
+                {day.active ? "✓" : ""}
+              </span>
+            ))}
+            <span className="ml-1 text-[11px] text-muted-foreground">
+              {progress.streak.doneToday ? "Série tenue aujourd'hui" : "Une action aujourd'hui garde la série"}
+            </span>
           </div>
-          <Link href="/opportunities" className="flex items-center gap-1 text-sm text-primary hover:underline">
-            Voir tout <ArrowUpRight className="size-3.5" />
-          </Link>
-        </CardHeader>
-        <CardContent>
-          {active.length === 0 ? (
-            <EmptyState title="Aucune candidature active" />
-          ) : (
-            <div className="flex flex-col divide-y divide-border">
-              {active.map((o) => (
-                <Link
-                  key={o.id}
-                  href={`/opportunities/${o.id}`}
-                  className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0 hover:opacity-80"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {o.company.name} <span className="font-normal text-muted-foreground">— {o.title}</span>
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-                    {o.deadline && <span>Deadline {formatDate(o.deadline)}</span>}
-                    <Badge variant="outline" style={{ borderColor: o.status.color, color: o.status.color }}>
-                      {o.status.label}
-                    </Badge>
-                  </div>
-                </Link>
-              ))}
-            </div>
+        </div>
+      </section>
+
+      {/* The one action that matters: paste an offer. */}
+      <QuickAddButton />
+
+      <section className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-[15px] font-semibold">Aujourd&apos;hui</h2>
+          {data.today.length > 0 && (
+            <Link href="/opportunities" className="text-[13px] font-medium text-primary hover:underline">
+              Tout voir
+            </Link>
           )}
-        </CardContent>
-      </Card>
+        </div>
+
+        {data.today.length === 0 ? (
+          <p className="rounded-2xl bg-surface-muted/60 px-4 py-6 text-center text-[13px] text-muted-foreground">
+            Rien d&apos;urgent. Ajoutez une offre ou relancez une candidature.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {data.today.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-hover"
+                >
+                  <span
+                    className={
+                      "size-2 shrink-0 rounded-full " +
+                      (item.days < 0 ? "bg-danger" : item.kind === "deadline" ? "bg-warning" : "bg-primary")
+                    }
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-medium">{item.company}</span>
+                    <span className="block truncate text-[12px] text-muted-foreground">{item.title}</span>
+                  </span>
+                  <span className="shrink-0 text-[12px] font-medium text-muted-foreground">{item.label}</span>
+                  <ArrowRight className="size-4 shrink-0 text-subtle-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {data.recent.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-[15px] font-semibold">Reprendre</h2>
+          <ul className="flex flex-col">
+            {data.recent.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={`/opportunities/${item.applicationId}`}
+                  className="flex items-center gap-3 border-b border-border py-2.5 last:border-0 hover:opacity-80"
+                >
+                  <span className="min-w-0 flex-1 truncate text-[14px]">
+                    <span className="font-medium">{item.company}</span>
+                    <span className="text-muted-foreground"> · {item.title}</span>
+                  </span>
+                  <span className="shrink-0 text-[12px] font-medium" style={{ color: item.statusColor }}>
+                    {item.status}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section className="grid grid-cols-4 gap-2">
+        {[
+          { label: "Actives", value: data.counts.active },
+          { label: "Envoyées", value: data.counts.sent },
+          { label: "Entretiens", value: data.counts.interviews },
+          { label: "Offres", value: data.counts.offers },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-xl bg-surface-muted/60 px-3 py-2.5 text-center">
+            <p className="text-xl font-bold tabular-nums">{stat.value}</p>
+            <p className="text-[11px] text-muted-foreground">{stat.label}</p>
+          </div>
+        ))}
+      </section>
+
+      {(!data.profileReady || !data.hasCv) && (
+        <section className="flex flex-col gap-2 rounded-2xl border border-dashed border-border-strong p-4">
+          <p className="text-[13px] font-medium">Pour que les scores et les documents soient justes</p>
+          <div className="flex flex-wrap gap-2">
+            {!data.profileReady && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/profile">Compléter mon profil</Link>
+              </Button>
+            )}
+            {!data.hasCv && (
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/profile">Ajouter mon CV</Link>
+              </Button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {data.totalApplications === 0 && (
+        <p className="flex items-center justify-center gap-1.5 text-center text-[12px] text-subtle-foreground">
+          <Plus className="size-3.5" /> Collez le lien d&apos;une offre pour commencer.
+        </p>
+      )}
     </div>
   );
 }

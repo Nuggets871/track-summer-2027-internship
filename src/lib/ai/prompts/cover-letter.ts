@@ -7,7 +7,7 @@ export type CoverLetterLanguage = "FR" | "EN";
 const TONE_INSTRUCTIONS: Record<CoverLetterTone, string> = {
   PROFESSIONAL: "un ton professionnel et formel, structuré, sans familiarité",
   NATURAL: "un ton naturel et conversationnel, comme si le candidat parlait vraiment, sans formules toutes faites",
-  CONCISE: "un ton très concis — 150 mots maximum, direct, sans détour",
+  CONCISE: "un ton très concis · 150 mots maximum, direct, sans détour",
   PERSONALIZED: "un ton très personnalisé qui s'appuie précisément sur les détails de l'offre et les expériences réelles du candidat, en évitant les généralités",
 };
 
@@ -29,7 +29,7 @@ export type CoverLetterInput = {
 const GROUNDING_RULE = `${NEVER_INVENT_RULE} Le dossier candidat et la lettre de référence constituent la source de vérité.`;
 
 const NATURAL_STYLE_RULES = `STYLE HUMAIN ET SPÉCIFIQUE :
-- N'utilise aucun tiret cadratin (—).
+- N'utilise aucun tiret cadratin (·).
 - Évite les oppositions rhétoriques « ce n'est pas X, c'est Y » / « it's not X, it's Y », les listes mécaniques de trois qualités et les transitions répétitives.
 - Bannir les amorces et clichés interchangeables tels que « C'est avec un grand intérêt », « Je me permets », « Fort de mon expérience », « mon profil correspond parfaitement », « véritable atout », « relever de nouveaux défis ».
 - Écris des phrases plutôt courtes et directes. Chaque affirmation importante doit être soutenue par un fait du dossier.
