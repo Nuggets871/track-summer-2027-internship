@@ -419,13 +419,15 @@ et les documents uploadés sont conservés dans des volumes Docker nommés.
 
 Avant le premier lancement, créez un fichier `.env` sur le serveur (ne
 commitez jamais ce fichier) avec l'adresse publique et, pour les emails, les
-clés Mailjet :
+accès SMTP Mailjet (voir `/srv/work/docs/mail/README.md`) :
 
 ```bash
 APP_URL="https://track-internship.christopher-bondier.com"
-MAILJET_API_KEY="..."
-MAILJET_SECRET_KEY="..."
-MAILJET_FROM_EMAIL="noreply@christopher-bondier.com"
+SMTP_HOST="in-v3.mailjet.com"
+SMTP_PORT="587"          # 2525 sur le VPS dev, où le 587 est bloqué
+SMTP_USER="..."
+SMTP_PASS="..."
+SMTP_FROM="Stage Copilot <christopher.bondier@cpe.fr>"
 ```
 
 Puis lancez :
@@ -443,9 +445,11 @@ Traefik, qui applique HTTPS.
 > été retiré. Le point `/mcp` garde son propre jeton (`MCP_AUTH_TOKEN` ou
 > `MCP_URL_TOKEN`), car ChatGPT ne peut pas envoyer de cookie de session.
 >
-> Sans clés Mailjet, l'application fonctionne quand même : les liens de
+> Sans accès SMTP, l'application fonctionne quand même : les liens de
 > vérification et de réinitialisation s'affichent à l'écran au lieu d'être
 > envoyés, et l'adresse est considérée comme vérifiée à l'inscription.
+> En développement, `EMAIL_DEV_RECIPIENT` redirige tous les mails vers une
+> seule boîte, en nommant le vrai destinataire dans le corps.
 
 ### Lettre de motivation de référence en production
 
