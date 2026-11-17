@@ -1,45 +1,21 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Trash2, X, ArrowRight, Link2, Building2, MapPin, User } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { MapPin, User, ExternalLink } from "lucide-react";
+import type { Lead } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { convertLead, discardLead, deleteLead } from "@/lib/actions/leads";
 import { outreachChannelLabel } from "@/lib/constants";
-import type { Lead } from "@prisma/client";
+import { LeadRowActions, SourceBadge } from "@/components/inbox/lead-row-actions";
+import { cn } from "@/lib/utils";
 
-type LeadActions = {
-  pending: boolean;
-  onConvert: (id: string) => void;
-  onDiscard: (id: string) => void;
-  onDelete: (id: string) => void;
-};
-
-function LeadRowActions({ id, pending, onConvert, onDiscard, onDelete }: LeadActions & { id: string }) {
-  return (
-    <div className="flex shrink-0 items-center gap-1">
-      <Button size="sm" onClick={() => onConvert(id)} disabled={pending}>
-        Convertir <ArrowRight className="size-3.5" />
-      </Button>
-      <Button size="icon" variant="ghost" onClick={() => onDiscard(id)} disabled={pending} aria-label="Écarter">
-        <X className="size-4" />
-      </Button>
-      <Button size="icon" variant="ghost" onClick={() => onDelete(id)} disabled={pending} aria-label="Supprimer">
-        <Trash2 className="size-4" />
-      </Button>
-    </div>
-  );
-}
-
-function SourceBadge({ source }: { source: string | null }) {
-  if (!source) return null;
-  return <Badge variant={source === "ChatGPT" ? "primary" : "outline"}>{source}</Badge>;
-}
-
+/**
+ * The inbox is a triage list, not a dashboard: one list, one filter, and the
+ * decision to convert or drop on each row. Nothing else competes for
+ * attention.
+ */
 export function InboxView({
   advertisedLeads,
   spontaneousLeads,
@@ -49,6 +25,7 @@ export function InboxView({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [kind, setKind] = useState<"ALL" | "ADVERTISED" | "SPONTANEOUS">("ALL");
 
   const convert = (id: string) => {
     startTransition(async () => {
@@ -72,99 +49,94 @@ export function InboxView({
     });
   };
 
-  const actions: LeadActions = { pending, onConvert: convert, onDiscard: discard, onDelete: remove };
+  const actions = { pending, onConvert: convert, onDiscard: discard, onDelete: remove };
+
+  const leads: Lead[] = [
+    ...(kind === "SPONTANEOUS" ? [] : advertisedLeads),
+    ...(kind === "ADVERTISED" ? [] : spontaneousLeads),
+  ];
+
+  const tabs = [
+    { key: "ALL" as const, label: "Toutes", count: advertisedLeads.length + spontaneousLeads.length },
+    { key: "ADVERTISED" as const, label: "Offres", count: advertisedLeads.length },
+    { key: "SPONTANEOUS" as const, label: "Spontanées", count: spontaneousLeads.length },
+  ];
 
   return (
-    <div className="flex flex-col gap-5">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Link2 className="size-4 text-muted-foreground" /> Offres
-            {advertisedLeads.length > 0 && <span className="text-muted-foreground">({advertisedLeads.length})</span>}
-          </CardTitle>
-          <CardDescription>Offres publiées (avec lien d&apos;annonce), déposées par ChatGPT via MCP.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {advertisedLeads.length === 0 ? (
-            <EmptyState title="Aucune offre" description="Les offres ajoutées par ChatGPT apparaîtront ici." />
-          ) : (
-            <div className="flex flex-col divide-y divide-border">
-              {advertisedLeads.map((lead) => (
-                <div key={lead.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-muted text-muted-foreground">
-                    <Link2 className="size-4" />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="truncate text-sm font-medium text-foreground">
-                      {[lead.company, lead.role].filter(Boolean).join(" · ") || lead.url}
-                    </p>
-                    {(lead.city || lead.country) && (
-                      <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
-                        <MapPin className="size-3" /> {[lead.city, lead.country].filter(Boolean).join(", ")}
-                      </p>
-                    )}
-                    {lead.description && <p className="line-clamp-2 text-xs text-muted-foreground">{lead.description}</p>}
-                    <div className="flex min-w-0 items-center gap-2">
-                      <SourceBadge source={lead.source} />
-                      {lead.url && (
-                        <a href={lead.url} target="_blank" rel="noreferrer" className="truncate text-xs text-primary hover:underline">
-                          {lead.url}
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                  <LeadRowActions id={lead.id} {...actions} />
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+    <div className="flex flex-col gap-4">
+      <div className="inline-flex w-fit rounded-xl border border-border bg-surface-muted/50 p-1">
+        {tabs.map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            aria-pressed={kind === tab.key}
+            onClick={() => setKind(tab.key)}
+            className={cn(
+              "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
+              kind === tab.key ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {tab.label} <span className="tabular-nums text-subtle-foreground">{tab.count}</span>
+          </button>
+        ))}
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-base">
-            <Building2 className="size-4 text-muted-foreground" /> Candidatures spontanées
-            {spontaneousLeads.length > 0 && <span className="text-muted-foreground">({spontaneousLeads.length})</span>}
-          </CardTitle>
-          <CardDescription>Entreprises ciblées sans offre publiée, avec le canal de contact à privilégier.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {spontaneousLeads.length === 0 ? (
-            <EmptyState title="Aucune candidature spontanée" description="Les cibles ajoutées par ChatGPT apparaîtront ici." />
-          ) : (
-            <div className="flex flex-col divide-y divide-border">
-              {spontaneousLeads.map((lead) => (
-                <div key={lead.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-surface-muted text-muted-foreground">
-                    <Building2 className="size-4" />
-                  </span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <p className="truncate text-sm font-medium text-foreground">{lead.company || "Entreprise inconnue"}</p>
-                    {lead.role && <p className="truncate text-xs text-muted-foreground">Rôle visé : {lead.role}</p>}
+      {leads.length === 0 ? (
+        <p className="rounded-2xl bg-surface-muted/60 px-4 py-8 text-center text-[13px] text-muted-foreground">
+          Rien en attente. Les pistes déposées par ChatGPT apparaissent ici.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {leads.map((lead) => {
+            const spontaneous = lead.kind === "SPONTANEOUS";
+            return (
+              <li
+                key={lead.id}
+                className="flex items-start gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium">
+                    {spontaneous
+                      ? lead.company || "Entreprise inconnue"
+                      : [lead.company, lead.role].filter(Boolean).join(" · ") || lead.url}
+                  </p>
+
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
                     {(lead.city || lead.country) && (
-                      <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1">
                         <MapPin className="size-3" /> {[lead.city, lead.country].filter(Boolean).join(", ")}
-                      </p>
+                      </span>
                     )}
-                    {(lead.contactName || lead.contactValue) && (
-                      <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+                    {spontaneous && lead.role && <span>Rôle visé : {lead.role}</span>}
+                    {spontaneous && (lead.contactName || lead.contactValue) && (
+                      <span className="inline-flex items-center gap-1">
                         <User className="size-3" /> {[lead.contactName, lead.contactValue].filter(Boolean).join(" · ")}
-                      </p>
+                      </span>
                     )}
-                    {lead.note && <p className="line-clamp-2 text-xs text-muted-foreground">{lead.note}</p>}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <SourceBadge source={lead.source} />
-                      {lead.channel && <Badge variant="outline">{outreachChannelLabel(lead.channel)}</Badge>}
-                    </div>
+                    {spontaneous && lead.channel && <Badge variant="outline">{outreachChannelLabel(lead.channel)}</Badge>}
+                    <SourceBadge source={lead.source} />
+                    {lead.url && (
+                      <a
+                        href={lead.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex max-w-[220px] items-center gap-1 truncate text-primary hover:underline"
+                      >
+                        <ExternalLink className="size-3 shrink-0" /> {lead.url}
+                      </a>
+                    )}
                   </div>
-                  <LeadRowActions id={lead.id} {...actions} />
+
+                  {(lead.description || lead.note) && (
+                    <p className="mt-1.5 line-clamp-2 text-[12px] text-muted-foreground">{lead.description || lead.note}</p>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                <LeadRowActions id={lead.id} {...actions} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

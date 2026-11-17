@@ -17,6 +17,8 @@ export type ProgressSnapshot = {
     longest: number;
     /** True when the user has already done something useful today. */
     doneToday: boolean;
+    /** Every day with at least one useful action, since the account began. */
+    activeDays: number;
     /** The last seven days, oldest first, for the streak strip. */
     week: { day: string; active: boolean; isToday: boolean }[];
   };
@@ -64,7 +66,7 @@ function yesterdayOf(today: string): string {
 export async function getProgress(): Promise<ProgressSnapshot> {
   const [{ id: userId }, settings] = await Promise.all([requireUser(), getSettings()]);
   const today = localDay();
-  const [user, awards, weekActivity, applicationsSentThisWeek, recent] = await Promise.all([
+  const [user, awards, weekActivity, applicationsSentThisWeek, recent, activeDayCount] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: { xp: true, currentStreak: true, longestStreak: true, lastActiveDay: true },
@@ -83,6 +85,7 @@ export async function getProgress(): Promise<ProgressSnapshot> {
       take: 8,
       select: { action: true, amount: true, day: true, createdAt: true },
     }),
+    prisma.dailyActivity.count({ where: { userId } }),
   ]);
 
   const activeDays = new Set(weekActivity.map((row) => row.day));
@@ -99,6 +102,7 @@ export async function getProgress(): Promise<ProgressSnapshot> {
       current: currentStreak,
       longest: user.longestStreak,
       doneToday: user.lastActiveDay === today,
+      activeDays: activeDayCount,
       week: lastSevenDays(today).map((day) => ({ day, active: activeDays.has(day), isToday: day === today })),
     },
     weekly: {

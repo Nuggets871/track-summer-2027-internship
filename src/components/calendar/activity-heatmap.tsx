@@ -63,7 +63,16 @@ const dayKey = (date: Date) => format(date, "yyyy-MM-dd");
  * status changes, notes, documents, letters, CVs, applications sent… The
  * activity feed is grouped by the viewer's local day, not the server's.
  */
-export function ActivityHeatmap({ entries }: { entries: ActivityFeedEntry[] }) {
+export function ActivityHeatmap({
+  entries,
+  progress,
+}: {
+  entries: ActivityFeedEntry[];
+  /** The real streak and totals, from the progress system. The calendar must
+   * agree with the home screen, so those numbers are passed in rather than
+   * recomputed from the activity log. */
+  progress: { current: number; longest: number; activeDays: number };
+}) {
   const calendar = useMemo(() => {
     const today = startOfDay(new Date());
     const end = endOfWeek(today, { weekStartsOn: 1 });
@@ -139,9 +148,9 @@ export function ActivityHeatmap({ entries }: { entries: ActivityFeedEntry[] }) {
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile icon={ActivityIcon} label="Activités" value={stats.total} />
-        <StatTile icon={CalendarCheck2} label="Jours actifs" value={stats.activeDays} />
-        <StatTile icon={Flame} label="Série actuelle" value={`${stats.streak} j`} />
-        <StatTile icon={Trophy} label="Meilleure série" value={`${stats.best} j`} />
+        <StatTile icon={CalendarCheck2} label="Jours actifs" value={progress.activeDays} />
+        <StatTile icon={Flame} label="Série actuelle" value={`${progress.current} j`} />
+        <StatTile icon={Trophy} label="Meilleure série" value={`${progress.longest} j`} />
       </div>
 
       <Card>

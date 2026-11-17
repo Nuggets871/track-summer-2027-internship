@@ -16,7 +16,8 @@ export function ProfileForm({ profile }: { profile: AppProfile }) {
   const [pending, startTransition] = useTransition();
   const [firstName, setFirstName] = useState(profile.firstName ?? "");
   const [lastName, setLastName] = useState(profile.lastName ?? "");
-  const [email, setEmail] = useState(profile.email ?? "");
+  // Read-only: the email is the sign-in identifier, never edited as a profile field.
+  const email = profile.email ?? "";
   const [phone, setPhone] = useState(profile.phone ?? "");
   const [location, setLocation] = useState(profile.location ?? "");
   const [headline, setHeadline] = useState(profile.headline ?? "");
@@ -88,8 +89,11 @@ export function ProfileForm({ profile }: { profile: AppProfile }) {
           <Field label="Nom">
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} />
           </Field>
-          <Field label="Email">
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field label="Email du compte">
+            <Input value={email} readOnly disabled className="opacity-70" />
+            <span className="text-[11px] text-muted-foreground">
+              C&apos;est votre identifiant de connexion. Il ne se modifie pas ici.
+            </span>
           </Field>
           <Field label="Téléphone">
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} />
