@@ -31,7 +31,7 @@ export function TrashPanel({ items }: { items: TrashedApplication[] }) {
         {items.map((item) => (
           <div key={item.id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2 text-sm">
             <span className="min-w-0 truncate text-foreground">
-              {item.companyName} — {item.title}
+              {item.companyName} · {item.title}
               {item.deletedAt && <span className="ml-2 text-xs text-muted-foreground">supprimée le {new Date(item.deletedAt).toLocaleDateString("fr-FR")}</span>}
             </span>
             <div className="flex shrink-0 items-center gap-1">

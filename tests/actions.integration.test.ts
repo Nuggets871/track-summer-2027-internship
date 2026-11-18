@@ -6,10 +6,11 @@
  * round trips.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import Papa from "papaparse";
+import { testUser } from "./session-harness";
 
 // Server actions call revalidatePath() after every mutation, which needs a
 // live Next.js request context that doesn't exist under plain Vitest — stub
@@ -20,19 +21,37 @@ vi.mock("next/cache", () => ({
   revalidateTag: () => {},
 }));
 
+// The data layer resolves the signed-in user from cookies; under Vitest there
+// is no request, so the harness stands in for it (see tests/session-harness.ts).
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name === "sc_session" && (globalThis as { __testSession?: string }).__testSession
+        ? { name, value: (globalThis as { __testSession?: string }).__testSession }
+        : undefined,
+    set: () => {},
+    delete: () => {},
+  }),
+  headers: async () => new Headers({ "x-forwarded-for": "127.0.0.1" }),
+}));
+
 const TEST_DB_PATH = path.join(process.cwd(), "prisma", "test.db");
 
-beforeAll(() => {
+beforeAll(async () => {
   if (existsSync(TEST_DB_PATH)) rmSync(TEST_DB_PATH);
-  // Apply the checked-in SQLite migrations directly. This keeps the harness
-  // deterministic and also preserves migrations that create FTS virtual
-  // tables, which `prisma db push` treats as unmanaged drift.
-  const migrationsRoot = path.join(process.cwd(), "prisma", "migrations");
-  for (const directory of readdirSync(migrationsRoot).sort()) {
-    const migrationPath = path.join(migrationsRoot, directory, "migration.sql");
-    if (!existsSync(migrationPath)) continue;
-    execFileSync("sqlite3", [TEST_DB_PATH], { input: readFileSync(migrationPath), stdio: ["pipe", "pipe", "pipe"] });
-  }
+  // Apply the checked-in migrations through Prisma itself, so the harness
+  // needs no external sqlite3 binary and runs exactly the SQL that ships.
+  // DATABASE_URL is pointed at prisma/test.db by tests/setup-test-db.ts.
+  execFileSync("npx", ["prisma", "migrate", "deploy"], {
+    cwd: process.cwd(),
+    env: process.env,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+
+  // Every workflow below runs as a signed-in account, exactly like the app.
+  const { signInAs, testUser } = await import("./session-harness");
+  const user = await testUser();
+  await signInAs(user.id);
 });
 
 afterAll(async () => {
@@ -65,12 +84,13 @@ describe("core opportunity workflows", () => {
     const { prisma } = await import("@/lib/prisma");
     const { updateApplication, updateApplicationStatus } = await import("@/lib/actions/applications");
 
+    const { id: userId } = await testUser();
     const company = await prisma.company.create({ data: { name: "Test Co" } });
     const stageA = await prisma.pipelineStage.create({ data: { key: "TEST_SAVED", label: "Sauvegardée", order: 0, isSystem: true } });
     const stageB = await prisma.pipelineStage.create({ data: { key: "TEST_APPLIED", label: "Envoyée", order: 1, isSystem: true } });
 
     const application = await prisma.application.create({
-      data: { title: "Integration Test Intern", companyId: company.id, statusId: stageA.id, salaryCurrency: "EUR" },
+      data: { userId, title: "Integration Test Intern", companyId: company.id, statusId: stageA.id, salaryCurrency: "EUR" },
     });
 
     await updateApplication(application.id, { title: "Integration Test Intern (updated)", notes: "Test note" });
@@ -88,6 +108,7 @@ describe("core opportunity workflows", () => {
     const { ensureApplicationPipelineStages } = await import("@/lib/data/pipeline-stages");
     const { reanalyzeOpportunity } = await import("@/lib/actions/job-import");
 
+    const { id: userId } = await testUser();
     const stages = await ensureApplicationPipelineStages();
     const saved = stages.find((stage) => stage.key === "SAVED");
     if (!saved) throw new Error("SAVED stage missing");
@@ -95,6 +116,7 @@ describe("core opportunity workflows", () => {
     const company = await prisma.company.create({ data: { name: "Reanalyze Co" } });
     const application = await prisma.application.create({
       data: {
+        userId,
         title: "Data analyst intern",
         companyId: company.id,
         statusId: saved.id,
@@ -120,8 +142,11 @@ describe("backup and CSV import/export", () => {
   it("exports a full JSON backup and restores it via import", async () => {
     const { exportFullBackup, importFullBackup } = await import("@/lib/actions/backup");
     const { prisma } = await import("@/lib/prisma");
+    const { id: userId } = await testUser();
 
-    const beforeCount = await prisma.application.count();
+    // A backup is scoped to one account, so compare against that account's
+    // rows, not the whole table.
+    const beforeCount = await prisma.application.count({ where: { userId } });
     const json = await exportFullBackup();
     const parsed = JSON.parse(json);
     expect(Array.isArray(parsed.application)).toBe(true);
@@ -129,7 +154,7 @@ describe("backup and CSV import/export", () => {
 
     await importFullBackup(json);
 
-    const afterCount = await prisma.application.count();
+    const afterCount = await prisma.application.count({ where: { userId } });
     expect(afterCount).toBe(beforeCount);
   });
 

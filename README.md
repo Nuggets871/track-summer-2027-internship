@@ -135,29 +135,6 @@ envoyées**, avec le compte par jour et le détail au clic. Le bouton
 **Export .ics** produit un flux importable dans n'importe quel agenda
 (Google Calendar, Apple Calendar...).
 
-### 🔎 Recherche (Découverte)
-Une recherche multi-sources **pilotée par le `.env` et ton profil** — aucune
-clé à saisir dans l'app, aucun écran de configuration :
-- **Entreprises ciblées** (Greenhouse / Lever / Ashby) : API publiques **sans
-  clé**, depuis un registre versionné (`src/lib/search/ats-companies.ts`) ;
-- **Adzuna** : agrégateur international (`ADZUNA_APP_ID` / `ADZUNA_APP_KEY`) ;
-- **JSearch** : LinkedIn / Indeed / Glassdoor via Google for Jobs
-  (`JSEARCH_API_KEY`) ;
-- **Recherche web** (Serper) : atteint les sites sans API comme JobTeaser
-  (`SERPER_API_KEY`).
-
-Une source s'active **dès que sa variable existe** dans `.env`. Les mots-clés
-et destinations sont préremplis depuis ton profil, les résultats sont
-dédupliqués, filtrés aux stages et **scorés localement** (aucun token). Un clic
-les envoie dans **Pistes**.
-
-Pour ne pas gaspiller les quotas (JSearch 200/mois, Serper 2 500 au total) ni
-resservir les mêmes offres : chaque résultat est **mémorisé** (`DiscoveredJob`),
-une requête répétée est servie par un **cache court** (`SearchQueryCache`) sans
-rappeler l'API, un compteur par provider (`ProviderUsage`) saute une source dont
-le quota est atteint, et les offres déjà vues ne sont plus marquées « Nouveau »
-— d'où le filtre **« Nouveaux seulement »** activé par défaut.
-
 ### 📥 Pistes
 Une boîte de réception légère pour **capturer en lot** des URLs ou des
 « Entreprise — Rôle » collées les unes sous les autres, puis les trier plus
@@ -195,6 +172,26 @@ section Candidature — pratique quand un formulaire externe les redemande.
 (PDF/DOCX/TXT) ou colle son texte. Elle sert de modèle de voix et de structure
 lors de la génération, sans jamais remplacer ton profil. Comme le CV, elle
 reste stockée localement (fichier dans `/uploads`, ignoré par Git).
+
+### 👥 Profils multiples
+Tu mènes plusieurs recherches en parallèle (finance à Londres, tech à Berlin,
+un CV différent pour chaque piste) ? Chaque **profil** est un espace de travail
+complètement séparé :
+
+- **Sélecteur global** en haut de la sidebar : le profil actif est visible en
+  permanence, et un clic permet d'en changer ;
+- **Profils** (`/profiles`) : créer, renommer, dupliquer (identité, CV,
+  compétences, langues et lettre de référence) et supprimer un profil ;
+- **Isolation réelle** : le dossier candidat, les opportunités, les documents,
+  les pistes, l'historique d'activité MCP et la mémoire de recherche
+  (offres déjà vues / écartées) appartiennent au profil actif. Changer de
+  profil change tout ce que l'application affiche ;
+- **Communs** : la clé IA, le thème, les règles de relance et les quotas des
+  sources de recherche restent des réglages de l'application.
+
+Supprimer un profil supprime définitivement tout son contenu (une confirmation
+le rappelle) ; le dernier profil ne peut pas être supprimé. Les exports JSON,
+CSV et les sauvegardes couvrent tous les profils.
 
 ### ⚙️ Paramètres
 - **IA** — clé API DeepSeek (enregistrer / tester la connexion / afficher-
@@ -291,9 +288,10 @@ Le schéma relationnel complet vit dans [`prisma/schema.prisma`](prisma/schema.p
 Entités actives : `Country`, `City`, `Company`, `Application`, `PipelineStage`
 (les 7 statuts du pipeline), `JobAnalysis` (Match Score, éligibilité,
 extraction — une par opportunité), `CoverLetter`, `GeneratedCv` (CV adapté à
-une opportunité, stocké en JSON structuré), `Profile` (singleton),
-`Setting` (singleton, y compris la clé IA), `Document` (fichiers uploadés,
-CV compris).
+une opportunité, stocké en JSON structuré), `Profile` (un par espace de
+travail, avec ses opportunités, documents, pistes et mémoire de recherche),
+`Setting` (singleton, y compris la clé IA et le profil actif), `Document`
+(fichiers uploadés, CV compris).
 
 SQLite ne supportant pas les enums natifs, les champs de type "statut" sont
 des chaînes validées côté application (`src/lib/constants.ts`).
@@ -356,7 +354,8 @@ src/
     opportunities/          # Liste + fiche détail
     opportunities/[id]/letter/ # Studio de lettre de motivation
     opportunities/[id]/cv/     # Studio de CV adapté à l'opportunité
-    profile/                # Profil candidat + import CV + lettre de référence
+    profile/                # Profil actif + import CV + lettre de référence
+    profiles/               # Liste, création, duplication, suppression des profils
     settings/               # IA / Apparence / Confidentialité & données
     api/documents/[id]/     # Téléchargement des fichiers uploadés (CV inclus)
     api/cover-letter/[id]/  # Export Word/PDF d'une lettre
@@ -367,6 +366,7 @@ src/
     job-import/            # Workflow "coller un lien" (widget, flow, score card)
     opportunities/          # Tableau + sections de la fiche + studios lettre & CV
     profile/                # Formulaire profil, import CV, lettre de référence
+    profiles/               # Gestion des profils (sélecteur, création, suppression)
     settings/               # Formulaires de chaque onglet Paramètres
   lib/
     actions/              # Server Actions (une "use server" par domaine)
@@ -417,15 +417,20 @@ Le projet inclut un `Dockerfile`, un `docker-compose.yml` prévu pour le réseau
 Traefik externe `web`, et un script `deploy.sh`. En production, la base SQLite
 et les documents uploadés sont conservés dans des volumes Docker nommés.
 
-Avant le premier lancement, créez un fichier `.env` sur le serveur avec une
-entrée Basic Auth générée par `htpasswd` (ne commitez jamais ce fichier) :
+Avant le premier lancement, créez un fichier `.env` sur le serveur (ne
+commitez jamais ce fichier) avec l'adresse publique et, pour les emails, les
+accès SMTP Mailjet (voir `/srv/work/docs/mail/README.md`) :
 
 ```bash
-htpasswd -nbB candidate 'un-mot-de-passe-fort'
+APP_URL="https://track-internship.christopher-bondier.com"
+SMTP_HOST="in-v3.mailjet.com"
+SMTP_PORT="587"          # 2525 sur le VPS dev, où le 587 est bloqué
+SMTP_USER="..."
+SMTP_PASS="..."
+SMTP_FROM="Stage Copilot <christopher.bondier@cpe.fr>"
 ```
 
-Copiez la ligne produite dans `.env` sous la forme
-`BASIC_AUTH_USERS='candidate:$2y$...'`, puis lancez :
+Puis lancez :
 
 ```bash
 FORCE_DEPLOY=1 ./deploy.sh
@@ -433,10 +438,18 @@ FORCE_DEPLOY=1 ./deploy.sh
 
 Le conteneur exécute automatiquement `prisma migrate deploy` avant de démarrer
 Next.js. Le service n'ouvre aucun port hôte : toutes les requêtes passent par
-Traefik, qui applique HTTPS et l'authentification à l'ensemble du sous-domaine.
+Traefik, qui applique HTTPS.
 
-> L'authentification applicative n'existe pas : le Basic Auth Traefik est la
-> seule barrière en production. Ne déployez pas l'app sans lui.
+> La connexion se fait dans l'application, compte par compte : chaque
+> utilisateur a son propre espace, strictement séparé. Le Basic Auth Traefik a
+> été retiré. Le point `/mcp` garde son propre jeton (`MCP_AUTH_TOKEN` ou
+> `MCP_URL_TOKEN`), car ChatGPT ne peut pas envoyer de cookie de session.
+>
+> Sans accès SMTP, l'application fonctionne quand même : les liens de
+> vérification et de réinitialisation s'affichent à l'écran au lieu d'être
+> envoyés, et l'adresse est considérée comme vérifiée à l'inscription.
+> En développement, `EMAIL_DEV_RECIPIENT` redirige tous les mails vers une
+> seule boîte, en nommant le vrai destinataire dans le corps.
 
 ### Lettre de motivation de référence en production
 

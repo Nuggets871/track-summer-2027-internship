@@ -6,6 +6,7 @@
 import { BorderStyle, Document, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from "docx";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 
 export type CoverLetterExportContext = {
@@ -40,9 +41,10 @@ function cleanName(profile: { firstName: string | null; lastName: string | null 
 }
 
 export async function loadCoverLetterExportContext(applicationId: string): Promise<CoverLetterExportContext | null> {
+  const { id: userId } = await requireUser();
   const [application, profile] = await Promise.all([
-    prisma.application.findUnique({
-      where: { id: applicationId },
+    prisma.application.findFirst({
+      where: { id: applicationId, userId },
       include: { company: true, country: true, coverLetter: true },
     }),
     getProfile(),
@@ -66,7 +68,7 @@ export async function loadCoverLetterExportContext(applicationId: string): Promi
     contactLines,
     date,
     recipientLines,
-    subject: `${application.coverLetter.language === "EN" ? "Subject" : "Objet"} : ${application.title} — ${application.company.name}`,
+    subject: `${application.coverLetter.language === "EN" ? "Subject" : "Objet"} : ${application.title} · ${application.company.name}`,
     content: application.coverLetter.content,
     language: application.coverLetter.language === "FR" ? "FR" : "EN",
   };

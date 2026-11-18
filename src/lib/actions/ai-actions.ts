@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { generateCoverLetter, type CoverLetterTone, type CoverLetterLanguage } from "@/lib/ai/prompts/cover-letter";
 import { optimizeCvForJob, type CvOptimizationResult } from "@/lib/ai/prompts/cv-optimization";
@@ -16,6 +17,7 @@ import { buildCvFromProfile } from "@/lib/cv-from-profile";
 import { normalizeCvContent, parseCvContent, type CvContent } from "@/lib/cv-content";
 import { selectRelevantCvContent } from "@/lib/cv-selection";
 import { logActivity } from "@/lib/data/activity";
+import { awardXp } from "@/lib/progress/award";
 
 async function buildProfileSummary() {
   const profile = await getProfile();
@@ -23,10 +25,21 @@ async function buildProfileSummary() {
 }
 
 async function getApplicationContext(applicationId: string) {
-  return prisma.application.findUniqueOrThrow({
-    where: { id: applicationId },
+  const { id: userId } = await requireUser();
+  const application = await prisma.application.findFirst({
+    where: { id: applicationId, userId },
     include: { company: true, jobAnalysis: true, coverLetter: true, generatedCv: true },
   });
+  if (!application) throw new Error("Opportunité introuvable dans ce profil.");
+  return application;
+}
+
+/** Guards the actions that write a child row by application id without
+ * reading the application first. */
+async function assertActiveApplication(applicationId: string) {
+  const { id: userId } = await requireUser();
+  const found = await prisma.application.findFirst({ where: { id: applicationId, userId }, select: { id: true } });
+  if (!found) throw new Error("Opportunité introuvable dans ce profil.");
 }
 
 function matchedSkillsFor(requiredSkillsJson: string | null | undefined, profileSkills: string[]): string[] {
@@ -73,11 +86,13 @@ export async function generateCoverLetterForApplication(
   });
 
   await logActivity(applicationId, "COVER_LETTER", usedAi ? "Lettre de motivation générée par l'IA" : "Modèle de lettre généré");
+  await awardXp(application.userId, "DOCUMENT_GENERATED", { key: `document:letter:${applicationId}` });
   revalidatePath(`/opportunities/${applicationId}`);
   revalidatePath(`/opportunities/${applicationId}/letter`);
   return { letter, usedAi };
 }
 export async function refineCoverLetter(applicationId: string, instruction: string) {
+  await assertActiveApplication(applicationId);
   const existing = await prisma.coverLetter.findUnique({ where: { applicationId } });
   const application = await getApplicationContext(applicationId);
   const profile = await getProfile();
@@ -118,6 +133,7 @@ export async function refineCoverLetter(applicationId: string, instruction: stri
 }
 
 export async function restorePreviousCoverLetter(applicationId: string) {
+  await assertActiveApplication(applicationId);
   const existing = await prisma.coverLetter.findUniqueOrThrow({ where: { applicationId } });
   const revisions = safeJsonParse<string[]>(existing.revisionHistory, []);
   const previous = revisions.pop();
@@ -134,10 +150,7 @@ export async function restorePreviousCoverLetter(applicationId: string) {
 export async function askOpportunityAssistantAction(applicationId: string, rawMessage: string) {
   const message = rawMessage.trim();
   if (!message) throw new Error("Écris une question.");
-  const [application, profile] = await Promise.all([
-    prisma.application.findUniqueOrThrow({ where: { id: applicationId }, include: { company: true, jobAnalysis: true, coverLetter: true } }),
-    getProfile(),
-  ]);
+  const [application, profile] = await Promise.all([getApplicationContext(applicationId), getProfile()]);
   const history = safeJsonParse<ChatMessage[]>(application.aiChatHistory, []).slice(-12);
   const context = [
     `ENTREPRISE : ${application.company.name}`,
@@ -161,10 +174,7 @@ export async function askOpportunityAssistantAction(applicationId: string, rawMe
 }
 
 export async function generateSpontaneousMessage(applicationId: string) {
-  const [application, profile] = await Promise.all([
-    prisma.application.findUniqueOrThrow({ where: { id: applicationId }, include: { company: true } }),
-    getProfile(),
-  ]);
+  const [application, profile] = await Promise.all([getApplicationContext(applicationId), getProfile()]);
   if (application.applicationType !== "SPONTANEOUS") throw new Error("Cette candidature n'est pas spontanée.");
   const channel = application.outreachChannel ?? "EMAIL";
   const limit = channel === "LINKEDIN" ? "600 caractères maximum" : "180 mots maximum";
@@ -185,11 +195,13 @@ export async function generateSpontaneousMessage(applicationId: string) {
 }
 
 export async function saveSpontaneousMessage(applicationId: string, content: string) {
+  await assertActiveApplication(applicationId);
   await prisma.application.update({ where: { id: applicationId }, data: { messageDraft: content } });
   revalidatePath(`/opportunities/${applicationId}`);
 }
 
 export async function saveCoverLetterContent(applicationId: string, content: string) {
+  await assertActiveApplication(applicationId);
   await prisma.coverLetter.upsert({
     where: { applicationId },
     create: { applicationId, content, status: "DRAFT", version: "v1" },
@@ -288,12 +300,14 @@ export async function generateCvForApplication(applicationId: string, language: 
   });
 
   await logActivity(applicationId, "CV", usedAi ? "CV généré par l'IA" : "CV généré depuis le profil (IA non configurée)");
+  await awardXp(application.userId, "DOCUMENT_GENERATED", { key: `document:cv:${applicationId}` });
   revalidatePath(`/opportunities/${applicationId}`);
   revalidatePath(`/opportunities/${applicationId}/cv`);
   return { cv, usedAi };
 }
 
 export async function refineCv(applicationId: string, instruction: string) {
+  await assertActiveApplication(applicationId);
   const text = instruction.trim();
   if (!text) throw new Error("Écris une instruction.");
   const existing = await prisma.generatedCv.findUnique({ where: { applicationId } });
@@ -329,6 +343,7 @@ export async function refineCv(applicationId: string, instruction: string) {
 }
 
 export async function restorePreviousCv(applicationId: string) {
+  await assertActiveApplication(applicationId);
   const existing = await prisma.generatedCv.findUniqueOrThrow({ where: { applicationId } });
   const revisions = safeJsonParse<string[]>(existing.revisionHistory, []);
   const previous = revisions.pop();
@@ -343,6 +358,7 @@ export async function restorePreviousCv(applicationId: string) {
 }
 
 export async function saveCvContent(applicationId: string, content: CvContent) {
+  await assertActiveApplication(applicationId);
   const normalized = normalizeCvContent(content);
   await prisma.generatedCv.upsert({
     where: { applicationId },

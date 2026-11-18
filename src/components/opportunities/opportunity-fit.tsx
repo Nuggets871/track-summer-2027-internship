@@ -72,7 +72,7 @@ export function OpportunityFit({
         {profileStale && (
           <div className="flex items-center gap-2 rounded-md border border-warning/30 bg-warning-soft/40 p-3 text-sm text-foreground">
             <AlertCircle className="size-4 shrink-0 text-warning" />
-            Ton profil a changé depuis cette analyse — le score peut ne plus être à jour.
+            Ton profil a changé depuis cette analyse · le score peut ne plus être à jour.
           </div>
         )}
 

@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { logActivity } from "@/lib/data/activity";
@@ -17,7 +18,7 @@ import type { CvLanguage } from "@/lib/ai/prompts/cv-generation";
  * to fill an external application form), move it through the pipeline, record
  * notes, and trigger the app's own cover-letter / tailored-CV generation.
  *
- * Everything is thin glue over the existing business logic — status changes go
+ * Everything is thin glue over the existing business logic - status changes go
  * through the same `markApplicationAsSent`/`updateApplicationStatus` actions as
  * the UI, and generation reuses `generateCoverLetterForApplication` /
  * `generateCvForApplication`, so the timeline, follow-up scheduling and AI
@@ -65,8 +66,9 @@ export async function listApplications(filters: ApplicationListFilters = {}): Pr
   const query = filters.query?.trim().toLowerCase();
   const status = filters.status?.trim().toLowerCase();
 
+  const { id: userId } = await requireUser();
   const rows = await prisma.application.findMany({
-    where: { deletedAt: null },
+    where: { userId, deletedAt: null },
     orderBy: { updatedAt: "desc" },
     select: {
       id: true,
@@ -130,9 +132,10 @@ export type ApplicationPack = Awaited<ReturnType<typeof buildApplicationPack>>;
  * to fetch them.
  */
 export async function buildApplicationPack(applicationId: string) {
+  const { id: userId } = await requireUser();
   const [application, profile] = await Promise.all([
-    prisma.application.findUnique({
-      where: { id: applicationId },
+    prisma.application.findFirst({
+      where: { id: applicationId, userId },
       include: {
         company: true,
         country: true,
@@ -259,7 +262,7 @@ export async function listPipelineStages(): Promise<PipelineStageOption[]> {
 
 /**
  * Resolves a status given either its stable key ("APPLIED") or its French label
- * ("Envoyée"), case-insensitively — so an agent can use whichever it has.
+ * ("Envoyée"), case-insensitively - so an agent can use whichever it has.
  */
 async function resolveStage(raw: string) {
   const stages = await ensureApplicationPipelineStages();
@@ -283,13 +286,14 @@ export async function setApplicationStatus(applicationId: string, status: string
 
 /**
  * Marks an opportunity as "Envoyée": stamps appliedAt, schedules the follow-up
- * from the `followUpRuleDays` setting and records the activity — the exact same
+ * from the `followUpRuleDays` setting and records the activity - the exact same
  * path as the UI's one-click shortcut.
  */
 export async function markSent(applicationId: string) {
   await markApplicationAsSent(applicationId);
-  const application = await prisma.application.findUniqueOrThrow({
-    where: { id: applicationId },
+  const { id: userId } = await requireUser();
+  const application = await prisma.application.findFirstOrThrow({
+    where: { id: applicationId, userId },
     select: { status: { select: { key: true, label: true } }, appliedAt: true, followUpAt: true, nextAction: true, nextActionDate: true },
   });
   await logMcpActivity("markSent", { detail: JSON.stringify({ applicationId }) });
@@ -315,8 +319,9 @@ export async function appendNote(applicationId: string, input: ApplicationNoteIn
   const note = input.note.trim();
   if (!note) throw new Error("Note vide.");
 
-  const existing = await prisma.application.findUniqueOrThrow({
-    where: { id: applicationId },
+  const { id: userId } = await requireUser();
+  const existing = await prisma.application.findFirstOrThrow({
+    where: { id: applicationId, userId },
     select: { notes: true },
   });
 

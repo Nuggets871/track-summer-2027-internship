@@ -6,7 +6,7 @@ export type InterviewPrepInput = {
   title: string;
   jobDescription: string | null;
   profileSummary: string;
-  /** Deterministic match engine output — grounds the prep instead of letting
+  /** Deterministic match engine output - grounds the prep instead of letting
    * the model rediscover strengths/gaps from scratch. */
   matchInsights?: {
     strengths: string[];
@@ -15,7 +15,7 @@ export type InterviewPrepInput = {
   };
 };
 
-const SYSTEM_PROMPT = `Tu prépares un candidat à un entretien de stage. Base-toi uniquement sur le dossier candidat réel et sur l'analyse de compatibilité fournis — ne lui invente jamais d'expérience, de compétence ou de résultat. Pour chaque conseil, sélectionne les expériences et projets les plus pertinents et explique brièvement le lien avec l'offre. Si une exigence n'est pas couverte, présente-la honnêtement comme un axe de préparation. Réponds en français, de façon scannable (phrases courtes, pas de pavés).
+const SYSTEM_PROMPT = `Tu prépares un candidat à un entretien de stage. Base-toi uniquement sur le dossier candidat réel et sur l'analyse de compatibilité fournis · ne lui invente jamais d'expérience, de compétence ou de résultat. Pour chaque conseil, sélectionne les expériences et projets les plus pertinents et explique brièvement le lien avec l'offre. Si une exigence n'est pas couverte, présente-la honnêtement comme un axe de préparation. Réponds en français, de façon scannable (phrases courtes, pas de pavés).
 
 ${UNTRUSTED_DATA_RULE}
 

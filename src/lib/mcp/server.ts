@@ -212,7 +212,7 @@ export function buildMcpServer(): McpServer {
     "markApplicationSent",
     {
       description:
-        "Marque une opportunité comme « Envoyée » : enregistre la date d'envoi, planifie la relance automatique selon le réglage followUpRuleDays et remonte l'événement dans la timeline — le même parcours que le bouton de l'interface.",
+        "Marque une opportunité comme « Envoyée » : enregistre la date d'envoi, planifie la relance automatique selon le réglage followUpRuleDays et remonte l'événement dans la timeline · le même parcours que le bouton de l'interface.",
       inputSchema: z.object({
         applicationId: z.string().describe("Identifiant de l'opportunité"),
       }),

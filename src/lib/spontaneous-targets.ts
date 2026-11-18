@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { OUTREACH_CHANNELS } from "@/lib/constants";
 import { duplicateKey, logMcpActivity } from "@/lib/internships";
 
@@ -7,7 +8,7 @@ import { duplicateKey, logMcpActivity } from "@/lib/internships";
  * Ingestion of spontaneous application targets (used by the MCP server for
  * ChatGPT). A target is a company to reach out to without a published offer:
  * it carries a targeted role, an outreach channel and an optional contact,
- * then lands in the "Pistes" inbox next to the advertised offers — in its own
+ * then lands in the "Pistes" inbox next to the advertised offers - in its own
  * section, with its own fields.
  */
 
@@ -85,14 +86,15 @@ function validateTarget(
  */
 export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Promise<SpontaneousTargetResult[]> {
   const batch = items.slice(0, MAX_SPONTANEOUS_TARGETS_PER_CALL);
+  const { id: userId } = await requireUser();
 
   const [leads, applications] = await Promise.all([
     prisma.lead.findMany({
-      where: { kind: "SPONTANEOUS" },
+      where: { userId, kind: "SPONTANEOUS" },
       select: { id: true, company: true, role: true },
     }),
     prisma.application.findMany({
-      where: { deletedAt: null },
+      where: { userId, deletedAt: null },
       select: { id: true, title: true, company: { select: { name: true } } },
     }),
   ]);
@@ -132,6 +134,7 @@ export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Pr
 
     const lead = await prisma.lead.create({
       data: {
+        userId,
         kind: "SPONTANEOUS",
         company,
         role: targetRole,

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-export function MobileNav() {
+export function MobileNav({ userMenu }: { userMenu: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const items = [...NAV_ITEMS, SETTINGS_NAV_ITEM];
@@ -27,6 +27,7 @@ export function MobileNav() {
           </div>
           <span className="text-sm font-semibold">Stage Copilot</span>
         </div>
+        <div className="border-b border-border px-2.5 py-3">{userMenu}</div>
         <nav className="overflow-y-auto px-2.5 py-3">
           <ul className="flex flex-col gap-0.5">
             {items.map((item) => {

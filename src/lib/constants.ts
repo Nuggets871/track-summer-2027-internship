@@ -3,7 +3,7 @@
 // statuses, so these are plain string unions validated with zod at the
 // boundaries (server actions) instead of DB-level enums.
 
-// Deliberately just 7 statuses — the whole workflow must be understandable
+// Deliberately just 7 statuses - the whole workflow must be understandable
 // at a glance. Prefer expressing extra nuance via nextAction/deadline
 // rather than adding more statuses.
 export const DEFAULT_PIPELINE_STAGES = [
@@ -17,7 +17,7 @@ export const DEFAULT_PIPELINE_STAGES = [
 ] as const;
 
 // Maps every status key from the previous (15-status) product generation to
-// the new consolidated one — used by ensureDefaultPipelineStages() to
+// the new consolidated one - used by ensureDefaultPipelineStages() to
 // upgrade an existing local database in place, without ever losing an
 // application (see src/lib/actions/backup.ts migrateLegacyPipelineStages).
 export const LEGACY_STAGE_KEY_MAP: Record<string, string> = {
@@ -37,7 +37,7 @@ export const LEGACY_STAGE_KEY_MAP: Record<string, string> = {
   // OFFER and REJECTED already match the new key names 1:1.
 };
 
-// Stages considered "active pipeline" (not terminal) — used for stats.
+// Stages considered "active pipeline" (not terminal) - used for stats.
 export const TERMINAL_STAGE_KEYS = ["OFFER", "REJECTED", "ARCHIVED"];
 export const POSITIVE_TERMINAL_STAGE_KEYS = ["OFFER"];
 export const INTERVIEW_STAGE_KEYS = ["INTERVIEW"];
@@ -180,7 +180,7 @@ export const OFFER_STATUSES = [
   { value: "DECLINED", label: "Déclinée" },
 ] as const;
 
-// How a spontaneous application reaches a company — shared by the manual
+// How a spontaneous application reaches a company - shared by the manual
 // form and the MCP "addSpontaneousTargets" tool.
 export const OUTREACH_CHANNELS = [
   { value: "EMAIL", label: "E-mail" },
@@ -229,7 +229,7 @@ export function labelFor<T extends { value: string; label: string }>(
   options: readonly T[],
   value: string | null | undefined,
 ): string {
-  return options.find((o) => o.value === value)?.label ?? value ?? "—";
+  return options.find((o) => o.value === value)?.label ?? value ?? "·";
 }
 
 export function colorFor<T extends { value: string; color?: string }>(
@@ -241,7 +241,7 @@ export function colorFor<T extends { value: string; color?: string }>(
 }
 
 // ---------------------------------------------------------------------------
-// Job import — extraction, matching & eligibility ("Add by link" workflow)
+// Job import - extraction, matching & eligibility ("Add by link" workflow)
 // ---------------------------------------------------------------------------
 
 // Ordered so index = rank, used to compare "does the candidate meet the bar".
@@ -278,7 +278,7 @@ export const COMMON_LANGUAGES = [
 ] as const;
 
 // Curated, extensible keyword list scanned in job descriptions to build
-// requiredSkills — genuinely detected (word-boundary match), never guessed.
+// requiredSkills - genuinely detected (word-boundary match), never guessed.
 export const MASTER_SKILLS = [
   "Excel",
   "PowerPoint",
