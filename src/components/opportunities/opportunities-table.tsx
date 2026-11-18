@@ -3,13 +3,14 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import type { PipelineStage } from "@prisma/client";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, CalendarRange, Search, X } from "lucide-react";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { OpportunityDocumentViewer } from "@/components/opportunities/opportunity-document-viewer";
 import { updateApplicationStatus } from "@/lib/actions/applications";
 import { filterApplications, sortApplications, type ApplicationSortKey } from "@/lib/filters";
@@ -19,11 +20,17 @@ import { matchLabel } from "@/lib/constants";
 
 const QUICK_FILTERS = [
   { key: "all", label: "Toutes" },
-  { key: "match80", label: "Match > 80%" },
-  { key: "match70", label: "Match > 70%" },
-  { key: "deadline", label: "Deadline proche" },
+  { key: "match80", label: "Match ≥ 80 %" },
+  { key: "match70", label: "Match ≥ 70 %" },
+  { key: "deadline", label: "Deadline < 14 j" },
   { key: "unscored", label: "Non analysées" },
 ] as const;
+
+/** "01/10/26" from a native date input's "2026-10-01". */
+function shortInputDate(value: string) {
+  const [year, month, day] = value.split("-");
+  return year && month && day ? `${day}/${month}/${year.slice(2)}` : value;
+}
 
 type QuickFilterKey = (typeof QUICK_FILTERS)[number]["key"];
 
@@ -45,16 +52,14 @@ function shortDate(date: Date | string | null | undefined) {
 
 /** Column widths that keep every column on screen from `xl` up. */
 const COLUMN_WIDTHS = {
-  company: "xl:w-[11%]",
-  title: "xl:w-[12%]",
-  location: "xl:w-[10%]",
-  match: "xl:w-[7.5%]",
-  status: "xl:w-[12.5%]",
-  deadline: "xl:w-[8.5%]",
-  nextAction: "xl:w-[11.5%]",
-  documents: "xl:w-[8%]",
-  createdAt: "xl:w-[9%]",
-  updatedAt: "xl:w-[10%]",
+  company: "lg:w-[17%]",
+  title: "lg:w-[21%]",
+  location: "lg:w-[14%]",
+  match: "lg:w-[8%]",
+  status: "lg:w-[14%]",
+  deadline: "lg:w-[10%]",
+  nextAction: "lg:w-[16%]",
+  documents: "lg:w-[8%]",
 } as const;
 
 /** "City, Country" with the empty pieces dropped, so the cell never shows ", ." */
@@ -108,66 +113,164 @@ export function OpportunitiesTable({
     return direction === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />;
   };
 
+  const hasPeriod = Boolean(dateFrom || dateTo);
+  const activeFilterCount =
+    (search.trim() ? 1 : 0) +
+    (statusId !== "ALL" ? 1 : 0) +
+    (quickFilter !== "all" ? 1 : 0) +
+    (hasPeriod ? 1 : 0);
+  const periodLabel = hasPeriod
+    ? `${dateFrom ? shortInputDate(dateFrom) : "…"} → ${dateTo ? shortInputDate(dateTo) : "…"}`
+    : "Période";
+
+  const resetFilters = () => {
+    setSearch("");
+    setStatusId("ALL");
+    setQuickFilter("all");
+    setDateFrom("");
+    setDateTo("");
+    setDateField("updatedAt");
+  };
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          placeholder="Rechercher une entreprise, un poste..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="max-w-xs"
-        />
-        <Select value={statusId} onValueChange={setStatusId}>
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="Tous les statuts" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">Tous les statuts</SelectItem>
-            {stages.map((s) => (
-              <SelectItem key={s.id} value={s.id}>
-                {s.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select value={dateField} onValueChange={(value) => setDateField(value as "createdAt" | "updatedAt")}>
-          <SelectTrigger className="w-44" aria-label="Type de date">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="updatedAt">Dernière modif</SelectItem>
-            <SelectItem value="createdAt">Date d&apos;ajout</SelectItem>
-          </SelectContent>
-        </Select>
-        <div className="flex items-center gap-1.5">
-          <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-40" aria-label="Depuis le" title="Depuis le" />
-          <span className="text-xs text-muted-foreground">→</span>
-          <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-40" aria-label="Jusqu'au" title="Jusqu'au" />
-          {(dateFrom || dateTo) && (
-            <Button size="sm" variant="ghost" onClick={() => { setDateFrom(""); setDateTo(""); }}>
-              Effacer
-            </Button>
-          )}
+      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full min-w-[200px] sm:w-auto sm:max-w-xs sm:flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Entreprise ou poste…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-8"
+              aria-label="Rechercher une opportunité"
+            />
+          </div>
+
+          <Select value={statusId} onValueChange={setStatusId}>
+            <SelectTrigger className="w-auto flex-1 sm:w-44 sm:flex-none" aria-label="Statut">
+              <SelectValue placeholder="Tous les statuts" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Tous les statuts</SelectItem>
+              {stages.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  className={cn("justify-start gap-2 font-normal", hasPeriod && "border-primary/40 bg-primary-soft/40")}
+                  aria-label="Filtrer par période"
+                >
+                  <CalendarRange className="size-4 text-muted-foreground" />
+                  <span className={cn(!hasPeriod && "text-muted-foreground")}>{periodLabel}</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-72 p-3">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium text-foreground">Période</p>
+                    {hasPeriod && (
+                      <button
+                        type="button"
+                        className="text-xs text-muted-foreground hover:text-foreground"
+                        onClick={() => {
+                          setDateFrom("");
+                          setDateTo("");
+                        }}
+                      >
+                        Effacer
+                      </button>
+                    )}
+                  </div>
+
+                  <div>
+                    <p className="mb-1.5 text-xs text-muted-foreground">Filtrer par</p>
+                    <div className="grid grid-cols-2 gap-0.5 rounded-md border border-border bg-surface-muted/50 p-0.5">
+                      {[
+                        { value: "updatedAt", label: "Modifiée" },
+                        { value: "createdAt", label: "Ajoutée" },
+                      ].map((option) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          aria-pressed={dateField === option.value}
+                          onClick={() => setDateField(option.value as "createdAt" | "updatedAt")}
+                          className={cn(
+                            "h-7 rounded text-xs font-medium transition-colors",
+                            dateField === option.value
+                              ? "bg-surface text-foreground shadow-sm"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">Du</span>
+                      <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                    </label>
+                    <label className="flex flex-col gap-1">
+                      <span className="text-xs text-muted-foreground">Au</span>
+                      <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+                    </label>
+                  </div>
+                </div>
+              </PopoverContent>
+            </Popover>
+
+            {activeFilterCount > 0 && (
+              <Button variant="ghost" size="sm" onClick={resetFilters} className="text-muted-foreground">
+                <X /> Réinitialiser
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {QUICK_FILTERS.map((f) => (
-            <Button
-              key={f.key}
-              size="sm"
-              variant={quickFilter === f.key ? "default" : "outline"}
-              onClick={() => setQuickFilter(f.key)}
-            >
-              {f.label}
-            </Button>
-          ))}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-muted/50 p-0.5">
+            {QUICK_FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                aria-pressed={quickFilter === f.key}
+                onClick={() => setQuickFilter(f.key)}
+                className={cn(
+                  "h-7 whitespace-nowrap rounded px-2.5 text-xs font-medium transition-colors",
+                  quickFilter === f.key
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {activeFilterCount > 0 && (
+            <span className="ml-auto text-xs text-muted-foreground">
+              {filtered.length} sur {opportunities.length}
+            </span>
+          )}
         </div>
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="Aucune opportunité" description="Ajuste tes filtres ou ajoute une nouvelle offre via le lien ci-dessus." />
+        <EmptyState title="Aucune opportunité" description="Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter." />
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <Table className="xl:table-fixed xl:[&_td]:px-2 xl:[&_th]:px-2">
+        <div className="rounded-2xl border border-border">
+          <Table className="lg:table-fixed lg:[&_td]:px-2 lg:[&_th]:px-2">
             <TableHeader>
               <TableRow>
                 <TableHead onClick={() => toggleSort("company")} className={cn("cursor-pointer select-none", COLUMN_WIDTHS.company)}>
@@ -184,12 +287,6 @@ export function OpportunitiesTable({
                 </TableHead>
                 <TableHead className={COLUMN_WIDTHS.nextAction}>Prochaine action</TableHead>
                 <TableHead className={COLUMN_WIDTHS.documents}>Documents</TableHead>
-                <TableHead onClick={() => toggleSort("createdAt")} className={cn("cursor-pointer select-none", COLUMN_WIDTHS.createdAt)}>
-                  <span className="inline-flex items-center gap-1">Ajoutée {renderSortIcon("createdAt")}</span>
-                </TableHead>
-                <TableHead onClick={() => toggleSort("updatedAt")} className={cn("cursor-pointer select-none", COLUMN_WIDTHS.updatedAt)}>
-                  <span className="inline-flex items-center gap-1">Modifiée {renderSortIcon("updatedAt")}</span>
-                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -215,7 +312,7 @@ export function OpportunitiesTable({
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     <span className="block truncate" title={locationLabel(o) || undefined}>
-                      {locationLabel(o) || "—"}
+                      {locationLabel(o) || "·"}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -224,7 +321,7 @@ export function OpportunitiesTable({
                         {o.jobAnalysis.matchScore}%
                       </span>
                     ) : (
-                      <span className="text-muted-foreground" title="Non analysée">—</span>
+                      <span className="text-muted-foreground" title="Non analysée">·</span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -232,7 +329,7 @@ export function OpportunitiesTable({
                       value={o.statusId}
                       onValueChange={(next) => startTransition(() => updateApplicationStatus(o.id, next))}
                     >
-                      <SelectTrigger className="h-7 w-36 text-xs xl:w-full xl:px-2" title={o.status.label}>
+                      <SelectTrigger className="h-7 w-full min-w-0 px-2 text-xs" title={o.status.label}>
                         <SelectValue className="truncate" />
                       </SelectTrigger>
                       <SelectContent>
@@ -250,8 +347,8 @@ export function OpportunitiesTable({
                     {shortDate(o.deadline)}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    <span className="block max-w-[180px] truncate" title={o.nextAction || undefined}>
-                      {o.nextAction || "—"}
+                    <span className="block truncate" title={o.nextAction || undefined}>
+                      {o.nextAction || "·"}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -260,12 +357,6 @@ export function OpportunitiesTable({
                       hasCv={o.generatedCv != null}
                       hasLetter={o.coverLetter != null}
                     />
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground" title={formatDate(o.createdAt)}>
-                    {shortDate(o.createdAt)}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground" title={formatDate(o.updatedAt)}>
-                    {shortDate(o.updatedAt)}
                   </TableCell>
                 </TableRow>
               ))}

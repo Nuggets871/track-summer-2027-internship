@@ -1,13 +1,13 @@
 // Structured content of a CV tailored to one opportunity. Unlike the cover
 // letter (free text, see CoverLetter.content), a CV needs real sections and
-// bullet points so the Word/PDF export can lay it out properly — that is why
+// bullet points so the Word/PDF export can lay it out properly - that is why
 // GeneratedCv.content stores this shape as JSON.
 //
 // The type is deliberately small and provider-agnostic: the AI prompt returns
 // the same shape, the studio edits it, and the export renders it.
 //
 // `normalizeCvContent` is the single boundary for anything untrusted (AI
-// output, a stored row, a form edit) — it never throws and always returns a
+// output, a stored row, a form edit) - it never throws and always returns a
 // usable object, so a malformed payload degrades to an empty CV instead of
 // breaking the page or the export.
 
@@ -40,7 +40,7 @@ export function isCvEmpty(content: CvContent | null | undefined): boolean {
   return !content.headline?.trim() && !content.summary?.trim() && content.sections.every((section) => section.entries.length === 0);
 }
 
-/** Word count across every rendered field — used for the one-page nudge. */
+/** Word count across every rendered field - used for the one-page nudge. */
 export function countCvWords(content: CvContent): number {
   const parts: string[] = [];
   if (content.headline) parts.push(content.headline);
@@ -75,7 +75,7 @@ function firstSentences(text: string, max: number): string {
 }
 
 /**
- * Removes the least relevant unit of content — one bullet, tag, entry or
+ * Removes the least relevant unit of content - one bullet, tag, entry or
  * section at a time, always from the end. Sections and bullets are ordered by
  * relevance to the offer (that is what the generation prompt asks for), so the
  * tail is the safest thing to drop. Returns false when nothing is left to cut.

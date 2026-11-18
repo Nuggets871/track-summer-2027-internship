@@ -14,7 +14,7 @@ const providers: Record<string, AiProvider> = {
 };
 
 /**
- * Resolves the active provider (Setting.aiProvider, "deepseek" today — the
+ * Resolves the active provider (Setting.aiProvider, "deepseek" today - the
  * registry above is where OpenAI/Anthropic/Gemini would be added later
  * without touching any prompt-building code).
  */

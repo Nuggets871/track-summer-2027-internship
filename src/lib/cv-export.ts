@@ -1,12 +1,13 @@
 // Renders a stored, tailored CV to a real .docx and a real .pdf, entirely
 // locally. The content is structured JSON (see src/lib/cv-content.ts), so both
-// exporters walk the same sections/entries — one source of truth, two formats.
+// exporters walk the same sections/entries - one source of truth, two formats.
 // The candidate's contact block is always taken from the profile, never from
 // the generated content, so it can't go stale or be invented by the model.
 
 import { BorderStyle, Document, Packer, Paragraph, TextRun } from "docx";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "pdf-lib";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { countCvWords, fitCvToOnePage, isCvEmpty, parseCvContent, type CvContent } from "@/lib/cv-content";
 
@@ -34,9 +35,10 @@ export function cvFileName(ctx: Pick<CvExportContext, "candidateName" | "company
 }
 
 export async function loadCvExportContext(applicationId: string): Promise<CvExportContext | null> {
+  const { id: userId } = await requireUser();
   const [application, profile] = await Promise.all([
-    prisma.application.findUnique({
-      where: { id: applicationId },
+    prisma.application.findFirst({
+      where: { id: applicationId, userId },
       include: { company: true, generatedCv: true },
     }),
     getProfile(),
@@ -195,7 +197,7 @@ export async function buildCvPdf(ctx: CvExportContext): Promise<Uint8Array> {
   const shrunk = await renderOnePage(ctx);
   if (shrunk) return shrunk;
   // Too long even at the smallest scale: drop the least relevant tail until it
-  // fits. Only the exported PDF is trimmed — the stored CV keeps its content.
+  // fits. Only the exported PDF is trimmed - the stored CV keeps its content.
   let last: Uint8Array | null = null;
   for (const budget of trimBudgets(countCvWords(ctx.content))) {
     const fitted = { ...ctx, content: fitCvToOnePage(ctx.content, budget) };

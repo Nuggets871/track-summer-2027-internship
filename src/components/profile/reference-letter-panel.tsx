@@ -73,7 +73,7 @@ export function ReferenceLetterPanel({ profile }: { profile: AppProfile }) {
               <FileSignature className="size-4 text-primary" /> Lettre de référence enregistrée
             </>
           ) : (
-            <span className="text-muted-foreground">Aucune lettre de référence — la génération utilisera uniquement ton profil.</span>
+            <span className="text-muted-foreground">Aucune lettre de référence · la génération utilisera uniquement ton profil.</span>
           )}
         </div>
 

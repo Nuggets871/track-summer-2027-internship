@@ -17,7 +17,7 @@ export function ThemeToggle() {
   // next-themes only knows the real theme after client hydration (the server
   // render can't know the user's OS/localStorage preference), so this
   // one-time "has hydration happened" flag is the documented way to avoid a
-  // flash of the wrong icon — not state derived from props/other state.
+  // flash of the wrong icon - not state derived from props/other state.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
 

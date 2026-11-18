@@ -1,11 +1,15 @@
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
 import { DEFAULT_CURRENCIES, DEFAULT_SOURCES } from "@/lib/constants";
+import { requireUser } from "@/lib/auth/dal";
+
+/**
+ * Per-user settings. One row per account, created with the account, so a
+ * brand-new user always has defaults without a special case.
+ */
 
 export type AppSettings = {
   id: string;
-  userName: string;
-  userEmail: string;
   searchPeriodStart: Date | null;
   searchPeriodEnd: Date | null;
   preferredCountries: string[];
@@ -16,14 +20,16 @@ export type AppSettings = {
   followUpRuleDays: number;
   staleOpportunityDays: number;
   deadlineWarningDays: number;
+  weeklyGoal: number;
 };
 
 export async function getOrCreateSettingsRow() {
+  const { id: userId } = await requireUser();
   return prisma.setting.upsert({
-    where: { id: "singleton" },
+    where: { userId },
     update: {},
     create: {
-      id: "singleton",
+      userId,
       sourceOptions: JSON.stringify(DEFAULT_SOURCES),
       preferredCurrencies: JSON.stringify(DEFAULT_CURRENCIES),
       preferredCountries: JSON.stringify([]),
@@ -36,8 +42,6 @@ export async function getSettings(): Promise<AppSettings> {
   const row = await getOrCreateSettingsRow();
   return {
     id: row.id,
-    userName: row.userName,
-    userEmail: row.userEmail,
     searchPeriodStart: row.searchPeriodStart,
     searchPeriodEnd: row.searchPeriodEnd,
     preferredCountries: safeJsonParse(row.preferredCountries, [] as string[]),
@@ -48,5 +52,6 @@ export async function getSettings(): Promise<AppSettings> {
     followUpRuleDays: row.followUpRuleDays,
     staleOpportunityDays: row.staleOpportunityDays,
     deadlineWarningDays: row.deadlineWarningDays,
+    weeklyGoal: row.weeklyGoal,
   };
 }

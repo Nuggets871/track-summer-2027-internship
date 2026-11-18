@@ -1,11 +1,11 @@
-// Explainable job-match scoring and eligibility checking — deliberately
+// Explainable job-match scoring and eligibility checking - deliberately
 // rule-based rather than "an AI number". Every dimension is a documented,
 // deterministic comparison between the candidate profile and the extracted
 // job requirements, so the breakdown always adds up and is reproducible.
 //
 // Eligibility is kept strictly separate from "fit": a job can be a great
 // match for your interests while you're not (yet) eligible for it, and vice
-// versa. Eligibility is always hedged ("likely" / "unclear") — it never
+// versa. Eligibility is always hedged ("likely" / "unclear") - it never
 // claims certainty from an ambiguous job posting.
 
 import { EDUCATION_LEVELS, LANGUAGE_LEVELS, matchLabel } from "@/lib/constants";
@@ -19,7 +19,7 @@ export type ScoreFactor = {
   value: number;
   /** Weight applied to this factor (not necessarily summing to 100 across factors). */
   weight: number;
-  /** weight * value / 100 — this factor's actual contribution to the total. */
+  /** weight * value / 100 - this factor's actual contribution to the total. */
   contribution: number;
 };
 
@@ -205,8 +205,8 @@ export function computeJobMatch(
 
 function buildRecommendation(score: number): string {
   if (score >= 70) return "Cette offre semble très pertinente pour ton profil. Je te recommande de candidater.";
-  if (score >= 55) return "Ce poste correspond plutôt bien à ton profil — ça vaut le coup de candidater.";
-  if (score >= 40) return "Ce poste correspond partiellement à ton profil — à toi de juger si ça vaut le coup selon tes priorités.";
+  if (score >= 55) return "Ce poste correspond plutôt bien à ton profil · ça vaut le coup de candidater.";
+  if (score >= 40) return "Ce poste correspond partiellement à ton profil · à toi de juger si ça vaut le coup selon tes priorités.";
   return "Cette offre correspond moins bien à ton profil actuel. Candidate si elle t'intéresse fortement, mais ne t'attends pas à un match parfait.";
 }
 
@@ -291,7 +291,7 @@ export function computeEligibility(profile: ProfileForMatching, job: JobForMatch
   const profileEduRank = educationRank(profile.educationLevel);
   if (requiredEduRank !== -1) {
     if (profileEduRank === -1) {
-      notes.push("Niveau d'étude demandé non renseigné dans ton profil — impossible de vérifier.");
+      notes.push("Niveau d'étude demandé non renseigné dans ton profil · impossible de vérifier.");
       hasUncertainty = true;
     } else if (profileEduRank < requiredEduRank) {
       const label = EDUCATION_LEVELS[requiredEduRank]?.label ?? job.requiredEducationLevel;
@@ -304,7 +304,7 @@ export function computeEligibility(profile: ProfileForMatching, job: JobForMatch
   const gradWindow = findGraduationYearRange(job.rawText);
   if (gradWindow) {
     if (profile.graduationYear === null) {
-      notes.push(`Attention : l'offre mentionne "${gradWindow.quote}" — renseigne ton année de diplôme pour vérifier.`);
+      notes.push(`Attention : l'offre mentionne "${gradWindow.quote}" · renseigne ton année de diplôme pour vérifier.`);
       hasUncertainty = true;
     } else if (profile.graduationYear < gradWindow.min || profile.graduationYear > gradWindow.max) {
       notes.push(`Attention : l'offre demande une année de diplôme entre ${gradWindow.min} et ${gradWindow.max}, ce qui ne correspond pas à ton profil.`);
@@ -326,7 +326,7 @@ export function computeEligibility(profile: ProfileForMatching, job: JobForMatch
   const noSponsorship = /no (visa )?sponsorship|sponsorship is not available|must be authorized to work/i.test(textLower);
   if (noSponsorship) {
     if (!profile.workAuthorization || !job.countryName || !norm(profile.workAuthorization).includes(norm(job.countryName))) {
-      notes.push("Attention : l'offre indique ne pas sponsoriser de visa — vérifie ton droit de travailler dans ce pays (information non confirmée).");
+      notes.push("Attention : l'offre indique ne pas sponsoriser de visa · vérifie ton droit de travailler dans ce pays (information non confirmée).");
       hasUncertainty = true;
     }
   }

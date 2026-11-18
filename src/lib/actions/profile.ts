@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getOrCreateProfileRow } from "@/lib/data/profile";
+import { requireUser } from "@/lib/auth/dal";
 import { parseCvWithAI } from "@/lib/ai/prompts/cv-parsing";
 import { extractTextFromCvFile } from "@/lib/cv-file-text";
 import { normalizeSkillList } from "@/lib/skill-normalization";
@@ -15,7 +15,7 @@ const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 const MAX_CV_BYTES = 10 * 1024 * 1024;
 const ALLOWED_CV_EXTENSIONS = new Set([".pdf", ".docx", ".doc", ".txt", ".md"]);
 
-/** Accepts "github.com/x" as readily as "https://github.com/x" — job forms
+/** Accepts "github.com/x" as readily as "https://github.com/x" - job forms
  * and users alike rarely bother typing the scheme, and a link without one
  * silently breaks both the "open" button and copy-paste into most fields. */
 const normalizeUrl = (v: unknown) => {
@@ -79,7 +79,7 @@ const profileSchema = z.object({
 export type ProfileInput = z.infer<typeof profileSchema>;
 
 export async function updateProfile(raw: ProfileInput) {
-  await getOrCreateProfileRow();
+  const { id: userId } = await requireUser();
   const data = profileSchema.parse(raw);
   if (data.availabilityStart && data.availabilityEnd && data.availabilityStart > data.availabilityEnd) {
     throw new Error("La date de fin de disponibilité doit être postérieure à la date de début.");
@@ -88,12 +88,14 @@ export async function updateProfile(raw: ProfileInput) {
     throw new Error("La durée maximale doit être supérieure ou égale à la durée minimale.");
   }
 
-  await prisma.profile.update({
-    where: { id: "singleton" },
+  await prisma.user.update({
+    where: { id: userId },
     data: {
       firstName: data.firstName,
       lastName: data.lastName,
-      email: data.email,
+      // The email is the sign-in identifier and is changed through the
+      // dedicated, verified flow, never as a side effect of editing the
+      // profile.
       phone: data.phone,
       location: data.location,
       headline: data.headline,
@@ -126,10 +128,11 @@ export async function updateProfile(raw: ProfileInput) {
 /** Adds one user-confirmed skill without replacing the rest of the profile. */
 export async function addSkillToProfile(rawSkill: string) {
   const skill = z.string().trim().min(1).max(80).parse(rawSkill);
-  const profile = await getOrCreateProfileRow();
+  const { id: userId } = await requireUser();
+  const profile = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { skills: true } });
   const current = JSON.parse(profile.skills ?? "[]") as string[];
   const skills = normalizeSkillList([...current, skill]);
-  await prisma.profile.update({ where: { id: "singleton" }, data: { skills: JSON.stringify(skills) } });
+  await prisma.user.update({ where: { id: userId }, data: { skills: JSON.stringify(skills) } });
   revalidatePath("/", "layout");
   revalidatePath("/profile");
   return skills;
@@ -145,7 +148,7 @@ export type CvParsePreview = {
 
 /**
  * Step 1 of "Upload CV": saves the file as a Document (category CV),
- * extracts its text, and asks the AI to detect structured fields — but
+ * extracts its text, and asks the AI to detect structured fields - but
  * does NOT touch the Profile yet. The caller shows a review screen and the
  * user explicitly confirms via `applyCvToProfile` before anything is
  * merged in, so an upload never silently overwrites existing profile data.
@@ -157,7 +160,7 @@ export async function uploadAndParseCv(formData: FormData): Promise<CvParsePrevi
 
   const extension = (file.name.match(/\.[^.]+$/)?.[0] ?? "").toLowerCase();
   if (extension && !ALLOWED_CV_EXTENSIONS.has(extension)) {
-    throw new Error("Format non pris en charge — utilise un PDF, DOCX ou TXT.");
+    throw new Error("Format non pris en charge · utilise un PDF, DOCX ou TXT.");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -173,8 +176,10 @@ export async function uploadAndParseCv(formData: FormData): Promise<CvParsePrevi
   const storedName = `${randomUUID()}${ext}`;
   await writeFile(path.join(uploadsDir, storedName), buffer);
 
+  const { id: userId } = await requireUser();
   const document = await prisma.document.create({
     data: {
+      userId,
       name: file.name.replace(/\.[^.]+$/, ""),
       category: "CV",
       version: "v1",
@@ -212,15 +217,15 @@ const applyCvSchema = z.object({
 
 /**
  * Step 2: the user has reviewed the detected fields (and possibly edited or
- * unchecked some) — this merges only what was confirmed. Existing profile
+ * unchecked some) - this merges only what was confirmed. Existing profile
  * values are only replaced for the fields explicitly included here.
  */
 export async function applyCvToProfile(raw: z.infer<typeof applyCvSchema>) {
   const data = applyCvSchema.parse(raw);
-  await getOrCreateProfileRow();
+  const { id: userId } = await requireUser();
 
-  await prisma.profile.update({
-    where: { id: "singleton" },
+  await prisma.user.update({
+    where: { id: userId },
     data: {
       cvDocumentId: data.documentId,
       cvRawText: data.rawText,
@@ -256,7 +261,7 @@ export type ReferenceLetterPreview = { documentId: string; rawText: string };
 
 /**
  * Stores the candidate's own past cover letter as a local reference. Used as
- * the voice/structure anchor when drafting a new one — it never overwrites
+ * the voice/structure anchor when drafting a new one - it never overwrites
  * anything else and is entirely optional.
  */
 export async function importReferenceCoverLetter(formData: FormData): Promise<ReferenceLetterPreview> {
@@ -266,7 +271,7 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
 
   const extension = (file.name.match(/\.[^.]+$/)?.[0] ?? "").toLowerCase();
   if (extension && !ALLOWED_CV_EXTENSIONS.has(extension)) {
-    throw new Error("Format non pris en charge — utilise un PDF, DOCX ou TXT.");
+    throw new Error("Format non pris en charge · utilise un PDF, DOCX ou TXT.");
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -281,8 +286,10 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
   const storedName = `${randomUUID()}${extension || ".txt"}`;
   await writeFile(path.join(uploadsDir, storedName), buffer);
 
+  const { id: userId } = await requireUser();
   const document = await prisma.document.create({
     data: {
+      userId,
       name: `${file.name.replace(/\.[^.]+$/, "")} (lettre de référence)`,
       category: "COVER_LETTER",
       version: "v1",
@@ -292,9 +299,8 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
     },
   });
 
-  await getOrCreateProfileRow();
-  await prisma.profile.update({
-    where: { id: "singleton" },
+  await prisma.user.update({
+    where: { id: userId },
     data: { coverLetterReference: rawText, coverLetterReferenceDocumentId: document.id },
   });
 
@@ -305,9 +311,9 @@ export async function importReferenceCoverLetter(formData: FormData): Promise<Re
 
 export async function saveReferenceCoverLetterText(rawText: string) {
   const text = z.string().trim().max(50_000).parse(rawText);
-  await getOrCreateProfileRow();
-  await prisma.profile.update({
-    where: { id: "singleton" },
+  const { id: userId } = await requireUser();
+  await prisma.user.update({
+    where: { id: userId },
     data: { coverLetterReference: text || null },
   });
   revalidatePath("/", "layout");
@@ -315,9 +321,9 @@ export async function saveReferenceCoverLetterText(rawText: string) {
 }
 
 export async function clearReferenceCoverLetter() {
-  await getOrCreateProfileRow();
-  await prisma.profile.update({
-    where: { id: "singleton" },
+  const { id: userId } = await requireUser();
+  await prisma.user.update({
+    where: { id: userId },
     data: { coverLetterReference: null, coverLetterReferenceDocumentId: null },
   });
   revalidatePath("/", "layout");

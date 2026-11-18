@@ -4,7 +4,7 @@ import { LANGUAGE_LEVELS, labelFor } from "@/lib/constants";
 import { emptyCvContent } from "@/lib/cv-content";
 
 // Deterministic fallback used when no AI key is configured: it turns the
-// structured profile into a plain, correct CV — never a blank page. It is also
+// structured profile into a plain, correct CV - never a blank page. It is also
 // the safety net if the AI call fails (see generateCvForApplication).
 
 function toBullets(description: string | null): string[] {
@@ -85,7 +85,7 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
           id: `s${sectionIndex}e0`,
           heading: "",
           meta: null,
-          bullets: profile.languages.map((language) => `${language.language} — ${labelFor(LANGUAGE_LEVELS, language.level)}`),
+          bullets: profile.languages.map((language) => `${language.language} · ${labelFor(LANGUAGE_LEVELS, language.level)}`),
           tags: [],
         },
       ],

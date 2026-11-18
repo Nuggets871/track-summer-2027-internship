@@ -89,6 +89,8 @@ model PipelineStage {
 model Application {
   id        String  @id @default(cuid())
   title     String // intitulé du stage
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   companyId String
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
@@ -144,6 +146,7 @@ model Application {
   jobAnalysis JobAnalysis?
   activities  Activity[]
 
+  @@index([userId])
   @@index([companyId])
   @@index([statusId])
   @@index([deadline])
@@ -173,6 +176,8 @@ model Activity {
 
 model Lead {
   id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   kind         String   @default("ADVERTISED") // ADVERTISED | SPONTANEOUS
   url          String?
   company      String?
@@ -189,6 +194,7 @@ model Lead {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  @@index([userId])
   @@index([status])
   @@index([kind])
   @@index([createdAt])
@@ -198,6 +204,8 @@ model Lead {
 // (last sync, counts) without exposing it to the caller.
 model McpActivity {
   id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tool      String // addInternships | listInternships
   created   Int      @default(0)
   skipped   Int      @default(0)
@@ -206,66 +214,8 @@ model McpActivity {
   detail    String? // JSON: per-offer summary
   createdAt DateTime @default(now())
 
+  @@index([userId])
   @@index([createdAt])
-}
-
-// ---------------------------------------------------------------------------
-// Discovery memory — every job ever found by the search, so a source is only
-// fetched again when needed and "new" can be told apart from "already seen".
-// ---------------------------------------------------------------------------
-
-model DiscoveredJob {
-  id            String @id @default(cuid())
-  canonicalUrl  String @unique
-  url           String
-  providerId    String
-  source        String
-  sourceJobId   String?
-  title         String
-  company       String
-  city          String?
-  country       String?
-  remoteType    String?
-  salaryAmount  Float?
-  salaryCurrency String?
-  employmentType String?
-  postedAt      DateTime?
-  description   String?
-
-  matchScore        Int?
-  matchLabel        String?
-  eligibilityStatus String?
-
-  dismissed   Boolean  @default(false)
-  firstSeenAt DateTime @default(now())
-  lastSeenAt  DateTime @default(now())
-
-  @@index([providerId])
-  @@index([firstSeenAt])
-  @@index([matchScore])
-  @@index([dismissed])
-}
-
-// Short-lived response cache per provider+query, to absorb repeated clicks
-// without hammering a quota-limited API.
-model SearchQueryCache {
-  key        String   @id
-  providerId String
-  payload    String
-  fetchedAt  DateTime @default(now())
-
-  @@index([providerId])
-  @@index([fetchedAt])
-}
-
-// Per-provider call counter (daily or monthly) to stay within free tiers.
-model ProviderUsage {
-  id         String @id @default(cuid())
-  providerId String
-  periodKey  String // "2026-09-16" (day) or "2026-09" (month)
-  count      Int    @default(0)
-
-  @@unique([providerId, periodKey])
 }
 
 // ---------------------------------------------------------------------------
@@ -274,6 +224,8 @@ model ProviderUsage {
 
 model Document {
   id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   name          String
   category      String // CV | COVER_LETTER | TRANSCRIPT | PORTFOLIO | RECOMMENDATION | VISA | OTHER
   version       String?
@@ -288,6 +240,7 @@ model Document {
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
 
+  @@index([userId])
   @@index([category])
 }
 
@@ -335,52 +288,34 @@ model GeneratedCv {
 }
 
 // ---------------------------------------------------------------------------
-// Settings (singleton)
+// Accounts
+//
+// One User is one fully isolated space: its own credentials, candidate
+// identity, CV, opportunities, documents, leads, settings and progress.
+// Nothing is shared between two users except the reference tables above
+// (countries, cities, companies), which hold no personal data.
 // ---------------------------------------------------------------------------
 
-model Setting {
-  id                   String    @id @default("singleton")
-  userName             String    @default("")
-  userEmail            String    @default("")
-  searchPeriodStart    DateTime?
-  searchPeriodEnd      DateTime?
-  preferredCountries   String? // JSON array of country names
-  preferredSectors     String? // JSON array
-  preferredCurrencies  String? // JSON array, default ["EUR","USD","GBP"]
-  sourceOptions        String? // JSON array of opportunity sources
-  theme                String    @default("system") // light | dark | system
-  followUpRuleDays     Int       @default(7)
-  staleOpportunityDays Int       @default(14)
-  deadlineWarningDays  Int       @default(3)
+model User {
+  id String @id @default(cuid())
 
-  // AI provider config — the key lives in this local database (never in
-  // source code, never logged), so the app never requires an env var edit.
-  // A provider abstraction (src/lib/ai) reads this first and falls back to
-  // DEEPSEEK_API_KEY in .env for compatibility.
-  aiProvider     String  @default("deepseek")
-  deepseekApiKey String?
-
-  updatedAt DateTime @updatedAt
-}
-
-// ---------------------------------------------------------------------------
-// Candidate profile (singleton) — used to compute the job Match Score
-// ---------------------------------------------------------------------------
-
-model Profile {
-  id String @id @default("singleton")
+  // Credentials. The email is what the person signs in with, and the address
+  // the app writes to (verification, password reset).
+  email        String  @unique
+  passwordHash String
+  name         String @default("")
+  emailVerifiedAt DateTime?
 
   // Personal
   firstName String?
   lastName  String?
-  email     String?
   phone     String?
   location  String?
   headline  String?
   summary   String?
 
-  // Links most job applications ask for directly — kept front and center
-  // on the Opportunity detail page's Application section for quick copy.
+  // Links most job applications ask for directly, kept at hand on the
+  // opportunity page's application section for quick copy.
   linkedinUrl  String?
   githubUrl    String?
   portfolioUrl String?
@@ -392,36 +327,179 @@ model Profile {
   yearsOfExperience Int     @default(0)
 
   // Rich candidate history used to ground every AI workflow.
-  experiences String?
+  experiences      String?
   educationHistory String? // JSON array of { institution, degree, startDate, endDate, description }
-  projects String? // JSON array of { name, description, technologies, url, repositoryUrl }
+  projects         String? // JSON array of { name, description, technologies, url, repositoryUrl }
 
   // Skills & languages
   skills    String? // JSON array of strings
   languages String? // JSON array of { language, level }
 
   // Preferences / logistics
-  workAuthorization String? // free-text personal note — NOT legal advice
+  workAuthorization String? // free-text personal note, NOT legal advice
   availabilityNote  String?
   availabilityStart DateTime?
   availabilityEnd   DateTime?
   minDurationWeeks  Int?
   maxDurationWeeks  Int?
 
-  // CV — the source of truth the AI is grounded on. cvRawText is the
-  // extracted plain text (kept even if the Document is later deleted), so
-  // "Improve my CV" / cover letters / interview prep always have it at hand.
+  // CV: the source of truth the AI is grounded on. cvRawText is the extracted
+  // plain text (kept even if the Document is later deleted), so CV improvement,
+  // cover letters and interview prep always have it at hand.
   cvDocumentId String?
   cvRawText    String?
   cvParsedAt   DateTime?
 
-  // Reference cover letter — the candidate's own past letter, used as the
-  // voice/structure anchor when drafting a new one. Extracted plain text
-  // (kept even if the Document is deleted), stored locally like the CV.
+  // Reference cover letter: the candidate's own past letter, used as the
+  // voice and structure anchor when drafting a new one.
   coverLetterReference           String?
   coverLetterReferenceDocumentId String?
 
+  // IDs of the derived alerts the user has already seen (bell badge). Alerts
+  // themselves stay computed live; only this read cursor is persisted.
+  readAlertIds String?
+
+  // Progress, kept denormalised on the user so every screen can show it
+  // without aggregating the whole XP log.
+  xp           Int       @default(0)
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  lastActiveDay String? // YYYY-MM-DD in the user's local day, for the streak
+
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  sessions      Session[]
+  settings      Setting?
+  tokens        AuthToken[]
+  applications  Application[]
+  documents     Document[]
+  leads         Lead[]
+  mcpActivities McpActivity[]
+  xpEvents      XpEvent[]
+  badges        BadgeAward[]
+  dailyActivity DailyActivity[]
+}
+
+// Sign-in sessions. The cookie holds a random opaque token; only its SHA-256
+// hash is stored here, so a database leak cannot be replayed as a login.
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Single-use secrets sent by email: address verification and password reset.
+// Stored hashed for the same reason as session tokens.
+model AuthToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // VERIFY_EMAIL | RESET_PASSWORD
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Throttle for sign-in, sign-up and password-reset attempts. Counted per key
+// (an IP or an email) in a rolling window, so an open sign-up form cannot be
+// used to brute-force passwords or flood an inbox.
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Settings, one row per user
+// ---------------------------------------------------------------------------
+
+model Setting {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  searchPeriodStart    DateTime?
+  searchPeriodEnd      DateTime?
+  preferredCountries   String? // JSON array of country names
+  preferredSectors     String? // JSON array
+  preferredCurrencies  String? // JSON array, default ["EUR","USD","GBP"]
+  sourceOptions        String? // JSON array of opportunity sources
+  theme                String    @default("system") // light | dark | system
+  followUpRuleDays     Int       @default(7)
+  staleOpportunityDays Int       @default(14)
+  deadlineWarningDays  Int       @default(3)
+
+  // Gamification: how many applications the user commits to sending per week.
+  weeklyGoal Int @default(5)
+
+  // AI provider config: the key lives in this database (never in source code,
+  // never logged), so the app never requires an env var edit. A provider
+  // abstraction (src/lib/ai) reads this first and falls back to
+  // DEEPSEEK_API_KEY in .env for compatibility.
+  aiProvider     String  @default("deepseek")
+  deepseekApiKey String?
+
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Progress
+// ---------------------------------------------------------------------------
+
+// Append-only log of every point earned. The user's xp total is the sum, kept
+// denormalised on User for cheap reads. `key` makes an award idempotent when
+// the same real-world action could be recorded twice (e.g. a status change
+// replayed by a retry).
+model XpEvent {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action String // OFFER_ADDED | APPLIED | FOLLOW_UP | DOCUMENT_GENERATED | INTERVIEW | OFFER_RECEIVED | ...
+  amount Int
+  key    String? @unique
+  day    String // YYYY-MM-DD, the local day the action happened
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model BadgeAward {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeKey  String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, badgeKey])
+  @@index([userId])
+}
+
+// One row per day the user did something useful. Drives the streak calendar
+// and the activity heatmap without scanning the whole XP log.
+model DailyActivity {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String // YYYY-MM-DD
+  xp     Int    @default(0)
+  actions Int   @default(0)
+
+  @@unique([userId, day])
+  @@index([userId, day])
 }
 
 // ---------------------------------------------------------------------------

@@ -3,9 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { getSettings } from "@/lib/data/settings";
 import { logActivity } from "@/lib/data/activity";
+import { awardXp, applicationKey } from "@/lib/progress/award";
 
 const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 
@@ -32,6 +34,15 @@ const applicationUpdateSchema = z.object({
 
 export type ApplicationUpdateInput = z.infer<typeof applicationUpdateSchema>;
 
+/** Mutations are scoped to the active workspace: an id belonging to another
+ * profile must never be readable or writable through the UI. */
+async function assertActiveApplication(id: string) {
+  const { id: userId } = await requireUser();
+  const found = await prisma.application.findFirst({ where: { id, userId }, select: { id: true } });
+  if (!found) throw new Error("Opportunité introuvable dans ce profil.");
+  return userId;
+}
+
 function revalidateApplicationPaths(id?: string) {
   revalidatePath("/", "layout");
   revalidatePath("/opportunities");
@@ -41,11 +52,12 @@ function revalidateApplicationPaths(id?: string) {
 
 /**
  * Updates the editable fields of an opportunity from its detail page.
- * `companyName`/`countryName` are plain strings here (not foreign keys) —
+ * `companyName`/`countryName` are plain strings here (not foreign keys) -
  * they upsert the underlying Company/Country rows so the simple UI never
  * has to deal with ids.
  */
 export async function updateApplication(id: string, raw: ApplicationUpdateInput) {
+  await assertActiveApplication(id);
   const data = applicationUpdateSchema.parse(raw);
   const { companyName, countryName, city, ...rest } = data;
 
@@ -53,7 +65,7 @@ export async function updateApplication(id: string, raw: ApplicationUpdateInput)
     let companyId: string | undefined;
     if (companyName) {
       // Company.name has no unique constraint (deliberately, to allow
-      // same-named companies in different contexts) — find-or-create.
+      // same-named companies in different contexts) - find-or-create.
       const company =
         (await tx.company.findFirst({ where: { name: companyName } })) ??
         (await tx.company.create({ data: { name: companyName } }));
@@ -104,9 +116,10 @@ export async function updateApplication(id: string, raw: ApplicationUpdateInput)
 }
 
 export async function updateApplicationStatus(id: string, statusId: string) {
+  const userId = await assertActiveApplication(id);
   const [previous, next] = await Promise.all([
-    prisma.application.findUnique({ where: { id }, select: { status: { select: { label: true } } } }),
-    prisma.pipelineStage.findUnique({ where: { id: statusId }, select: { label: true } }),
+    prisma.application.findUnique({ where: { id }, select: { status: { select: { key: true, label: true } } } }),
+    prisma.pipelineStage.findUnique({ where: { id: statusId }, select: { key: true, label: true } }),
   ]);
 
   await prisma.application.update({ where: { id }, data: { statusId, lastInteractionAt: new Date() } });
@@ -114,6 +127,15 @@ export async function updateApplicationStatus(id: string, statusId: string) {
   if (next && previous?.status.label !== next.label) {
     await logActivity(id, "STATUS_CHANGE", `Statut : ${previous?.status.label ?? "?"} → ${next.label}`);
   }
+
+  // Progress follows the pipeline. Keys make each milestone count once per
+  // application, so moving back and forth cannot farm points.
+  if (next && previous?.status.key !== next.key) {
+    if (next.key === "APPLIED") await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", id) });
+    if (next.key === "INTERVIEW") await awardXp(userId, "INTERVIEW", { key: applicationKey("INTERVIEW", id) });
+    if (next.key === "OFFER") await awardXp(userId, "OFFER_RECEIVED", { key: applicationKey("OFFER_RECEIVED", id) });
+  }
+
   revalidateApplicationPaths(id);
 }
 
@@ -123,6 +145,7 @@ export async function updateApplicationStatus(id: string, statusId: string) {
  * `followUpRuleDays` setting so nothing silently slips through.
  */
 export async function markApplicationAsSent(id: string) {
+  const userId = await assertActiveApplication(id);
   const [stages, current, settings] = await Promise.all([
     ensureApplicationPipelineStages(),
     prisma.application.findUniqueOrThrow({ where: { id }, select: { appliedAt: true } }),
@@ -145,28 +168,33 @@ export async function markApplicationAsSent(id: string) {
       nextActionDate: followUpAt,
     },
   });
-  await logActivity(id, "APPLIED", `Candidature envoyée — relance planifiée dans ${settings.followUpRuleDays} jours`);
+  await logActivity(id, "APPLIED", `Candidature envoyée · relance planifiée dans ${settings.followUpRuleDays} jours`);
+  await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", id) });
   revalidateApplicationPaths(id);
 }
 
 /** Soft delete: the row stops appearing everywhere but stays restorable. */
 export async function deleteApplication(id: string) {
-  await prisma.application.update({ where: { id }, data: { deletedAt: new Date() } });
+  const { id: userId } = await requireUser();
+  await prisma.application.updateMany({ where: { id, userId }, data: { deletedAt: new Date() } });
   revalidateApplicationPaths();
 }
 
 export async function restoreApplication(id: string) {
-  await prisma.application.update({ where: { id }, data: { deletedAt: null } });
+  const { id: userId } = await requireUser();
+  await prisma.application.updateMany({ where: { id, userId }, data: { deletedAt: null } });
   revalidateApplicationPaths(id);
 }
 
 export async function purgeApplication(id: string) {
-  await prisma.application.delete({ where: { id } });
+  const { id: userId } = await requireUser();
+  await prisma.application.deleteMany({ where: { id, userId } });
   revalidateApplicationPaths();
 }
 
 export async function purgeTrash() {
-  await prisma.application.deleteMany({ where: { deletedAt: { not: null } } });
+  const { id: userId } = await requireUser();
+  await prisma.application.deleteMany({ where: { userId, deletedAt: { not: null } } });
   revalidateApplicationPaths();
 }
 
@@ -189,7 +217,8 @@ export type SpontaneousApplicationInput = z.infer<typeof spontaneousApplicationS
  * user's company research, target role and channel to build a grounded angle. */
 export async function createSpontaneousApplication(raw: SpontaneousApplicationInput) {
   const data = spontaneousApplicationSchema.parse(raw);
-  const [stages, company, settings] = await Promise.all([
+  const [{ id: userId }, stages, company, settings] = await Promise.all([
+    requireUser(),
     ensureApplicationPipelineStages(),
     prisma.company.findFirst({ where: { name: data.companyName } }),
     getSettings(),
@@ -203,6 +232,7 @@ export async function createSpontaneousApplication(raw: SpontaneousApplicationIn
   const followUpAt = sent ? new Date(now.getTime() + settings.followUpRuleDays * 24 * 60 * 60 * 1000) : null;
   const application = await prisma.application.create({
     data: {
+      userId,
       title: data.targetRole,
       targetRole: data.targetRole,
       companyId: companyRow.id,
@@ -224,6 +254,8 @@ export async function createSpontaneousApplication(raw: SpontaneousApplicationIn
   });
 
   await logActivity(application.id, "CREATED", sent ? "Candidature spontanée enregistrée (déjà contactée)" : "Candidature spontanée créée");
+  await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
+  if (sent) await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", application.id) });
   revalidateApplicationPaths(application.id);
   return application;
 }

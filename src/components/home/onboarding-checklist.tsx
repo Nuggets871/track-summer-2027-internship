@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, Circle, ListChecks } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export type OnboardingStep = {
   label: string;
@@ -18,7 +18,6 @@ export function OnboardingChecklist({ steps }: { steps: OnboardingStep[] }) {
         <CardTitle className="flex items-center gap-2 text-base">
           <ListChecks className="size-4 text-primary" /> Pour bien démarrer
         </CardTitle>
-        <CardDescription>{remaining.length} étape{remaining.length > 1 ? "s" : ""} pour tirer le meilleur de l&apos;app.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-1.5">
         {steps.map((step) => (

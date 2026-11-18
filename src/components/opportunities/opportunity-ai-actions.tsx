@@ -42,7 +42,7 @@ export function OpportunityAiActions({
         <CardTitle className="text-base">Actions IA</CardTitle>
         <CardDescription>
           {aiConfigured
-            ? "Basées sur ton profil réel — jamais d'invention."
+            ? "Basées sur ton profil réel · jamais d'invention."
             : "Configure une clé DeepSeek dans Paramètres > IA pour les activer."}
         </CardDescription>
       </CardHeader>

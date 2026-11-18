@@ -2,16 +2,20 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { logActivity } from "@/lib/data/activity";
+import { awardXp, applicationKey } from "@/lib/progress/award";
 
 export async function discardLead(id: string) {
-  await prisma.lead.update({ where: { id }, data: { status: "DISCARDED" } });
+  const { id: userId } = await requireUser();
+  await prisma.lead.updateMany({ where: { id, userId }, data: { status: "DISCARDED" } });
   revalidatePath("/inbox");
 }
 
 export async function deleteLead(id: string) {
-  await prisma.lead.delete({ where: { id } });
+  const { id: userId } = await requireUser();
+  await prisma.lead.deleteMany({ where: { id, userId } });
   revalidatePath("/inbox");
 }
 
@@ -19,7 +23,9 @@ export async function deleteLead(id: string) {
  * offers keep their posting URL; spontaneous targets become a prospect with
  * the outreach channel and contact carried over. */
 export async function convertLead(leadId: string) {
-  const lead = await prisma.lead.findUniqueOrThrow({ where: { id: leadId } });
+  const { id: userId } = await requireUser();
+  const lead = await prisma.lead.findFirst({ where: { id: leadId, userId } });
+  if (!lead) throw new Error("Cette piste n'existe pas dans le profil actif.");
   const stages = await ensureApplicationPipelineStages();
   const savedStage = stages.find((stage) => stage.key === "SAVED");
   if (!savedStage) throw new Error('Statut "Sauvegardée" introuvable.');
@@ -58,6 +64,7 @@ export async function convertLead(leadId: string) {
 
   const application = await prisma.application.create({
     data: {
+      userId,
       title: lead.role?.trim() || (spontaneous ? "Candidature spontanée" : "À qualifier"),
       companyId: company.id,
       countryId,
@@ -76,8 +83,9 @@ export async function convertLead(leadId: string) {
     },
   });
 
-  await prisma.lead.update({ where: { id: leadId }, data: { status: "CONVERTED" } });
+  await prisma.lead.updateMany({ where: { id: leadId, userId }, data: { status: "CONVERTED" } });
   await logActivity(application.id, "CREATED", spontaneous ? "Opportunité créée depuis une piste spontanée" : "Opportunité créée depuis une piste");
+  await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
 
   revalidatePath("/inbox");
   revalidatePath("/opportunities");

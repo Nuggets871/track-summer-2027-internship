@@ -7,6 +7,7 @@ import { extractJobPostingFromHtml, extractJobPostingFromText, normalizeLanguage
 import { extractJobPostingWithAI } from "@/lib/ai/prompts/job-extraction";
 import { isAiConfigured } from "@/lib/ai/provider";
 import { computeJobMatch, computeEligibility, type MatchResult, type EligibilityResult } from "@/lib/job-matching";
+import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { getSettings } from "@/lib/data/settings";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
@@ -15,6 +16,7 @@ import { assertPublicHttpUrl } from "@/lib/url-safety";
 import { safeJsonParse } from "@/lib/utils";
 import { DEFAULT_MATCH_WEIGHTS } from "@/lib/constants";
 import { logActivity } from "@/lib/data/activity";
+import { awardXp, applicationKey } from "@/lib/progress/award";
 const FETCH_TIMEOUT_MS = 12_000;
 
 export type DuplicateMatch = { id: string; title: string; companyName: string } | null;
@@ -34,7 +36,7 @@ async function fetchHtml(url: string): Promise<string | null> {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     // Reject non-http(s) and private/loopback/metadata addresses before any
-    // network call — these URLs come from the user or from stored data.
+    // network call - these URLs come from the user or from stored data.
     const safeUrl = await assertPublicHttpUrl(url);
     const res = await fetch(safeUrl, {
       signal: controller.signal,
@@ -58,9 +60,10 @@ async function fetchHtml(url: string): Promise<string | null> {
 }
 
 async function findDuplicate(url: string | null, companyName: string | null, title: string | null): Promise<DuplicateMatch> {
+  const { id: userId } = await requireUser();
   if (url) {
     const exact = await prisma.application.findFirst({
-      where: { jobUrl: url },
+      where: { userId, jobUrl: url },
       include: { company: true },
     });
     if (exact) return { id: exact.id, title: exact.title, companyName: exact.company.name };
@@ -68,6 +71,7 @@ async function findDuplicate(url: string | null, companyName: string | null, tit
   if (companyName && title) {
     const fuzzy = await prisma.application.findFirst({
       where: {
+        userId,
         title: { contains: title },
         company: { name: { contains: companyName } },
       },
@@ -79,7 +83,7 @@ async function findDuplicate(url: string | null, companyName: string | null, tit
 }
 
 /** Merges AI extraction into the heuristic/structured baseline: the AI only
- * fills gaps (or adds new skills/languages) — it never overrides fields the
+ * fills gaps (or adds new skills/languages) - it never overrides fields the
  * baseline already found with confidence (e.g. a schema.org salary). */
 function mergeAiIntoBaseline(baseline: ExtractedJobData, ai: Awaited<ReturnType<typeof extractJobPostingWithAI>>): ExtractedJobData {
   if (!ai) return baseline;
@@ -255,6 +259,7 @@ export type SaveOpportunityInput = z.infer<typeof saveOpportunitySchema>;
 
 export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
   const data = saveOpportunitySchema.parse(raw);
+  const { id: userId } = await requireUser();
 
   // Company.name has no unique constraint in the schema (deliberately, to
   // allow same-named companies in different contexts), so find-or-create
@@ -291,6 +296,7 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
   const application = await prisma.$transaction(async (tx) => {
     const created = await tx.application.create({
       data: {
+        userId,
         title: data.title,
         companyId: company.id,
         countryId,
@@ -343,12 +349,19 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
   });
 
   await logActivity(application.id, "CREATED", "Opportunité ajoutée depuis un lien d'offre");
+  await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
+  if (data.action === "ALREADY_APPLIED") {
+    await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", application.id) });
+  }
   revalidatePath("/", "layout");
   revalidatePath("/opportunities");
   return application;
 }
 
 export async function recalculateJobMatch(applicationId: string) {
+  const { id: userId } = await requireUser();
+  const owned = await prisma.application.findFirst({ where: { id: applicationId, userId }, select: { id: true } });
+  if (!owned) throw new Error("Opportunité introuvable dans ce profil.");
   const analysis = await prisma.jobAnalysis.findUniqueOrThrow({ where: { applicationId } });
 
   const extracted: Pick<
@@ -411,14 +424,16 @@ export async function recalculateJobMatch(applicationId: string) {
  * the previously extracted text if there's no URL or the page can no longer
  * be fetched) and fully re-runs extraction + match + eligibility, updating
  * the existing JobAnalysis in place. Unlike recalculateJobMatch (score-only,
- * cheap), this re-does the extraction itself — useful when a listing has
+ * cheap), this re-does the extraction itself - useful when a listing has
  * been edited since it was first imported.
  */
 export async function reanalyzeOpportunity(applicationId: string) {
-  const application = await prisma.application.findUniqueOrThrow({
-    where: { id: applicationId },
+  const { id: userId } = await requireUser();
+  const application = await prisma.application.findFirst({
+    where: { id: applicationId, userId },
     include: { jobAnalysis: true, company: true },
   });
+  if (!application) throw new Error("Opportunité introuvable dans ce profil.");
   const existing = application.jobAnalysis;
   const sourceUrl = existing?.sourceUrl ?? application.jobUrl ?? null;
 

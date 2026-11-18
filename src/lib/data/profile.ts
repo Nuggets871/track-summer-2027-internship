@@ -1,13 +1,16 @@
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
 import type { ProfileForMatching, ProfileLanguage } from "@/lib/job-matching";
+import { requireUser } from "@/lib/auth/dal";
 
-export async function getOrCreateProfileRow() {
-  const existing = await prisma.profile.findUnique({ where: { id: "singleton" } });
-  if (existing) return existing;
-  return prisma.profile.create({
-    data: { id: "singleton", skills: "[]", languages: "[]", experiences: "[]", educationHistory: "[]", projects: "[]" },
-  });
+/**
+ * The candidate profile is the signed-in user's own row: identity, CV, skills
+ * and availability live on User, so there is no workspace to switch between.
+ */
+
+export async function getCurrentUserRow() {
+  const { id } = await requireUser();
+  return prisma.user.findUniqueOrThrow({ where: { id } });
 }
 
 export type ProfileExperience = {
@@ -35,6 +38,8 @@ export type ProfileProject = {
 };
 
 export type AppProfile = ProfileForMatching & {
+  id: string;
+  name: string;
   firstName: string | null;
   lastName: string | null;
   email: string | null;
@@ -54,12 +59,29 @@ export type AppProfile = ProfileForMatching & {
   cvParsedAt: Date | null;
   coverLetterReference: string | null;
   coverLetterReferenceDocumentId: string | null;
+  createdAt: Date;
   updatedAt: Date;
 };
 
+/** A name safe to show everywhere: the full name, then the email, then a
+ * neutral fallback. */
+export function profileDisplayName(user: {
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+}): string {
+  const explicit = user.name?.trim();
+  if (explicit) return explicit;
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  return fullName || user.email?.split("@")[0] || "Mon compte";
+}
+
 export async function getProfile(): Promise<AppProfile> {
-  const row = await getOrCreateProfileRow();
+  const row = await getCurrentUserRow();
   return {
+    id: row.id,
+    name: profileDisplayName(row),
     firstName: row.firstName,
     lastName: row.lastName,
     email: row.email,
@@ -90,12 +112,13 @@ export async function getProfile(): Promise<AppProfile> {
     cvParsedAt: row.cvParsedAt,
     coverLetterReference: row.coverLetterReference,
     coverLetterReferenceDocumentId: row.coverLetterReferenceDocumentId,
+    createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
 }
 
-/** Profile completeness — used to nudge the user from Home/Opportunity
- * pages when the Match Score can't be trusted yet for lack of input. */
+/** Profile completeness, used to nudge the user when the Match Score cannot
+ * be trusted yet for lack of input. */
 export function isProfileMinimallyComplete(profile: AppProfile): boolean {
   return profile.skills.length > 0 || profile.educationLevel !== null || profile.experiences.length > 0;
 }

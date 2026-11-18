@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/auth/dal";
 
 const checklistSchema = z
   .array(z.object({ id: z.string().min(1), label: z.string().trim().min(1).max(200), done: z.boolean() }))
@@ -10,8 +11,9 @@ const checklistSchema = z
 
 export async function saveInterviewChecklist(applicationId: string, items: unknown) {
   const parsed = checklistSchema.parse(items);
-  await prisma.application.update({
-    where: { id: applicationId },
+  const { id: userId } = await requireUser();
+  await prisma.application.updateMany({
+    where: { id: applicationId, userId },
     data: { interviewChecklist: JSON.stringify(parsed) },
   });
   revalidatePath(`/opportunities/${applicationId}`);
