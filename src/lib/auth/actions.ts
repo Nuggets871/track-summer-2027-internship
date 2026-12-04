@@ -31,12 +31,12 @@ export type AuthState = {
 
 const emailSchema = z.string().trim().toLowerCase().email("Cette adresse email n'est pas valide.");
 
+/** A new password needs eight characters and nothing else: no composition
+ * rule, which only pushes people towards "Password123" and a sticky note. */
 const passwordSchema = z
   .string()
   .min(8, "8 caractères minimum.")
-  .max(200, "200 caractères maximum.")
-  .regex(/[a-zA-Z]/, "Au moins une lettre.")
-  .regex(/[0-9]/, "Au moins un chiffre.");
+  .max(200, "200 caractères maximum.");
 
 const signUpSchema = z.object({
   name: z.string().trim().min(2, "Indiquez votre prénom et votre nom.").max(80),
