@@ -33,7 +33,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   await connection();
   // The app shell only exists for a signed-in user. The sign-in screens live
   // in their own route group (see src/app/(auth)) and never render this layout.
-  await requireUser();
+  const user = await requireUser();
   const searchIndex = await getSearchIndex();
 
   return (
@@ -44,9 +44,9 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           one entirely outside the app's control. */}
       <body className="flex h-dvh min-h-full overflow-hidden bg-background text-foreground" suppressHydrationWarning>
         <Providers>
-          <Sidebar userMenu={<UserMenu collapsed={false} />} />
+          <Sidebar userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} />
           <div className="flex min-w-0 flex-1 flex-col">
-            <Topbar userMenu={<UserMenu collapsed={false} />} />
+            <Topbar userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} />
             <main className="flex-1 overflow-y-auto">
               <div className="mx-auto w-full max-w-[1180px] px-5 py-8 md:px-8">{children}</div>
             </main>

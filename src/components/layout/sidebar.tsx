@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, Compass } from "lucide-react";
-import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
+import { ADMIN_NAV_ITEM, NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
 import {
@@ -15,7 +15,7 @@ import {
 
 /** The signed-in menu is rendered on the server and passed in as a slot: a
  * client component cannot import the session layer itself. */
-export function Sidebar({ userMenu }: { userMenu: React.ReactNode }) {
+export function Sidebar({ userMenu, isAdmin = false }: { userMenu: React.ReactNode; isAdmin?: boolean }) {
   const pathname = usePathname();
   const collapsed = useUIStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
@@ -73,6 +73,7 @@ export function Sidebar({ userMenu }: { userMenu: React.ReactNode }) {
         </nav>
 
         <div className="flex flex-col gap-1 border-t border-sidebar-border p-3 pb-2">
+          {isAdmin && item(ADMIN_NAV_ITEM.href, ADMIN_NAV_ITEM.label, ADMIN_NAV_ITEM.icon)}
           {item(SETTINGS_NAV_ITEM.href, SETTINGS_NAV_ITEM.label, SETTINGS_NAV_ITEM.icon)}
           <div className={cn("mt-1", collapsed && "hidden")}>{userMenu}</div>
           <button

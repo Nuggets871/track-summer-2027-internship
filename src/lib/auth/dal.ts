@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { getSessionUser, type SessionUser } from "@/lib/auth/session";
 import { currentRequestUser } from "@/lib/auth/request-user";
+import { prisma } from "@/lib/prisma";
 
 /**
  * The data access layer.
@@ -38,6 +40,9 @@ export async function requireUser(): Promise<SessionUser> {
       lastName: null,
       emailVerifiedAt: null,
       passwordHash: "",
+      isAdmin: false,
+      suspendedAt: null,
+      adminDeletedAt: null,
     };
   }
   const user = await getSessionUser();
@@ -56,6 +61,9 @@ export async function requireUserForAction(): Promise<SessionUser> {
       lastName: null,
       emailVerifiedAt: null,
       passwordHash: "",
+      isAdmin: false,
+      suspendedAt: null,
+      adminDeletedAt: null,
     };
   }
   const user = await getSessionUser();
@@ -67,4 +75,37 @@ export async function requireUserForAction(): Promise<SessionUser> {
  * signed out (the sign-in and sign-up screens themselves). */
 export async function optionalUser(): Promise<SessionUser | null> {
   return getSessionUser();
+}
+
+/**
+ * The admin screen and its actions.
+ *
+ * `isAdmin` is read from the account row on every request (through the
+ * session), never from a cookie, a form field or a query parameter, so there
+ * is nothing a caller can tamper with to be let in. A signed-in non-admin
+ * gets the ordinary "not found" of a page that does not exist for them,
+ * which does not even confirm that /admin is something.
+ *
+ * The flags are re-read from the database for actions: the session object
+ * caches for the render, and an admin demoted in another tab must lose their
+ * powers before their next write, not after their next page load.
+ */
+export class ForbiddenError extends Error {
+  constructor() {
+    super("Accès réservé aux administrateurs.");
+    this.name = "ForbiddenError";
+  }
+}
+
+export async function requireAdmin(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (!user.isAdmin) notFound();
+  return user;
+}
+
+export async function requireAdminForAction(): Promise<SessionUser> {
+  const user = await requireUserForAction();
+  const row = await prisma.user.findUnique({ where: { id: user.id }, select: { isAdmin: true, suspendedAt: true, adminDeletedAt: true } });
+  if (!row?.isAdmin || row.suspendedAt || row.adminDeletedAt) throw new ForbiddenError();
+  return user;
 }

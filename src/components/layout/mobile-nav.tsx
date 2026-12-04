@@ -6,13 +6,13 @@ import { usePathname } from "next/navigation";
 import { Menu, Compass } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
+import { ADMIN_NAV_ITEM, NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-export function MobileNav({ userMenu }: { userMenu: React.ReactNode }) {
+export function MobileNav({ userMenu, isAdmin = false }: { userMenu: React.ReactNode; isAdmin?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const items = [...NAV_ITEMS, SETTINGS_NAV_ITEM];
+  const items = [...NAV_ITEMS, ...(isAdmin ? [ADMIN_NAV_ITEM] : []), SETTINGS_NAV_ITEM];
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
