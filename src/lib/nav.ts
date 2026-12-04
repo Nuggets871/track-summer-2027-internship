@@ -1,4 +1,4 @@
-import { Home, Briefcase, User, Settings, Calendar, Inbox, type LucideIcon } from "lucide-react";
+import { Home, Briefcase, User, Settings, Calendar, Inbox, ShieldCheck, type LucideIcon } from "lucide-react";
 
 export type NavItem = {
   label: string;
@@ -16,4 +16,8 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export const SETTINGS_NAV_ITEM: NavItem = { label: "Paramètres", href: "/settings", icon: Settings };
+
+/** Only rendered for an account with the administrator flag. The page behind
+ * it checks the flag again (see requireAdmin). */
+export const ADMIN_NAV_ITEM: NavItem = { label: "Administration", href: "/admin", icon: ShieldCheck };
 

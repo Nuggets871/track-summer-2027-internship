@@ -309,8 +309,40 @@ démonstration et une poignée d'opportunités fictives à différents stades du
 pipeline (dont deux avec une analyse de match complète), pour explorer
 immédiatement le Match Score, la fiche opportunité et les actions IA.
 
-Ces données sont **clairement fictives** et marquées `isDemo: true` en base.
-Elles ne sont jamais présentées comme vos vraies candidatures. Pour les
+Le seed crée aussi deux comptes de test aux rôles distincts, utiles pour
+comparer les écrans :
+
+| Compte | Email | Mot de passe | Rôle |
+|---|---|---|---|
+| Admin | `admin@stage-copilot.test` | `admin1234` | `isAdmin: true` |
+| Membre | `membre@stage-copilot.test` | `membre1234` | `isAdmin: false` |
+
+Les deux peuvent être changés par `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`,
+`SEED_MEMBER_EMAIL` et `SEED_MEMBER_PASSWORD`. Le compte administrateur voit
+l'entrée « Administration » dans le menu ; le drapeau ne s'obtient jamais
+depuis une requête, seulement en base, par le seed, ou par un administrateur.
+
+## Administration
+
+`/admin` réunit les comptes et leur état : suspendre et réactiver, nommer ou
+retirer un administrateur, mettre un compte dans la corbeille (30 jours, puis
+effacement ; se connecter pendant ce délai le restaure), corriger un nom ou
+une adresse, vérifier une adresse, fermer les sessions, poser un mot de passe
+temporaire. Rien du contenu personnel (CV, notes, lettres) n'est lisible ni
+exportable : seuls des compteurs et des dates le sont, en CSV.
+
+Chaque action est écrite dans un journal, visible en bas de la page. La
+corbeille s'efface aussi d'elle-même quand un administrateur ouvre la page ;
+pour qu'elle se vide même si personne ne regarde, mettez le balai de secours
+sur le cron du serveur :
+
+```
+0 4 * * * cd /srv/work/track-summer-2027-internship && npx tsx scripts/purge-admin-bin.ts
+```
+
+Les données de démonstration sont **clairement fictives** et marquées
+`isDemo: true` en base. Elles ne sont jamais présentées comme vos vraies
+candidatures. Pour les
 supprimer une fois que vous commencez à suivre votre propre recherche :
 **Paramètres > Confidentialité & données > "Supprimer les données de démo"**.
 

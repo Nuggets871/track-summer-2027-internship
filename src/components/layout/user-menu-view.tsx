@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, Settings2 } from "lucide-react";
+import { LogOut, Settings2, ShieldCheck } from "lucide-react";
 
 /**
  * Who is signed in, and the way out. Purely presentational: the server
@@ -11,11 +11,13 @@ import { LogOut, Settings2 } from "lucide-react";
 export function UserMenuView({
   name,
   email,
+  isAdmin = false,
   collapsed,
   signOutAction,
 }: {
   name: string;
   email: string;
+  isAdmin?: boolean;
   collapsed: boolean;
   signOutAction: () => Promise<void>;
 }) {
@@ -37,7 +39,14 @@ export function UserMenuView({
         {name.slice(0, 1).toUpperCase()}
       </span>
       <div className="min-w-0 flex-1" title={email}>
-        <p className="truncate text-[13px] font-semibold leading-tight">{name}</p>
+        <p className="flex items-center gap-1.5 text-[13px] font-semibold leading-tight">
+          <span className="truncate">{name}</span>
+          {isAdmin && (
+            <span title="Administrateur" className="shrink-0 text-primary">
+              <ShieldCheck className="size-3.5" role="img" aria-label="Administrateur" />
+            </span>
+          )}
+        </p>
         <p className="truncate text-[11px] leading-tight text-muted-foreground">{email}</p>
       </div>
       <Link href="/settings" aria-label="Réglages du compte" className="text-subtle-foreground hover:text-foreground">

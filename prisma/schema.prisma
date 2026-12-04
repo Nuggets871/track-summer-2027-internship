@@ -305,6 +305,16 @@ model User {
   passwordHash String
   name         String @default("")
   emailVerifiedAt DateTime?
+  /** Account-level administrator. Set by the seed or by hand; the app never
+   * grants it from a request. Only another administrator can change it, and
+   * only from the admin screen (see src/lib/actions/admin.ts). */
+  isAdmin Boolean @default(false)
+  /** Set when an administrator suspends the account: its sessions are
+   * removed at once and sign-in is refused until it is lifted. */
+  suspendedAt DateTime?
+  /** Set when an administrator moves the account to the admin bin. It keeps
+   * its data for 30 days, then is erased for good; signing in revives it. */
+  adminDeletedAt DateTime?
 
   // Personal
   firstName String?
@@ -379,6 +389,28 @@ model User {
   xpEvents      XpEvent[]
   badges        BadgeAward[]
   dailyActivity DailyActivity[]
+  adminActions  AdminAction[] @relation("AdminActionAdmin")
+  adminActionsOn AdminAction[] @relation("AdminActionTarget")
+}
+
+// What an administrator did from the admin screen, and to whom.
+//
+// Kept so the page can show its own history: who was suspended, promoted or
+// moved to the bin, by whom and when. The target's id is kept as a plain
+// string as well, so the log still reads after the account is gone.
+model AdminAction {
+  id              String   @id @default(cuid())
+  adminId         String
+  admin           User     @relation("AdminActionAdmin", fields: [adminId], references: [id], onDelete: Cascade)
+  targetUserId    String?
+  target          User?    @relation("AdminActionTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  targetEmail     String
+  action          String // SUSPEND | RESUME | PROMOTE | DEMOTE | BIN | RESTORE | RENAME
+  detail          String?
+  createdAt       DateTime @default(now())
+
+  @@index([targetUserId])
+  @@index([createdAt])
 }
 
 // Sign-in sessions. The cookie holds a random opaque token; only its SHA-256
