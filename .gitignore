@@ -60,3 +60,8 @@ next-env.d.ts
 
 # deployment state (written by deploy.sh on the VPS)
 /.deployed-revision
+
+# agent screenshots and throwaway debugging scripts
+/.openchamber/
+/scripts/.tmp-*
+/scripts/cv-tuning/.dbg*
