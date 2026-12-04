@@ -90,10 +90,10 @@ export function LevelBar({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[13px] font-semibold">
+        <span className="min-w-0 truncate text-[13px] font-semibold">
           Niveau {levelNumber} · {levelName}
         </span>
-        <span className="text-[11px] tabular-nums text-muted-foreground">
+        <span className="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">
           {nextXp === null ? `${xp} XP` : `${xp} / ${nextXp} XP`}
         </span>
       </div>
