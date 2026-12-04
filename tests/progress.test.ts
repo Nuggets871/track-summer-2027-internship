@@ -6,9 +6,7 @@
  * actions.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { execFileSync } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
-import path from "node:path";
+import { resetTestDatabase } from "./test-database";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => {}, revalidateTag: () => {} }));
 
@@ -22,24 +20,14 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "127.0.0.1" }),
 }));
 
-const TEST_DB_PATH = path.join(process.cwd(), "prisma", "test.db");
 
 beforeAll(() => {
-  if (existsSync(TEST_DB_PATH)) rmSync(TEST_DB_PATH);
-  execFileSync("npx", ["prisma", "migrate", "deploy"], {
-    cwd: process.cwd(),
-    env: process.env,
-    stdio: ["pipe", "pipe", "pipe"],
-  });
+  resetTestDatabase();
 });
 
 afterAll(async () => {
   const { prisma } = await import("@/lib/prisma");
   await prisma.$disconnect();
-  for (const suffix of ["", "-journal", "-wal", "-shm"]) {
-    const file = `${TEST_DB_PATH}${suffix}`;
-    if (existsSync(file)) rmSync(file);
-  }
 });
 
 async function freshUser(email: string) {
