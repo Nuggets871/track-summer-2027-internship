@@ -235,10 +235,12 @@ select:disabled {
   cursor: not-allowed;
 }
 
+/* The ring follows whatever radius the element already has. It used to force
+ * `border-radius: 6px` here, which quietly flattened every rounded surface the
+ * moment it received focus, a dialog included. */
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 /* Slim, unobtrusive scrollbars */
