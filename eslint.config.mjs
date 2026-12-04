@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // A throwaway copy of the project made to run a second dev server on
+    // another database (see AGENTS.md); never linted, never committed.
+    ".next-verify-*/**",
   ]),
 ]);
 
