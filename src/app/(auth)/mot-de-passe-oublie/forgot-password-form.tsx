@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,7 +45,13 @@ export function ForgotPasswordForm() {
       </div>
 
       <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Envoi..." : "Recevoir un lien"}
+        {pending ? (
+          <>
+            <Loader2 className="animate-spin" /> Envoi...
+          </>
+        ) : (
+          "Recevoir un lien"
+        )}
       </Button>
 
       <Link href="/connexion" className="text-center text-[13px] font-medium text-muted-foreground hover:text-foreground">
