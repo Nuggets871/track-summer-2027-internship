@@ -1,6 +1,9 @@
 import { aiJson } from "@/lib/ai/json";
 import { UNTRUSTED_DATA_RULE, wrapUntrusted } from "@/lib/ai/prompts/shared";
+import type { ParsedCvData, ParsedCvEducation, ParsedCvExperience, ParsedCvLanguage, ParsedCvProject } from "@/lib/cv-parsed-data";
 import { normalizeSkillList } from "@/lib/skill-normalization";
+
+export type { ParsedCvData, ParsedCvEducation, ParsedCvExperience, ParsedCvLanguage, ParsedCvProject } from "@/lib/cv-parsed-data";
 
 const SYSTEM_PROMPT = `Tu extrais fidèlement les informations d'un CV pour construire le dossier candidat utilisé par un assistant de candidature.
 
@@ -34,37 +37,6 @@ RÈGLES STRICTES :
 }
 Les dates dans experiences doivent rester au format tel qu'écrit dans le CV si non standard (ex: "2023"), ou YYYY-MM si précis.`;
 
-export type ParsedCvExperience = {
-  title: string;
-  company: string;
-  startDate: string | null;
-  endDate: string | null;
-  description: string | null;
-};
-
-export type ParsedCvLanguage = { language: string; level: string; detail?: string | null };
-export type ParsedCvEducation = { institution: string; degree: string; startDate: string | null; endDate: string | null; description: string | null };
-export type ParsedCvProject = { name: string; description: string; technologies: string[]; url: string | null; repositoryUrl: string | null };
-
-export type ParsedCvData = {
-  firstName: string | null;
-  lastName: string | null;
-  email: string | null;
-  phone: string | null;
-  location: string | null;
-  headline: string | null;
-  summary: string | null;
-  educationLevel: string | null;
-  fieldOfStudy: string | null;
-  graduationYear: number | null;
-  yearsOfExperience: number | null;
-  skills: string[];
-  languages: ParsedCvLanguage[];
-  experiences: ParsedCvExperience[];
-  educationHistory: ParsedCvEducation[];
-  projects: ParsedCvProject[];
-};
-
 export async function parseCvWithAI(rawText: string): Promise<ParsedCvData | null> {
   if (!rawText.trim()) return null;
 
@@ -81,7 +53,8 @@ export async function parseCvWithAI(rawText: string): Promise<ParsedCvData | nul
 
 export function sanitizeParsedCv(raw: Record<string, unknown>): ParsedCvData {
   const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-  const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  // Int columns and the profile form: a model could still answer 2.5 years.
+  const whole = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.floor(v) : null);
   const eduLevels = ["HIGH_SCHOOL", "ASSOCIATE", "BACHELOR", "MASTER", "PHD"];
   const edu = (v: unknown): string | null => (typeof v === "string" && eduLevels.includes(v) ? v : null);
   const langLevels = ["BASIC", "INTERMEDIATE", "ADVANCED", "FLUENT", "NATIVE"];
@@ -144,8 +117,8 @@ export function sanitizeParsedCv(raw: Record<string, unknown>): ParsedCvData {
     summary: str(raw.summary),
     educationLevel: edu(raw.educationLevel),
     fieldOfStudy: str(raw.fieldOfStudy),
-    graduationYear: num(raw.graduationYear),
-    yearsOfExperience: num(raw.yearsOfExperience),
+    graduationYear: whole(raw.graduationYear),
+    yearsOfExperience: whole(raw.yearsOfExperience),
     skills,
     languages,
     experiences,

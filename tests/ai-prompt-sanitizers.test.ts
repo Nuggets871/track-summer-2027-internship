@@ -71,6 +71,12 @@ describe("sanitizeParsedCv", () => {
   it("canonicalizes skill aliases", () => {
     expect(sanitizeParsedCv({ skills: ["nodejs"] }).skills).toEqual(["Node.js"]);
   });
+
+  it("floors decimal year values to whole numbers", () => {
+    const result = sanitizeParsedCv({ yearsOfExperience: 2.7, graduationYear: 2026.9 });
+    expect(result.yearsOfExperience).toBe(2);
+    expect(result.graduationYear).toBe(2026);
+  });
 });
 
 describe("sanitizeCvOptimization", () => {
