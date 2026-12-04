@@ -128,9 +128,9 @@ async function evaluateBadges(userId: string, partial: Pick<BadgeStats, "totalXp
   const earned = BADGES.filter((badge) => !ownedKeys.has(badge.key) && badge.check(stats)).map((badge) => badge.key);
 
   if (earned.length > 0) {
-    // createMany is not used here: SQLite does not support skipDuplicates, and
-    // a badge is already filtered by ownedKeys. A concurrent double award is
-    // absorbed by the unique constraint.
+    // createMany with skipDuplicates would record the missing badges in one
+    // statement; the list is already filtered by ownedKeys, and a concurrent
+    // double award is absorbed by the unique constraint.
     await Promise.all(
       earned.map((badgeKey) =>
         prisma.badgeAward.create({ data: { userId, badgeKey } }).catch(() => null),
