@@ -212,6 +212,23 @@ select:not(:disabled) {
   cursor: pointer;
 }
 
+/*
+ * No zoom when a field is tapped.
+ *
+ * iOS Safari zooms the page as soon as a field smaller than 16px receives
+ * focus, and never zooms back on its own, which leaves the sign-in screen
+ * stuck at an odd scale. Fields keep 14px on a desktop pointer; on a touch
+ * device, or a phone-width window, they are 16px, so tapping one only places
+ * the caret.
+ */
+@media (pointer: coarse), (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 button:disabled,
 [aria-disabled="true"],
 select:disabled {
