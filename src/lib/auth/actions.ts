@@ -147,13 +147,26 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
 
   const user = await prisma.user.findUnique({
     where: { email },
-    select: { id: true, passwordHash: true },
+    select: { id: true, passwordHash: true, suspendedAt: true, adminDeletedAt: true },
   });
 
   // Same message and similar timing whether the address exists or not.
   const valid = user ? await verifyPassword(password, user.passwordHash) : false;
   if (!user || !valid) {
     return { error: "Adresse ou mot de passe incorrect." };
+  }
+
+  // Closed by an administrator: the password is right, but the account is
+  // not. Said plainly, so the person knows to ask them rather than retry.
+  if (user.suspendedAt) {
+    return { error: "Ce compte a été suspendu. Contactez l'administrateur." };
+  }
+
+  // In the admin bin. Signing in is what brings it back, and for good: the
+  // 30 days count from here, so the account does not vanish under the person
+  // the moment they come back.
+  if (user.adminDeletedAt) {
+    await prisma.user.update({ where: { id: user.id }, data: { adminDeletedAt: null } });
   }
 
   if (isLegacyAccount(user.passwordHash)) {
