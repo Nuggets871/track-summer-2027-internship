@@ -10,9 +10,9 @@ coller le lien d'une offre, un score de correspondance explicable, un coach IA
 qui connaît vraiment votre profil, et un tableau de suivi. Moins de
 fonctionnalités, mais faites pour être utilisées tous les jours.
 
-> Toutes vos données restent sur votre machine, dans un fichier SQLite local.
-> Rien n'est envoyé à un service tiers, hormis — si vous choisissez de
-> configurer une clé — les appels à l'API DeepSeek décrits plus bas.
+> Toutes vos données restent sur votre machine, dans un PostgreSQL local (conteneur Docker).
+> Rien n'est envoyé à un service tiers, hormis, si vous configurez votre
+> propre clé, les appels à l'API du fournisseur choisi, décrits plus bas.
 
 ## Sommaire
 
@@ -219,7 +219,7 @@ CSV et les sauvegardes couvrent tous les profils.
 | Framework | **Next.js 16** (App Router, Server Actions) | Un seul projet full-stack, pas d'API séparée à maintenir |
 | Langage | **TypeScript** (strict) | Sécurité de types sur tout le schéma de données |
 | UI | **Tailwind CSS v4** + composants **Radix UI** (style shadcn/ui) | Design system cohérent, accessible, sans dépendance à un kit fermé |
-| Base de données | **SQLite** via **Prisma ORM** | Un seul fichier local, zéro serveur à installer |
+| Base de données | **PostgreSQL 17** via **Prisma ORM** | Vrai schéma relationnel et contraintes, migrateur versionné |
 | Formulaires | **zod** | Validation partagée client/serveur |
 | État global léger | **zustand** | Sidebar, command palette, dialogue d'ajout — pas de Redux nécessaire |
 | Icônes | **lucide-react** | Cohérent avec l'esthétique Linear/Attio/Raycast |
@@ -252,15 +252,17 @@ cp .env.example .env
 ```
 
 Cela installe les dépendances et génère automatiquement le client Prisma
-(`postinstall`). Le `.env` créé fonctionne tel quel (SQLite local, aucune clé
-requise) — ouvrez-le seulement si vous voulez activer les fonctionnalités IA
-en renseignant `DEEPSEEK_API_KEY` (vous pouvez aussi la renseigner plus tard,
-sans toucher au code, depuis **Paramètres > IA** dans l'application).
+(`postinstall`). Le `.env` créé fonctionne tel quel (PostgreSQL local, aucune clé
+requise) — ouvrez-le seulement si vous voulez une clé IA au niveau de l'instance
+(`DEEPSEEK_API_KEY`) ; sinon, chaque compte renseigne la sienne dans
+**Paramètres > IA**, sans toucher au code.
 
-Créez ensuite la base de données locale et appliquez le schéma :
+La base tourne dans un conteneur Docker (`docker compose up -d db`, ou
+`make devdb`). Créez ensuite ses bases et appliquez le schéma :
 
 ```bash
-npm run db:migrate
+npm run db:ensure-dev # crée track et track_test si besoin
+npm run db:migrate     # applique les migrations
 ```
 
 Puis chargez des données de démonstration (fortement recommandé pour explorer
@@ -273,8 +275,12 @@ npm run db:seed
 ## Lancement
 
 ```bash
-npm run dev
+make dev
 ```
+
+`make dev` installe au besoin, démarre le conteneur PostgreSQL, crée les bases,
+applique les migrations puis lance Next.js. Sans `make` : `docker compose up -d db`,
+`npm run db:ensure-dev`, `npm run db:migrate`, `npm run dev`.
 
 Ouvrez [http://localhost:3000](http://localhost:3000).
 
@@ -287,7 +293,10 @@ npm start
 
 ## Base de données
 
-Le schéma relationnel complet vit dans [`prisma/schema.prisma`](prisma/schema.prisma).
+Le schéma relationnel complet vit dans [`prisma/schema.prisma`](prisma/schema.prisma),
+sur **PostgreSQL 17**. En local il tourne dans le conteneur `db` de
+`docker-compose.yml` (port `127.0.0.1:5438`, bases `track` et `track_test`) ;
+toutes les valeurs de connexion sont dans `.env` et `.env.example`.
 Entités actives : `Country`, `City`, `Company`, `Application`, `PipelineStage`
 (les 7 statuts du pipeline), `JobAnalysis` (Match Score, éligibilité,
 extraction — une par opportunité), `CoverLetter`, `GeneratedCv` (CV adapté à
@@ -296,11 +305,17 @@ travail, avec ses opportunités, documents, pistes et mémoire de recherche),
 `Setting` (singleton, y compris la clé IA et le profil actif), `Document`
 (fichiers uploadés, CV compris).
 
-SQLite ne supportant pas les enums natifs, les champs de type "statut" sont
-des chaînes validées côté application (`src/lib/constants.ts`).
+Les champs de type "statut" restent des chaînes validées côté application
+(`src/lib/constants.ts`), parce qu'un statut personnalisé n'est pas couvert par
+un enum fixe.
 
-Le fichier de base de données (`prisma/dev.db`) n'est **jamais commité** (voir
-`.gitignore`) : chaque installation locale a ses propres données.
+Les migrations vivent dans `prisma/migrations/` : la première, `postgres_baseline`,
+rejoue tout l'ancien schéma SQLite en PostgreSQL. L'historique SQLite est gardé
+sous `prisma/migrations-sqlite/` pour la mémoire du projet et pour l'import des
+données (`npm run db:import-sqlite -- <chemin/dev.db>`), mais n'est plus appliqué.
+
+Chaque installation locale a ses propres données : le volume Docker
+`track-internship-pgdata` (ou la base pointée par `DATABASE_URL`).
 
 ## Données de démonstration
 
@@ -356,11 +371,20 @@ supprimer une fois que vous commencez à suivre votre propre recherche :
 | `npm run lint` | Lint ESLint |
 | `npm test` | Lance la suite de tests (vitest) |
 | `npm run test:watch` | Tests en mode watch |
+| `npm run db:up` | Démarre le conteneur PostgreSQL local |
+| `npm run db:ensure-dev` | Crée les bases `track` et `track_test` si besoin |
 | `npm run db:migrate` | Crée/applique les migrations Prisma en dev |
 | `npm run db:generate` | Régénère le client Prisma |
 | `npm run db:studio` | Ouvre Prisma Studio (explorateur de données) |
 | `npm run db:seed` | Charge les données de démonstration |
-| `npm run db:reset` | Réinitialise la base (⚠️ destructif) et reseed |
+| `npm run db:reset` | Efface toute la base de **développement** (⚠️ destructif) et reseed |
+| `npm run db:import-sqlite -- <fichier>` | Recopie une ancienne base SQLite dans PostgreSQL |
+
+`npm run db:reset` passe par `scripts/reset-dev-db.mjs` : il refuse de
+s'approcher d'autre chose que PostgreSQL sur la machine locale
+(`127.0.0.1` / `localhost`). Une base distante, une base de déploiement
+(`NODE_ENV=production`, `CI=true`) sont refusées avant toute suppression, et il
+faut taper `oui` (sauf `npm run db:reset -- --yes` pour un script).
 
 ### Makefile
 
@@ -451,8 +475,11 @@ suivi :
 ## Déploiement Docker
 
 Le projet inclut un `Dockerfile`, un `docker-compose.yml` prévu pour le réseau
-Traefik externe `web`, et un script `deploy.sh`. En production, la base SQLite
-et les documents uploadés sont conservés dans des volumes Docker nommés.
+Traefik externe `web`, et un script `deploy.sh`. En production, PostgreSQL
+(service `db`, image `postgres:17-alpine`) et les documents uploadés sont
+conservés dans deux volumes Docker nommés (`track-internship-pgdata`,
+`track-internship-uploads`). `POSTGRES_PASSWORD` doit être défini dans le
+`.env` du serveur.
 
 Avant le premier lancement, créez un fichier `.env` sur le serveur (ne
 commitez jamais ce fichier) avec l'adresse publique et, pour les emails, les
@@ -547,11 +574,15 @@ La suite couvre :
   d'une fenêtre de date de diplôme incompatible.
 - **Workflows critiques** (`tests/actions.integration.test.ts`) : mise à jour
   d'une opportunité, changement de statut, export/import JSON complet,
-  export/import CSV — exécutés contre une vraie base SQLite jetable
-  (`prisma/test.db`, jamais la base de développement). Ces tests nécessitent
-  le binaire `sqlite3` ; sans lui, ils sont ignorés.
+  export/import CSV — exécutés contre une vraie base PostgreSQL jetable
+  (`TEST_DATABASE_URL`, par défaut `track_test`), vidée et migrée avant chaque
+  suite, jamais la base de développement.
 
 ## Troubleshooting
+
+**La base ne répond pas (`P1001`, `ECONNREFUSED`)**
+Le conteneur PostgreSQL n'est pas démarré : `docker compose up -d db` (ou
+`make devdb`), puis `npm run db:ensure-dev` et `npm run db:migrate`.
 
 **"Environment variable not found: DATABASE_URL"**
 Copiez `.env.example` en `.env` (`cp .env.example .env`) avant de lancer les

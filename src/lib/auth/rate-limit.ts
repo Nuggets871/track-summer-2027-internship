@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 
 /**
- * A small fixed-window rate limiter backed by SQLite.
+ * A small fixed-window rate limiter backed by the RateLimitHit table.
  *
  * Sign-up is public, so without this a bot could brute-force passwords or
  * flood an inbox with reset emails. Counters are keyed by what is being
