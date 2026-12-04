@@ -139,7 +139,7 @@ export function CvStudio({
   };
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-5 pb-16">
+    <div className="flex w-full flex-col gap-5 pb-16">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/opportunities/${applicationId}`} className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">

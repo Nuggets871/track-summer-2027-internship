@@ -42,6 +42,7 @@ export type HomeData = {
   }[];
   profileReady: boolean;
   hasCv: boolean;
+  hasCoverLetter: boolean;
   totalApplications: number;
 };
 
@@ -68,7 +69,7 @@ export async function getHomeData(): Promise<HomeData> {
     }),
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { skills: true, educationLevel: true, experiences: true, cvRawText: true },
+      select: { skills: true, educationLevel: true, experiences: true, cvRawText: true, coverLetterReference: true },
     }),
   ]);
 
@@ -137,6 +138,7 @@ export async function getHomeData(): Promise<HomeData> {
     })),
     profileReady: Boolean(user.skills || user.educationLevel || user.experiences),
     hasCv: Boolean(user.cvRawText),
+    hasCoverLetter: Boolean(user.coverLetterReference),
     totalApplications: applications.length,
   };
 }
