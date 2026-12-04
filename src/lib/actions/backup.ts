@@ -57,7 +57,7 @@ export async function exportFullBackup() {
   }
   // The account's own settings, without its credentials.
   const setting = await prisma.setting.findUnique({ where: { userId } });
-  data.setting = setting ? [{ ...setting, deepseekApiKey: null }] : [];
+  data.setting = setting ? [{ ...setting, aiApiKey: null, deepseekApiKey: null }] : [];
   return JSON.stringify(data, null, 2);
 }
 
