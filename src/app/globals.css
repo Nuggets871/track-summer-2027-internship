@@ -160,8 +160,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
-* {
-  border-color: var(--color-border);
+/*
+ * In the base layer, not bare: an unlayered `*` rule outranks every Tailwind
+ * utility, so `border-transparent`, `border-primary` and `border-danger` were
+ * all silently painted with this one grey. Utilities come after base and win.
+ */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html {
