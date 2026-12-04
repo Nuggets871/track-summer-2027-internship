@@ -190,6 +190,34 @@ body {
   color: var(--color-primary-soft-foreground);
 }
 
+/*
+ * The hand on everything that acts.
+ *
+ * Browsers give <button> an arrow cursor, and Tailwind's preflight keeps it
+ * that way, so every button in the app felt dead on hover unless someone
+ * remembered a `cursor-pointer` class. One rule here, instead: buttons,
+ * switches, tabs, summary rows, selects. A disabled control says so.
+ */
+a[href],
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([data-disabled]),
+[role="checkbox"]:not([data-disabled]),
+[role="switch"]:not([data-disabled]),
+[role="menuitem"]:not([data-disabled]),
+[role="option"]:not([data-disabled]),
+summary,
+label[for],
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"],
+select:disabled {
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
