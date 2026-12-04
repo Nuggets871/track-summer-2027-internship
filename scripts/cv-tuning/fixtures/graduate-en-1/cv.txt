@@ -1,0 +1,30 @@
+Avery Chen
+Environmental science graduate
+Seattle | avery.chen@example.com | 12025550102
+PROFILE
+Early-career researcher focused on field data, clear reporting and community-based conservation.
+EXPERIENCE
+Research assistant | Cedar Bay Ecology Lab | 02/2024 - 01/2025
+Collected watershed observations, checked records and prepared figures for a public report.
+Seasonal field assistant | Sound Habitat Project | 06/2023 - 09/2023
+Recorded habitat conditions and maintained field equipment with a small survey team.
+EDUCATION
+Master of Science in Environmental Science | Rainier University | 2023 - 2025
+Thesis on stream temperature patterns in restored urban habitats.
+Bachelor of Science in Biology | Rainier University | 2019 - 2023
+SKILLS
+R
+QGIS
+Excel
+Field sampling
+Data visualization
+LANGUAGES
+English: NATIVE
+Mandarin: FLUENT
+PROJECTS
+Urban stream atlas: Mapped public monitoring locations and summarized seasonal observations.
+Tools: R, QGIS
+SYNTHETIC CV - TEST DATA
+
+-- 1 of 1 --
+

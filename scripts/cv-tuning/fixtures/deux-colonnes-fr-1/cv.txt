@@ -1,0 +1,34 @@
+Nora Petit
+Designer UX/UI junior
+CONTACT
+Nantes
+nora.petit@example.com
+COMPÉTENCES
+Figma
+FigJam
+Adobe Illustrator
+Prototypage
+Accessibilité web
+LANGUES
+Français: NATIVE
+Anglais: INTERMEDIATE (B2)
+PROFIL
+Designer en début de carrière, attentive à la recherche utilisateur et à la clarté des
+interfaces.
+EXPÉRIENCE
+Assistante designer UX | Studio Rivage | 03/2024 - 09/2024
+Conduite de tests utilisateurs, synthèse des retours et prototypage d un parcours de réservation.
+Bénévole communication | Festival Fenêtre Ouverte | 10/2023 - 02/2024
+Création de visuels et amélioration de la navigation du site du festival.
+FORMATION
+Master Design d interaction | École des arts appliqués de l Ouest | 2023 - 2025
+Spécialisation en conception centrée utilisateur et prototypage.
+Licence Arts numériques | Université de Nantes | 2020 - 2023
+PROJETS
+Parcours musée: Prototype mobile de visite accessible conçu après des entretiens avec des
+visiteurs.
+Tools: Figma, FigJam
+CV FICTIF - DONNEES DE TEST
+
+-- 1 of 1 --
+

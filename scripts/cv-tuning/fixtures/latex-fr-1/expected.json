@@ -1,0 +1,63 @@
+{
+  "firstName": "Émile",
+  "lastName": "Faure",
+  "email": "emile.faure@example.com",
+  "phone": null,
+  "location": "Bordeaux",
+  "headline": "Étudiant en génie civil",
+  "summary": null,
+  "educationLevel": "BACHELOR",
+  "fieldOfStudy": "Génie civil",
+  "graduationYear": 2026,
+  "yearsOfExperience": 0.3,
+  "skills": [
+    "AutoCAD",
+    "Revit",
+    "Python",
+    "Excel",
+    "QGIS"
+  ],
+  "languages": [
+    {
+      "language": "Français",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Anglais",
+      "level": "INTERMEDIATE",
+      "detail": "B2"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Assistant études techniques",
+      "company": "Bureau Bâtir",
+      "startDate": "2025-05",
+      "endDate": "2025-07",
+      "description": "Mise à jour de plans et vérification de métrés pour des projets de rénovation."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Institut des constructions de Bordeaux",
+      "degree": "Licence professionnelle Génie civil",
+      "startDate": "2023",
+      "endDate": "2026",
+      "description": "Conception, matériaux et outils de modélisation du bâtiment."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Réhabilitation d une halle",
+      "description": "Étude académique des matériaux et proposition de phasage de rénovation.",
+      "technologies": [
+        "AutoCAD",
+        "Revit",
+        "Excel"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}
