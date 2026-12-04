@@ -1,58 +1,56 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type RefObject } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, type LucideIcon, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { UploadCloud, FileText, CheckCircle2 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter } from "@/components/ui/dialog";
-import { uploadAndParseCv, applyCvToProfile, type CvParsePreview } from "@/lib/actions/profile";
-import { labelFor, EDUCATION_LEVELS } from "@/lib/constants";
-import type { AppProfile } from "@/lib/data/profile";
+import { applyCvToProfile, enrichCvWithAI, uploadAndParseCv, type CvParsePreview } from "@/lib/actions/profile";
+import { mergeParsedCvData } from "@/lib/cv-parsed-data";
 
-export function CvImportPanel({ profile }: { profile: AppProfile }) {
+const ACCEPT = ".pdf,.docx,.doc,.txt";
+
+/* --- Shared pieces --------------------------------------------------------
+ * The CV is imported from two places: the profile page and the first-run
+ * screen. Both go through `useCvImport`, so the file rules and the
+ * "nothing is written until confirmed" rule live once. Its fields are then
+ * edited in the same form as anything typed by hand.
+ * ------------------------------------------------------------------------ */
+
+/** Upload, read, fill. Nothing reaches the profile before `confirm`. */
+export function useCvImport({
+  onFilled,
+}: {
+  /** Called once the file's fields are written to the profile. The profile
+   * page re-reads the form, the first-run page opens the form and carries its
+   * return destination. Absent, the current page is simply revalidated. */
+  onFilled?: () => void;
+} = {}) {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
+  const [enriching, setEnriching] = useState(false);
+  const [readingName, setReadingName] = useState<string | null>(null);
   const [preview, setPreview] = useState<CvParsePreview | null>(null);
-  const [include, setInclude] = useState<Record<string, boolean>>({});
 
   const openFilePicker = () => inputRef.current?.click();
+  const close = () => setPreview(null);
 
-  const onFileSelected = (file: File | undefined) => {
+  const read = (file: File | undefined) => {
     if (!file) return;
+    setReadingName(file.name);
     startTransition(async () => {
       try {
         const formData = new FormData();
         formData.append("file", file);
         const result = await uploadAndParseCv(formData);
-        if (!result.detected) {
-          toast.error("L'IA n'est pas configurée · impossible d'extraire automatiquement les champs. Le texte du CV a tout de même été enregistré.");
-          setPreview(result);
-          setInclude({});
-          return;
-        }
         setPreview(result);
-        setInclude({
-          firstName: !!result.detected.firstName,
-          lastName: !!result.detected.lastName,
-          email: !!result.detected.email,
-          phone: !!result.detected.phone,
-          location: !!result.detected.location,
-          headline: !!result.detected.headline,
-          summary: !!result.detected.summary,
-          educationLevel: !!result.detected.educationLevel,
-          fieldOfStudy: !!result.detected.fieldOfStudy,
-          graduationYear: !!result.detected.graduationYear,
-          yearsOfExperience: result.detected.yearsOfExperience !== null,
-          skills: result.detected.skills.length > 0,
-          languages: result.detected.languages.length > 0,
-          experiences: result.detected.experiences.length > 0,
-          educationHistory: result.detected.educationHistory.length > 0,
-          projects: result.detected.projects.length > 0,
-        });
+        // No toast when nothing was detected: the short summary that just
+        // opened says why, and two messages for one event is noise.
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Impossible de lire ce fichier");
+      } finally {
+        setReadingName(null);
       }
     });
   };
@@ -64,210 +62,263 @@ export function CvImportPanel({ profile }: { profile: AppProfile }) {
       await applyCvToProfile({
         documentId: preview.documentId,
         rawText: preview.rawText,
-        firstName: include.firstName ? d?.firstName ?? null : null,
-        lastName: include.lastName ? d?.lastName ?? null : null,
-        email: include.email ? d?.email ?? null : null,
-        phone: include.phone ? d?.phone ?? null : null,
-        location: include.location ? d?.location ?? null : null,
-        headline: include.headline ? d?.headline ?? null : null,
-        summary: include.summary ? d?.summary ?? null : null,
-        educationLevel: include.educationLevel ? d?.educationLevel ?? null : null,
-        fieldOfStudy: include.fieldOfStudy ? d?.fieldOfStudy ?? null : null,
-        graduationYear: include.graduationYear ? d?.graduationYear ?? null : null,
-        yearsOfExperience: include.yearsOfExperience ? d?.yearsOfExperience ?? null : null,
-        skills: include.skills ? d?.skills ?? [] : [],
-        languages: include.languages ? d?.languages ?? [] : [],
-        experiences: include.experiences ? d?.experiences ?? [] : [],
-        educationHistory: include.educationHistory ? d?.educationHistory ?? [] : [],
-        projects: include.projects ? d?.projects ?? [] : [],
+        firstName: d?.firstName ?? null,
+        lastName: d?.lastName ?? null,
+        phone: d?.phone ?? null,
+        location: d?.location ?? null,
+        headline: d?.headline ?? null,
+        summary: d?.summary ?? null,
+        educationLevel: d?.educationLevel ?? null,
+        fieldOfStudy: d?.fieldOfStudy ?? null,
+        graduationYear: d?.graduationYear ?? null,
+        yearsOfExperience: d?.yearsOfExperience ?? null,
+        skills: d?.skills ?? [],
+        languages: d?.languages ?? [],
+        experiences: d?.experiences ?? [],
+        educationHistory: d?.educationHistory ?? [],
+        projects: d?.projects ?? [],
       });
-      toast.success("Profil mis à jour à partir du CV");
+      toast.success("Profil rempli à partir du CV");
       setPreview(null);
+      // Both callers reload after import; that reads the just-written
+      // profile. If a screen does not supply a destination, refresh this one
+      // so server-rendered sections pick up the new values.
+      if (onFilled) onFilled();
+      else router.refresh();
     });
   };
 
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">CV</CardTitle>
-        <CardDescription>
-          Importe ton CV pour pré-remplir ton profil · rien n&apos;est écrasé sans ta confirmation, champ par champ.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm text-foreground">
-          {profile.cvRawText ? (
-            <>
-              <FileText className="size-4 text-primary" /> CV enregistré
-              {profile.cvParsedAt && <span className="text-muted-foreground">(analysé le {new Date(profile.cvParsedAt).toLocaleDateString("fr-FR")})</span>}
-            </>
-          ) : (
-            <span className="text-muted-foreground">Aucun CV importé pour l&apos;instant.</span>
-          )}
-        </div>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,.docx,.doc,.txt"
-          className="hidden"
-          onChange={(e) => onFileSelected(e.target.files?.[0])}
-        />
-        <Button variant="outline" size="sm" onClick={openFilePicker} disabled={pending}>
-          <UploadCloud className="size-3.5" /> {profile.cvRawText ? "Remplacer le CV" : "Importer un CV"}
-        </Button>
-      </CardContent>
+  const enrich = () => {
+    if (!preview || !preview.aiConfigured || preview.source === "ai") return;
+    const { documentId, rawText } = preview;
+    setEnriching(true);
+    startTransition(async () => {
+      try {
+        const detected = await enrichCvWithAI(rawText);
+        setPreview((current) =>
+          current?.documentId === documentId
+            ? { ...current, detected: mergeParsedCvData(current.detected, detected), source: "ai", problem: null }
+            : current,
+        );
+        toast.success("Lecture IA terminée. Vérifie les champs dans ton profil.");
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Lecture IA impossible");
+      } finally {
+        setEnriching(false);
+      }
+    });
+  };
 
-      <Dialog open={!!preview} onOpenChange={(open) => !open && setPreview(null)}>
-        <DialogContent size="lg">
-          <DialogHeader>
-            <DialogTitle>Voici ce que nous avons détecté</DialogTitle>
-          </DialogHeader>
-          <DialogBody className="flex flex-col gap-3 pb-2">
-            {!preview?.detected ? (
-              <p className="text-sm text-muted-foreground">
-                Aucune extraction automatique disponible (IA non configurée). Le texte du CV a été enregistré et pourra être utilisé pour les lettres de motivation.
-              </p>
-            ) : (
-              <>
-                <FieldRow
-                  label="Nom"
-                  value={[preview.detected.firstName, preview.detected.lastName].filter(Boolean).join(" ") || "Non renseigné"}
-                  checked={!!include.firstName}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, firstName: v, lastName: v }))}
-                  disabled={!preview.detected.firstName && !preview.detected.lastName}
-                />
-                <FieldRow
-                  label="Email"
-                  value={preview.detected.email ?? "Non renseigné"}
-                  checked={!!include.email}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, email: v }))}
-                  disabled={!preview.detected.email}
-                />
-                <FieldRow
-                  label="Téléphone"
-                  value={preview.detected.phone ?? "Non renseigné"}
-                  checked={!!include.phone}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, phone: v }))}
-                  disabled={!preview.detected.phone}
-                />
-                <FieldRow
-                  label="Localisation"
-                  value={preview.detected.location ?? "Non renseignée"}
-                  checked={!!include.location}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, location: v }))}
-                  disabled={!preview.detected.location}
-                />
-                <FieldRow
-                  label="Titre professionnel"
-                  value={preview.detected.headline ?? "Non renseigné"}
-                  checked={!!include.headline}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, headline: v }))}
-                  disabled={!preview.detected.headline}
-                />
-                <FieldRow
-                  label="Présentation"
-                  value={preview.detected.summary ?? "Non renseignée"}
-                  checked={!!include.summary}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, summary: v }))}
-                  disabled={!preview.detected.summary}
-                />
-                <FieldRow
-                  label="Formation"
-                  value={
-                    preview.detected.educationLevel
-                      ? `${labelFor(EDUCATION_LEVELS, preview.detected.educationLevel)}${preview.detected.fieldOfStudy ? ` · ${preview.detected.fieldOfStudy}` : ""}`
-                      : "Non renseigné"
-                  }
-                  checked={!!include.educationLevel}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, educationLevel: v, fieldOfStudy: v }))}
-                  disabled={!preview.detected.educationLevel}
-                />
-                <FieldRow
-                  label="Année de diplôme"
-                  value={preview.detected.graduationYear?.toString() ?? "Non renseigné"}
-                  checked={!!include.graduationYear}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, graduationYear: v }))}
-                  disabled={!preview.detected.graduationYear}
-                />
-                <FieldRow
-                  label="Années d'expérience"
-                  value={preview.detected.yearsOfExperience?.toString() ?? "Non renseigné"}
-                  checked={!!include.yearsOfExperience}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, yearsOfExperience: v }))}
-                  disabled={preview.detected.yearsOfExperience === null}
-                />
-                <FieldRow
-                  label={`Compétences (${preview.detected.skills.length})`}
-                  value={preview.detected.skills.join(", ") || "Non renseigné"}
-                  checked={!!include.skills}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, skills: v }))}
-                  disabled={preview.detected.skills.length === 0}
-                />
-                <FieldRow
-                  label={`Langues (${preview.detected.languages.length})`}
-                  value={preview.detected.languages.map((l) => l.language).join(", ") || "Non renseigné"}
-                  checked={!!include.languages}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, languages: v }))}
-                  disabled={preview.detected.languages.length === 0}
-                />
-                <FieldRow
-                  label={`Expériences (${preview.detected.experiences.length})`}
-                  value={preview.detected.experiences.map((e) => `${e.title} · ${e.company}`).join(", ") || "Non renseigné"}
-                  checked={!!include.experiences}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, experiences: v }))}
-                  disabled={preview.detected.experiences.length === 0}
-                />
-                <FieldRow
-                  label={`Formations détaillées (${preview.detected.educationHistory.length})`}
-                  value={preview.detected.educationHistory.map((e) => `${e.degree} · ${e.institution}`).join(", ") || "Non renseigné"}
-                  checked={!!include.educationHistory}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, educationHistory: v }))}
-                  disabled={preview.detected.educationHistory.length === 0}
-                />
-                <FieldRow
-                  label={`Projets (${preview.detected.projects.length})`}
-                  value={preview.detected.projects.map((p) => p.name).join(", ") || "Non renseigné"}
-                  checked={!!include.projects}
-                  onCheckedChange={(v) => setInclude((p) => ({ ...p, projects: v }))}
-                  disabled={preview.detected.projects.length === 0}
-                />
-              </>
-            )}
-          </DialogBody>
-          <DialogFooter className="pb-5">
-            <Button variant="outline" onClick={() => setPreview(null)}>
-              Annuler
-            </Button>
-            <Button onClick={confirm} disabled={pending}>
-              <CheckCircle2 className="size-3.5" /> Appliquer au profil
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </Card>
+  return {
+    inputRef,
+    openFilePicker,
+    read,
+    pending,
+    readingName,
+    preview,
+    close,
+    confirm,
+    enrich,
+    enriching,
+  };
+}
+
+export type CvImport = ReturnType<typeof useCvImport>;
+
+/** The hidden file input both entry points share. */
+export function CvFileInput({
+  inputRef,
+  onFile,
+}: {
+  inputRef: RefObject<HTMLInputElement | null>;
+  onFile: (file: File | undefined) => void;
+}) {
+  return (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={ACCEPT}
+      className="hidden"
+      onChange={(e) => {
+        onFile(e.target.files?.[0]);
+        e.target.value = "";
+      }}
+    />
   );
 }
 
-function FieldRow({
+/**
+ * A compact action that reads a CV: one button in a page header or a form
+ * bar, with the read summary in a dialog. The wand says what the upload does,
+ * not that the file is submitted to an employer.
+ */
+export function CvButton({
+  cv,
+  icon: Icon,
   label,
-  value,
-  checked,
-  onCheckedChange,
-  disabled,
+  title,
+  variant = "soft",
 }: {
+  cv: CvImport;
+  icon: LucideIcon;
   label: string;
-  value: string;
-  checked: boolean;
-  onCheckedChange: (v: boolean) => void;
-  disabled?: boolean;
+  title: string;
+  /** soft: a tinted button; plain: a quiet text button. */
+  variant?: "soft" | "plain";
 }) {
   return (
-    <label className="flex items-start gap-2.5 rounded-md border border-border p-2.5">
-      <Checkbox checked={checked} onCheckedChange={(v) => onCheckedChange(!!v)} disabled={disabled} className="mt-0.5" />
-      <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        <p className="truncate text-sm text-foreground">{value}</p>
-      </div>
-    </label>
+    <>
+      <CvFileInput inputRef={cv.inputRef} onFile={cv.read} />
+      <button
+        type="button"
+        onClick={cv.openFilePicker}
+        disabled={cv.pending}
+        title={title}
+        className={
+          variant === "soft"
+            ? "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-soft px-3.5 py-2 text-[12.5px] font-semibold text-primary-soft-foreground transition-colors hover:bg-primary-soft/70 disabled:pointer-events-none disabled:opacity-50"
+            : "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-primary-soft-foreground transition-colors hover:bg-primary-soft/50 disabled:cursor-not-allowed disabled:opacity-55"
+        }
+      >
+        {cv.readingName ? <Loader2 className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
+        {cv.readingName ? "Lecture..." : label}
+      </button>
+      <CvImportDialog cv={cv} />
+    </>
   );
+}
+
+/**
+ * What the AI read, as a summary: what it found, how much, and one button.
+ *
+ * It does not ask the person to decide field by field. The fields land in the
+ * profile form either way, and that is where they are edited: one screen that
+ * both reviews and corrects, rather than a review sheet that disappears once
+ * accepted.
+ */
+export function CvImportDialog({ cv }: { cv: CvImport }) {
+  const detected = cv.preview?.detected;
+  return (
+    <Dialog open={!!cv.preview} onOpenChange={(open) => !open && cv.close()}>
+      <DialogContent
+        style={{ outline: "none" }}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.target as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
+      >
+        <DialogHeader>
+          <DialogTitle>{detected ? "Ton CV est lu" : "CV enregistré"}</DialogTitle>
+          <p className="text-[13px] text-muted-foreground">
+            {detected
+              ? "Ses informations vont pré-remplir ton profil, que tu pourras corriger juste après."
+              : "Le fichier est conservé. Tu peux compléter le formulaire à la main."}
+          </p>
+        </DialogHeader>
+
+        <DialogBody className="pb-2">
+          <p className="mb-2 text-[11.5px] text-muted-foreground">
+            {cv.preview?.source === "ai" ? "Lecture enrichie par l'IA, à vérifier." : "Repérage par règles, sans appel à l'IA."}
+          </p>
+          {detected ? (
+            <>
+              <CvSummary detected={detected} />
+              {cv.preview?.problem && (
+                <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">{cv.preview.problem}</p>
+              )}
+            </>
+          ) : (
+            <p className="py-2 text-[13px] text-muted-foreground">
+              {cv.preview?.problem ?? "Aucune information structurée détectée."}
+            </p>
+          )}
+          {cv.preview?.aiConfigured && cv.preview.source === "rules" && (
+            <EnrichButton onClick={cv.enrich} pending={cv.enriching} />
+          )}
+        </DialogBody>
+
+        <DialogFooter>
+          {detected ? (
+            <>
+              <button
+                type="button"
+                onClick={cv.close}
+                disabled={cv.pending}
+                className="rounded-lg px-2 py-1 text-[13px] font-medium text-muted-foreground hover:text-foreground"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={cv.confirm}
+                disabled={cv.pending}
+                className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-[13px] font-semibold text-primary-foreground hover:bg-primary-hover disabled:pointer-events-none disabled:opacity-45"
+              >
+                {cv.pending ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" /> Enregistrement...
+                  </>
+                ) : (
+                  "Remplir mon profil"
+                )}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={cv.close}
+              disabled={cv.pending}
+              className="btn-press rounded-xl bg-primary px-3.5 py-2 text-[13px] font-semibold text-primary-foreground hover:bg-primary-hover"
+            >
+              Fermer
+            </button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function EnrichButton({ onClick, pending }: { onClick: () => void; pending: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={pending}
+      className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-[12px] font-medium text-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-55"
+    >
+      {pending ? <Loader2 className="size-3.5 animate-spin" /> : <Sparkles className="size-3.5" />}
+      {pending ? "Lecture IA en cours..." : "Améliorer avec l'IA"}
+    </button>
+  );
+}
+
+/** The read, in one line per part of the profile: what was found, and how
+ * much of it. The same order as the form's own parts. */
+export function CvSummary({ detected }: { detected: NonNullable<CvParsePreview["detected"]> }) {
+  const fullName = [detected.firstName, detected.lastName].filter(Boolean).join(" ");
+  const rows = [
+    { label: "Identité", value: fullName || detected.headline },
+    { label: "Expériences", value: count(detected.experiences.length, "poste") },
+    { label: "Formation", value: count(detected.educationHistory.length, "formation") },
+    { label: "Compétences", value: count(detected.skills.length, "compétence") },
+    { label: "Langues", value: count(detected.languages.length, "langue") },
+    { label: "Projets", value: count(detected.projects.length, "projet") },
+  ].filter((row) => row.value);
+
+  return (
+    <ul className="flex flex-col divide-y divide-border">
+      {rows.map((row) => (
+        <li key={row.label} className="flex items-baseline justify-between gap-3 py-2">
+          <span className="text-[12px] font-medium text-muted-foreground">{row.label}</span>
+          <span className="min-w-0 flex-1 truncate text-right text-[13px] text-foreground">{row.value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function count(n: number, one: string) {
+  if (n === 0) return null;
+  return `${n} ${one}${n > 1 ? (one.endsWith("s") ? "" : "s") : ""}`;
 }

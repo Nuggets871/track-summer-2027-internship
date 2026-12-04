@@ -155,6 +155,10 @@
 
   /* The raised edge under every solid button, which gives the press. */
   --button-edge: 0.25rem;
+
+  /* Lays the columns of a form out on even rows, so each label starts on the
+     same line inside its field. */
+  --field-caption: 1.25rem;
 }
 
 /* Sage and forest: see the note on --success above. */
