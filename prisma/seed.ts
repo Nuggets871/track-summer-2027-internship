@@ -53,6 +53,56 @@ const DEMO_PROFILE = {
 async function main() {
   console.log("🌱 Seeding database...");
 
+  // 0. Admin account ------------------------------------------------------
+  // An empty account flagged as administrator, so anything role-dependent can
+  // be tried without touching the demo data. It is created once: an existing
+  // account with this address is never overwritten.
+  const adminEmail = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() || "admin@stage-copilot.test";
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || "admin1234";
+
+  if (!(await prisma.user.findUnique({ where: { email: adminEmail } }))) {
+    await prisma.user.create({
+      data: {
+        email: adminEmail,
+        passwordHash: await hashPassword(adminPassword),
+        emailVerifiedAt: new Date(),
+        name: "Claire Dupont",
+        firstName: "Claire",
+        lastName: "Dupont",
+        // A filled headline is what keeps the first-run page away: these
+        // accounts exist to compare roles, not to walk the onboarding again.
+        headline: "Compte de test administrateur",
+        isAdmin: true,
+        settings: { create: {} },
+      },
+    });
+    console.log("👑 Compte administrateur créé.");
+  }
+
+  // 0b. Member account ----------------------------------------------------
+  // The counterpart of the admin: a normal account, with a known password, so
+  // every screen can be compared side by side. Empty on purpose; the demo
+  // account below is the one carrying sample data.
+  const memberEmail = process.env.SEED_MEMBER_EMAIL?.trim().toLowerCase() || "membre@stage-copilot.test";
+  const memberPassword = process.env.SEED_MEMBER_PASSWORD || "membre1234";
+
+  if (!(await prisma.user.findUnique({ where: { email: memberEmail } }))) {
+    await prisma.user.create({
+      data: {
+        email: memberEmail,
+        passwordHash: await hashPassword(memberPassword),
+        emailVerifiedAt: new Date(),
+        name: "Marc Petit",
+        firstName: "Marc",
+        lastName: "Petit",
+        headline: "Compte de test membre",
+        isAdmin: false,
+        settings: { create: {} },
+      },
+    });
+    console.log("🙋 Compte membre créé.");
+  }
+
   // 1. Demo account -------------------------------------------------------
   // A real account, so the demo data can be explored by signing in. The
   // password is printed at the end and is meant for local use only.
@@ -83,6 +133,7 @@ async function main() {
           email: demoEmail,
           passwordHash: await hashPassword(demoPassword),
           emailVerifiedAt: new Date(),
+          isAdmin: false,
           ...demoProfileData,
           settings: {
             create: {
@@ -542,7 +593,10 @@ Langues : Français (natif), Anglais (courant), Espagnol (intermédiaire)`;
   });
 
   console.log("✅ Seed terminé.");
-  console.log(`   Connexion : ${demoEmail} / ${demoPassword}`);
+  console.log("   Comptes de test :");
+  console.log(`     admin  (admin)  ${adminEmail} / ${adminPassword}`);
+  console.log(`     membre (normal) ${memberEmail} / ${memberPassword}`);
+  console.log(`     démo   (données d'exemple, créé par ce seed) ${demoEmail} / ${demoPassword}`);
 }
 
 main()
