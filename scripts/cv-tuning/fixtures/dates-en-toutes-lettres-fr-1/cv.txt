@@ -1,0 +1,31 @@
+Inès Bernard
+Candidate au poste d ingénieure données junior
+Grenoble | ines.bernard@example.com
+PROFIL
+Diplômée en mathématiques appliquées, avec une première expérience en traitement de données environnementales.
+EXPÉRIENCE
+Analyste données junior | Observatoire fictif des Alpes | Septembre 2023 - Juin 2024
+Mise en qualité de séries de mesures et préparation de rapports reproductibles pour l équipe climat.
+Stagiaire data | Monts & Mesures | 04/2023 - 08/2023
+Automatisation de contrôles de cohérence et visualisation de données de terrain.
+FORMATION
+Master Mathématiques appliquées et science des données | Université des Alpes imaginaires | 2022 - 2024
+Statistique, apprentissage automatique et calcul scientifique.
+Licence Mathématiques | Université des Alpes imaginaires | 2019 - 2022
+COMPÉTENCES
+Python
+SQL
+Pandas
+scikit-learn
+Jupyter
+Git
+LANGUES
+Français: NATIVE
+Anglais: ADVANCED (C1)
+PROJETS
+Qualité de l air: Analyse exploratoire de mesures urbaines et comparaison de modèles de régression.
+Tools: Python, Pandas, scikit-learn
+CV FICTIF - DONNEES DE TEST
+
+-- 1 of 1 --
+

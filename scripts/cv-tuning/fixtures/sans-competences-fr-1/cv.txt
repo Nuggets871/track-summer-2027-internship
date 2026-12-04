@@ -1,0 +1,21 @@
+Yanis Roux
+Élève ingénieur en systèmes embarqués
+Toulouse | yanis.roux@example.com
+EXPÉRIENCE
+Stagiaire firmware | Orbite Instruments | 06/2025 - 08/2025
+Développement en C de pilotes pour capteurs, intégration FreeRTOS et tests sur carte de prototypage.
+Projet tutoré, télémétrie | École supérieure fictive de Toulouse | 09/2024 - 01/2025
+Acquisition de données avec Python et liaison série; conception d une carte simple sous KiCad.
+FORMATION
+Diplôme ingénieur, systèmes embarqués | École supérieure fictive de Toulouse | 2022 - 2027
+Formation en électronique, programmation bas niveau et systèmes temps réel.
+LANGUES
+Français: NATIVE
+Anglais: ADVANCED (C1)
+PROJETS
+Balise de mesure: Prototype basse consommation qui enregistre température et humidité puis exporte les mesures en série.
+Tools: C, FreeRTOS, KiCad
+CV FICTIF - DONNEES DE TEST
+
+-- 1 of 1 --
+

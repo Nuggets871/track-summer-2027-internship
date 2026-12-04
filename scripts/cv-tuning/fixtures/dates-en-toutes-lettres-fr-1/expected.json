@@ -1,0 +1,78 @@
+{
+  "firstName": "Inès",
+  "lastName": "Bernard",
+  "email": "ines.bernard@example.com",
+  "phone": null,
+  "location": "Grenoble",
+  "headline": "Candidate au poste d ingénieure données junior",
+  "summary": "Diplômée en mathématiques appliquées, avec une première expérience en traitement de données environnementales.",
+  "educationLevel": "MASTER",
+  "fieldOfStudy": "Mathématiques appliquées et science des données",
+  "graduationYear": 2024,
+  "yearsOfExperience": 1.3,
+  "skills": [
+    "Python",
+    "SQL",
+    "Pandas",
+    "scikit-learn",
+    "Jupyter",
+    "Git"
+  ],
+  "languages": [
+    {
+      "language": "Français",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Anglais",
+      "level": "ADVANCED",
+      "detail": "C1"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Analyste données junior",
+      "company": "Observatoire fictif des Alpes",
+      "startDate": "2023-09",
+      "endDate": "2024-06",
+      "description": "Mise en qualité de séries de mesures et préparation de rapports reproductibles pour l équipe climat."
+    },
+    {
+      "title": "Stagiaire data",
+      "company": "Monts & Mesures",
+      "startDate": "2023-04",
+      "endDate": "2023-08",
+      "description": "Automatisation de contrôles de cohérence et visualisation de données de terrain."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Université des Alpes imaginaires",
+      "degree": "Master Mathématiques appliquées et science des données",
+      "startDate": "2022",
+      "endDate": "2024",
+      "description": "Statistique, apprentissage automatique et calcul scientifique."
+    },
+    {
+      "institution": "Université des Alpes imaginaires",
+      "degree": "Licence Mathématiques",
+      "startDate": "2019",
+      "endDate": "2022",
+      "description": null
+    }
+  ],
+  "projects": [
+    {
+      "name": "Qualité de l air",
+      "description": "Analyse exploratoire de mesures urbaines et comparaison de modèles de régression.",
+      "technologies": [
+        "Python",
+        "Pandas",
+        "scikit-learn"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}

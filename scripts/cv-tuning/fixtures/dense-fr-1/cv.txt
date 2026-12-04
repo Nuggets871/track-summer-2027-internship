@@ -1,0 +1,38 @@
+Maël Garnier
+Recherche un stage en cybersécurité défensive
+Lille | mael.garnier@example.com
+PROFIL
+Étudiant en informatique, orienté analyse de journaux, durcissement de systèmes et automatisation de contrôles.
+EXPÉRIENCE
+Assistant sécurité informatique | Coopérative Nordique | 01/2025 - 08/2025
+Inventaire de configurations, rédaction de scripts de vérification et suivi des alertes avec l équipe systèmes.
+Technicien support étudiant | Université du Nord fictive | 09/2024 - 01/2025
+Diagnostic de postes Linux et Windows, documentation des incidents récurrents.
+Stagiaire informatique | Médiathèque des Flandres | 06/2023 - 08/2023
+Déploiement de postes, gestion de comptes et mise à jour des consignes de sauvegarde.
+FORMATION
+Master Cybersécurité | Université du Nord fictive | 2024 - 2026
+Sécurité des systèmes, réseaux et réponse aux incidents.
+Licence Informatique | Université du Nord fictive | 2021 - 2024
+Systèmes, programmation et réseaux.
+COMPÉTENCES
+Linux
+Python
+Bash
+Docker
+Git
+Wireshark
+SQL
+Ansible
+LANGUES
+Français: NATIVE
+Anglais: ADVANCED (C1)
+PROJETS
+Audit local: Scripts de contrôle de configuration pour un parc Linux de laboratoire.
+Tools: Python, Bash, Ansible
+Tableau de bord incidents: Prototype de suivi des incidents étudiants à partir de données anonymisées.
+Tools: Python, SQL
+CV FICTIF - DONNEES DE TEST
+
+-- 1 of 1 --
+
