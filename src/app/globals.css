@@ -5,44 +5,136 @@
 /*
  * Design tokens.
  *
- * The palette is deliberately warm and grounded, not the default blue-violet
- * of generated interfaces: ink for text, a single confident green for action
- * and progress, amber for streaks, and a clay red for what needs attention.
- * Colour carries meaning here (green = go / done, amber = keep the habit,
- * red = late), so it is never used as decoration.
+ * The app borrows the language of language-learning games: big rounded cards,
+ * a button that presses down, a streak and a level. Its own colour is pink
+ * (a vivid magenta rose, the way Duolingo wears green): primary is what you
+ * act on, soft pink is the tint of progress surfaces.
+ *
+ * The other hues keep their meaning and are never used for decoration:
+ * amber for the streak and what is due soon, clay red for what is late.
+ *
+ * A palette, one of 8 (see src/lib/theme.ts), is a `[data-theme]` block of
+ * five numbers and nothing else:
+ *
+ * - `--hue`: the angle every neutral is tinted with, so a violet app has
+ *   violet shadows rather than grey ones that read as dirt;
+ * - `--tone-l` and `--tone-c`: the lightness and chroma of its primary, and
+ *   `--tone-hover` / `--tone-shade`: the same value a step brighter (on
+ *   hover) and a step darker (the edge under a solid button). These two are
+ *   written out rather than computed: a shade is a fixed darkening of the
+ *   face, and lightness cannot go below 0 to get there.
+ *
+ * A new palette is therefore one block here plus one entry in theme.ts.
  */
+:root,
+:root[data-theme="rose"] {
+  --hue: 350;
+  --tone-l: 0.63;
+  --tone-c: 0.21;
+  --tone-hover: 0.58;
+  --tone-shade: 0.5;
+}
+
+:root[data-theme="violet"] {
+  --hue: 295;
+  --tone-l: 0.58;
+  --tone-c: 0.22;
+  --tone-hover: 0.53;
+  --tone-shade: 0.45;
+}
+
+:root[data-theme="indigo"] {
+  --hue: 265;
+  --tone-l: 0.55;
+  --tone-c: 0.18;
+  --tone-hover: 0.5;
+  --tone-shade: 0.42;
+}
+
+:root[data-theme="océan"] {
+  --hue: 235;
+  --tone-l: 0.58;
+  --tone-c: 0.15;
+  --tone-hover: 0.53;
+  --tone-shade: 0.45;
+}
+
+:root[data-theme="sauge"] {
+  --hue: 165;
+  --tone-l: 0.56;
+  --tone-c: 0.13;
+  --tone-hover: 0.51;
+  --tone-shade: 0.43;
+}
+
+:root[data-theme="forêt"] {
+  --hue: 145;
+  --tone-l: 0.54;
+  --tone-c: 0.16;
+  --tone-hover: 0.49;
+  --tone-shade: 0.41;
+}
+
+/* Amber is the one light hue: its primary is darker so that white text on it
+ * holds, and the dark mode, raising it, lands on a clear gold. */
+:root[data-theme="ambre"] {
+  --hue: 60;
+  --tone-l: 0.6;
+  --tone-c: 0.14;
+  --tone-hover: 0.54;
+  --tone-shade: 0.45;
+}
+
+:root[data-theme="corail"] {
+  --hue: 30;
+  --tone-l: 0.62;
+  --tone-c: 0.19;
+  --tone-hover: 0.57;
+  --tone-shade: 0.49;
+}
+
 :root {
   --radius: 1rem;
 
-  --background: oklch(0.985 0.006 95);
-  --foreground: oklch(0.24 0.02 80);
+  /* Everything about the primary is derived from the palette, once for each
+   * mode. A soft tint is "the palette's hue, much paler", whatever hue the
+   * person picked, so the eight stay consistent with each other. */
+  --primary: oklch(var(--tone-l) var(--tone-c) var(--hue));
+  --primary-hover: oklch(var(--tone-hover) var(--tone-c) var(--hue));
+  --primary-shade: oklch(var(--tone-shade) var(--tone-c) var(--hue));
+  --ring: oklch(var(--tone-l) var(--tone-c) var(--hue) / 0.45);
+
+  --background: oklch(0.99 0.008 var(--hue));
+  --foreground: oklch(0.27 0.03 var(--hue));
 
   --surface: oklch(1 0 0);
-  --surface-hover: oklch(0.975 0.008 95);
-  --surface-muted: oklch(0.955 0.01 95);
+  --surface-hover: oklch(0.975 0.012 var(--hue));
+  --surface-muted: oklch(0.955 0.018 var(--hue));
 
-  --border: oklch(0.9 0.012 90);
-  --border-strong: oklch(0.82 0.015 90);
+  --border: oklch(0.91 0.018 var(--hue));
+  --border-strong: oklch(0.83 0.025 var(--hue));
 
-  --muted-foreground: oklch(0.5 0.015 80);
-  --subtle-foreground: oklch(0.62 0.012 80);
+  --muted-foreground: oklch(0.52 0.025 var(--hue));
+  --subtle-foreground: oklch(0.64 0.02 var(--hue));
 
-  /* Primary: the green of "envoyer", "terminé", "avancer". */
-  --primary: oklch(0.63 0.16 145);
-  --primary-foreground: oklch(0.99 0.01 145);
-  --primary-hover: oklch(0.58 0.16 145);
-  --primary-shade: oklch(0.5 0.14 145);
-  --primary-soft: oklch(0.94 0.05 145);
-  --primary-soft-foreground: oklch(0.36 0.1 145);
+  /* The text on a solid primary is white, except on a light hue (amber),
+   * where it has to go dark to stay legible. */
+  --primary-foreground: oklch(from var(--primary) clamp(0, (0.62 - l) * 1000, 1) 0.008 h);  --primary-soft: oklch(0.95 0.035 var(--hue));
+  --primary-soft-foreground: oklch(from var(--primary) 0.4 0.15 h);
 
   /* Accent: the amber of the streak and of rewards. */
   --accent: oklch(0.78 0.15 70);
   --accent-soft: oklch(0.96 0.05 80);
   --accent-foreground: oklch(0.4 0.1 60);
 
-  --success: oklch(0.63 0.16 145);
-  --success-soft: oklch(0.94 0.05 145);
-  --success-foreground: oklch(0.36 0.1 145);
+  /* Success stays a real green even when primary is green: a signed,
+   * accepted or completed thing must not read like an action to take. It
+   * only steps aside for the green palettes, where the two would vanish
+   * into each other, and turns teal there. */
+  --success-hue: 150;
+  --success: oklch(0.61 0.16 var(--success-hue));
+  --success-soft: oklch(0.94 0.05 var(--success-hue));
+  --success-foreground: oklch(0.35 0.1 var(--success-hue));
 
   --warning: oklch(0.78 0.15 70);
   --warning-soft: oklch(0.96 0.05 80);
@@ -56,45 +148,54 @@
   --info-soft: oklch(0.95 0.03 240);
   --info-foreground: oklch(0.38 0.1 240);
 
-  --ring: oklch(0.63 0.16 145 / 0.45);
-
-  --sidebar: oklch(0.97 0.008 95);
-  --sidebar-foreground: oklch(0.35 0.02 80);
-  --sidebar-border: oklch(0.91 0.012 90);
-  --sidebar-active: oklch(0.93 0.05 145);
+  --sidebar: oklch(0.975 0.012 var(--hue));
+  --sidebar-foreground: oklch(0.37 0.03 var(--hue));
+  --sidebar-border: oklch(0.915 0.018 var(--hue));
+  --sidebar-active: oklch(0.94 0.04 var(--hue));
 
   /* The raised edge under every solid button, which gives the press. */
   --button-edge: 0.25rem;
 }
 
+/* Sage and forest: see the note on --success above. */
+:root[data-theme="sauge"],
+:root[data-theme="forêt"] {
+  --success-hue: 195;
+}
+
 .dark {
-  --background: oklch(0.19 0.012 80);
-  --foreground: oklch(0.94 0.008 90);
+  /* The dark mode raises every primary by the same step, so the palette keeps
+   * its own lightness: at the light mode's value, the action colour sits too
+   * close to the near-black ground to feel pressable. A light hue such as
+   * amber got a paler lightness in its own block, so read it from --hue. */
+  --primary: oklch(calc(var(--tone-l) + 0.09) calc(var(--tone-c) * 0.95) var(--hue));
+  --primary-hover: oklch(calc(var(--tone-l) + 0.14) var(--tone-c) var(--hue));
+  --primary-shade: oklch(calc(var(--tone-l) - 0.11) var(--tone-c) var(--hue));
+  --ring: oklch(var(--tone-l) var(--tone-c) var(--hue) / 0.5);
 
-  --surface: oklch(0.23 0.014 80);
-  --surface-hover: oklch(0.27 0.016 80);
-  --surface-muted: oklch(0.26 0.014 80);
+  --background: oklch(0.19 0.015 var(--hue));
+  --foreground: oklch(0.94 0.01 var(--hue));
 
-  --border: oklch(0.33 0.016 80);
-  --border-strong: oklch(0.42 0.018 80);
+  --surface: oklch(0.23 0.018 var(--hue));
+  --surface-hover: oklch(0.27 0.02 var(--hue));
+  --surface-muted: oklch(0.26 0.019 var(--hue));
 
-  --muted-foreground: oklch(0.7 0.012 85);
-  --subtle-foreground: oklch(0.58 0.012 85);
+  --border: oklch(0.33 0.022 var(--hue));
+  --border-strong: oklch(0.42 0.025 var(--hue));
 
-  --primary: oklch(0.72 0.16 145);
-  --primary-foreground: oklch(0.18 0.03 145);
-  --primary-hover: oklch(0.77 0.15 145);
-  --primary-shade: oklch(0.5 0.12 145);
-  --primary-soft: oklch(0.3 0.06 145);
-  --primary-soft-foreground: oklch(0.86 0.1 145);
+  --muted-foreground: oklch(0.72 0.02 var(--hue));
+  --subtle-foreground: oklch(0.6 0.02 var(--hue));
 
+  --primary-foreground: oklch(0.18 0.03 var(--hue));
+  --primary-soft: oklch(0.31 0.07 var(--hue));
+  --primary-soft-foreground: oklch(0.88 0.09 var(--hue));
   --accent: oklch(0.8 0.14 75);
   --accent-soft: oklch(0.32 0.06 70);
   --accent-foreground: oklch(0.9 0.1 80);
 
-  --success: oklch(0.72 0.16 145);
-  --success-soft: oklch(0.3 0.06 145);
-  --success-foreground: oklch(0.86 0.1 145);
+  --success: oklch(0.72 0.15 var(--success-hue));
+  --success-soft: oklch(0.3 0.06 var(--success-hue));
+  --success-foreground: oklch(0.86 0.1 var(--success-hue));
 
   --warning: oklch(0.8 0.14 75);
   --warning-soft: oklch(0.32 0.06 70);
@@ -108,12 +209,10 @@
   --info-soft: oklch(0.3 0.05 240);
   --info-foreground: oklch(0.86 0.08 240);
 
-  --ring: oklch(0.72 0.16 145 / 0.5);
-
-  --sidebar: oklch(0.17 0.012 80);
-  --sidebar-foreground: oklch(0.78 0.012 85);
-  --sidebar-border: oklch(0.29 0.014 80);
-  --sidebar-active: oklch(0.3 0.06 145);
+  --sidebar: oklch(0.17 0.015 var(--hue));
+  --sidebar-foreground: oklch(0.8 0.015 var(--hue));
+  --sidebar-border: oklch(0.29 0.02 var(--hue));
+  --sidebar-active: oklch(0.31 0.07 var(--hue));
 }
 
 @theme inline {

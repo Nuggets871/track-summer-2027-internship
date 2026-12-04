@@ -17,6 +17,8 @@ export type AppSettings = {
   preferredCurrencies: string[];
   sourceOptions: string[];
   theme: "light" | "dark" | "system";
+  /** Palette id the tab icon follows, or null for the app's own rose. */
+  iconPalette: string | null;
   followUpRuleDays: number;
   staleOpportunityDays: number;
   deadlineWarningDays: number;
@@ -49,6 +51,7 @@ export async function getSettings(): Promise<AppSettings> {
     preferredCurrencies: safeJsonParse(row.preferredCurrencies, DEFAULT_CURRENCIES),
     sourceOptions: safeJsonParse(row.sourceOptions, DEFAULT_SOURCES),
     theme: (row.theme as AppSettings["theme"]) ?? "system",
+    iconPalette: row.iconPalette ?? null,
     followUpRuleDays: row.followUpRuleDays,
     staleOpportunityDays: row.staleOpportunityDays,
     deadlineWarningDays: row.deadlineWarningDays,

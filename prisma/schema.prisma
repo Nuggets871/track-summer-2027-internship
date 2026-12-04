@@ -471,6 +471,9 @@ model Setting {
   preferredCurrencies  String? // JSON array, default ["EUR","USD","GBP"]
   sourceOptions        String? // JSON array of opportunity sources
   theme                String    @default("system") // light | dark | system
+  // The colour of the tab icon: a palette id from src/lib/theme.ts, or null
+  // for the app's own rose. Kept per account so it survives a new browser.
+  iconPalette          String?
   followUpRuleDays     Int       @default(7)
   staleOpportunityDays Int       @default(14)
   deadlineWarningDays  Int       @default(3)
