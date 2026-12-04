@@ -89,7 +89,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           <div className="flex min-w-0 flex-1 flex-col">
             <Topbar userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} />
             <main className="flex-1 overflow-y-auto">
-              <div className="mx-auto w-full max-w-[1180px] px-5 py-8 md:px-8">{children}</div>
+              {/* The page takes the whole column next to the sidebar: no
+                  centred max width, so no empty margins on a wide screen.
+                  Only a gutter keeps the content off the window edge. */}
+              <div className="w-full px-5 py-8 md:px-8">{children}</div>
             </main>
           </div>
           <CommandPalette items={searchIndex} />
