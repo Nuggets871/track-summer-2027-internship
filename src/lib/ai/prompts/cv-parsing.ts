@@ -81,7 +81,8 @@ export async function parseCvWithAI(rawText: string): Promise<ParsedCvData | nul
 
 export function sanitizeParsedCv(raw: Record<string, unknown>): ParsedCvData {
   const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim() : null);
-  const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  // Int columns and the profile form: a model could still answer 2.5 years.
+  const whole = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? Math.floor(v) : null);
   const eduLevels = ["HIGH_SCHOOL", "ASSOCIATE", "BACHELOR", "MASTER", "PHD"];
   const edu = (v: unknown): string | null => (typeof v === "string" && eduLevels.includes(v) ? v : null);
   const langLevels = ["BASIC", "INTERMEDIATE", "ADVANCED", "FLUENT", "NATIVE"];
@@ -144,8 +145,8 @@ export function sanitizeParsedCv(raw: Record<string, unknown>): ParsedCvData {
     summary: str(raw.summary),
     educationLevel: edu(raw.educationLevel),
     fieldOfStudy: str(raw.fieldOfStudy),
-    graduationYear: num(raw.graduationYear),
-    yearsOfExperience: num(raw.yearsOfExperience),
+    graduationYear: whole(raw.graduationYear),
+    yearsOfExperience: whole(raw.yearsOfExperience),
     skills,
     languages,
     experiences,
