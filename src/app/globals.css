@@ -312,7 +312,14 @@ select:disabled {
   animation: pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-/* Respect a user who asked for less motion. */
+/* Respect a user who asked for less motion.
+ *
+ * A spinner is the one motion kept: it is what says "the app is working", and
+ * with the global rule above a person who reduces motion saw a frozen glyph on
+ * every pending button, which reads as a hung page rather than a wait. The
+ * rotation is small, steady and inside its own icon, so it is the least
+ * movement a busy state can show. Every other animation (fades, pops, pulses)
+ * stays off. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -320,5 +327,9 @@ select:disabled {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }
