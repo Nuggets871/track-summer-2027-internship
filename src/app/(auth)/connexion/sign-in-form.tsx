@@ -2,8 +2,10 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { signIn, type AuthState } from "@/lib/auth/actions";
 
@@ -33,12 +35,18 @@ export function SignInForm() {
             Oublié ?
           </Link>
         </div>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required withLabel />
         {state.fieldErrors?.password && <p className="text-[12px] text-danger">{state.fieldErrors.password}</p>}
       </div>
 
       <Button type="submit" size="lg" disabled={pending} className="mt-1">
-        {pending ? "Connexion..." : "Se connecter"}
+        {pending ? (
+          <>
+            <Loader2 className="animate-spin" /> Connexion...
+          </>
+        ) : (
+          "Se connecter"
+        )}
       </Button>
 
       <p className="text-center text-[13px] text-muted-foreground">

@@ -2,8 +2,10 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { signUp, type AuthState } from "@/lib/auth/actions";
 
@@ -34,13 +36,19 @@ export function SignUpForm() {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="password">Mot de passe</Label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" required />
-        <p className="text-[12px] text-muted-foreground">8 caractères minimum, avec au moins une lettre et un chiffre.</p>
+        <PasswordInput id="password" name="password" autoComplete="new-password" required withLabel />
+        <p className="text-[12px] text-muted-foreground">8 caractères minimum.</p>
         {state.fieldErrors?.password && <p className="text-[12px] text-danger">{state.fieldErrors.password}</p>}
       </div>
 
       <Button type="submit" size="lg" disabled={pending} className="mt-1">
-        {pending ? "Création..." : "Créer mon compte"}
+        {pending ? (
+          <>
+            <Loader2 className="animate-spin" /> Création...
+          </>
+        ) : (
+          "Créer mon compte"
+        )}
       </Button>
 
       <p className="text-center text-[13px] text-muted-foreground">
