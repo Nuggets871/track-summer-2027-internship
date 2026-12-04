@@ -1,0 +1,69 @@
+{
+  "firstName": "Morgan",
+  "lastName": "Blake",
+  "email": "morgan.blake@example.com",
+  "phone": null,
+  "location": "Manchester",
+  "headline": "Graduate mechanical engineer | renewable energy",
+  "summary": "Mechanical engineering graduate with placement experience in test operations and design documentation.",
+  "educationLevel": "MASTER",
+  "fieldOfStudy": "Mechanical Engineering",
+  "graduationYear": 2024,
+  "yearsOfExperience": 2.2,
+  "skills": [
+    "SolidWorks",
+    "MATLAB",
+    "Python",
+    "ANSYS",
+    "Excel"
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "French",
+      "level": "BASIC",
+      "detail": "A2"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Graduate engineering assistant",
+      "company": "Pennine Wind Systems",
+      "startDate": "2024-07",
+      "endDate": "2025-08",
+      "description": "Prepared test summaries, maintained design records and supported component inspection."
+    },
+    {
+      "title": "Engineering placement student",
+      "company": "North Works Energy",
+      "startDate": "2022-07",
+      "endDate": "2023-06",
+      "description": "Updated CAD drawings and helped organize results from materials testing."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Northbridge Institute of Technology",
+      "degree": "MEng Mechanical Engineering",
+      "startDate": "2019",
+      "endDate": "2024",
+      "description": "Integrated masters degree with a final project on small-scale wind turbine performance."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Rotor test rig",
+      "description": "Designed an academic test fixture and analyzed vibration measurements.",
+      "technologies": [
+        "SolidWorks",
+        "MATLAB"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}

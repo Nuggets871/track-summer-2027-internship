@@ -1,6 +1,9 @@
 import { aiJson } from "@/lib/ai/json";
 import { UNTRUSTED_DATA_RULE, wrapUntrusted } from "@/lib/ai/prompts/shared";
+import type { ParsedCvData, ParsedCvEducation, ParsedCvExperience, ParsedCvLanguage, ParsedCvProject } from "@/lib/cv-parsed-data";
 import { normalizeSkillList } from "@/lib/skill-normalization";
+
+export type { ParsedCvData, ParsedCvEducation, ParsedCvExperience, ParsedCvLanguage, ParsedCvProject } from "@/lib/cv-parsed-data";
 
 const SYSTEM_PROMPT = `Tu extrais fidèlement les informations d'un CV pour construire le dossier candidat utilisé par un assistant de candidature.
 
@@ -33,37 +36,6 @@ RÈGLES STRICTES :
   "projects": [{ "name": string, "description": string, "technologies": string[], "url": string | null, "repositoryUrl": string | null }]
 }
 Les dates dans experiences doivent rester au format tel qu'écrit dans le CV si non standard (ex: "2023"), ou YYYY-MM si précis.`;
-
-export type ParsedCvExperience = {
-  title: string;
-  company: string;
-  startDate: string | null;
-  endDate: string | null;
-  description: string | null;
-};
-
-export type ParsedCvLanguage = { language: string; level: string; detail?: string | null };
-export type ParsedCvEducation = { institution: string; degree: string; startDate: string | null; endDate: string | null; description: string | null };
-export type ParsedCvProject = { name: string; description: string; technologies: string[]; url: string | null; repositoryUrl: string | null };
-
-export type ParsedCvData = {
-  firstName: string | null;
-  lastName: string | null;
-  email: string | null;
-  phone: string | null;
-  location: string | null;
-  headline: string | null;
-  summary: string | null;
-  educationLevel: string | null;
-  fieldOfStudy: string | null;
-  graduationYear: number | null;
-  yearsOfExperience: number | null;
-  skills: string[];
-  languages: ParsedCvLanguage[];
-  experiences: ParsedCvExperience[];
-  educationHistory: ParsedCvEducation[];
-  projects: ParsedCvProject[];
-};
 
 export async function parseCvWithAI(rawText: string): Promise<ParsedCvData | null> {
   if (!rawText.trim()) return null;

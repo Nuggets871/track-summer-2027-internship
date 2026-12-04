@@ -1,0 +1,29 @@
+Morgan Blake
+Graduate mechanical engineer | renewable energy
+Manchester | morgan.blake@example.com
+PROFILE
+Mechanical engineering graduate with placement experience in test operations and design documentation.
+EXPERIENCE
+Graduate engineering assistant | Pennine Wind Systems | 07/2024 - 08/2025
+Prepared test summaries, maintained design records and supported component inspection.
+Engineering placement student | North Works Energy | 07/2022 - 06/2023
+Updated CAD drawings and helped organize results from materials testing.
+EDUCATION
+MEng Mechanical Engineering | Northbridge Institute of Technology | 2019 - 2024
+Integrated masters degree with a final project on small-scale wind turbine performance.
+SKILLS
+SolidWorks
+MATLAB
+Python
+ANSYS
+Excel
+LANGUAGES
+English: NATIVE
+French: BASIC (A2)
+PROJECTS
+Rotor test rig: Designed an academic test fixture and analyzed vibration measurements.
+Tools: SolidWorks, MATLAB
+SYNTHETIC CV - TEST DATA
+
+-- 1 of 1 --
+
