@@ -160,8 +160,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
-* {
-  border-color: var(--color-border);
+/*
+ * In the base layer, not bare: an unlayered `*` rule outranks every Tailwind
+ * utility, so `border-transparent`, `border-primary` and `border-danger` were
+ * all silently painted with this one grey. Utilities come after base and win.
+ */
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
 }
 
 html {
@@ -183,10 +190,57 @@ body {
   color: var(--color-primary-soft-foreground);
 }
 
+/*
+ * The hand on everything that acts.
+ *
+ * Browsers give <button> an arrow cursor, and Tailwind's preflight keeps it
+ * that way, so every button in the app felt dead on hover unless someone
+ * remembered a `cursor-pointer` class. One rule here, instead: buttons,
+ * switches, tabs, summary rows, selects. A disabled control says so.
+ */
+a[href],
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+[role="tab"]:not([data-disabled]),
+[role="checkbox"]:not([data-disabled]),
+[role="switch"]:not([data-disabled]),
+[role="menuitem"]:not([data-disabled]),
+[role="option"]:not([data-disabled]),
+summary,
+label[for],
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+/*
+ * No zoom when a field is tapped.
+ *
+ * iOS Safari zooms the page as soon as a field smaller than 16px receives
+ * focus, and never zooms back on its own, which leaves the sign-in screen
+ * stuck at an odd scale. Fields keep 14px on a desktop pointer; on a touch
+ * device, or a phone-width window, they are 16px, so tapping one only places
+ * the caret.
+ */
+@media (pointer: coarse), (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+button:disabled,
+[aria-disabled="true"],
+select:disabled {
+  cursor: not-allowed;
+}
+
+/* The ring follows whatever radius the element already has. It used to force
+ * `border-radius: 6px` here, which quietly flattened every rounded surface the
+ * moment it received focus, a dialog included. */
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 /* Slim, unobtrusive scrollbars */
@@ -258,7 +312,14 @@ body {
   animation: pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
 
-/* Respect a user who asked for less motion. */
+/* Respect a user who asked for less motion.
+ *
+ * A spinner is the one motion kept: it is what says "the app is working", and
+ * with the global rule above a person who reduces motion saw a frozen glyph on
+ * every pending button, which reads as a hung page rather than a wait. The
+ * rotation is small, steady and inside its own icon, so it is the least
+ * movement a busy state can show. Every other animation (fades, pops, pulses)
+ * stays off. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -266,5 +327,9 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .animate-spin {
+    animation-duration: 1s !important;
+    animation-iteration-count: infinite !important;
   }
 }
