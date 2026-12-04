@@ -49,7 +49,7 @@ export default async function OpportunityDetailPage({ params }: PageProps<"/oppo
     : false;
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6 pb-16">
+    <div className="flex w-full flex-col gap-6 pb-16">
       <OpportunityHeader application={application} stages={stages} />
       <OpportunityOverview application={application} />
       {application.applicationType === "ADVERTISED" && (
