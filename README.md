@@ -194,10 +194,11 @@ le rappelle) ; le dernier profil ne peut pas être supprimé. Les exports JSON,
 CSV et les sauvegardes couvrent tous les profils.
 
 ### ⚙️ Paramètres
-- **IA** — clé API DeepSeek (enregistrer / tester la connexion / afficher-
-  masquer / supprimer), stockée dans la base de données locale, jamais dans
-  le code ni journalisée, avec repli automatique sur la variable d'environnement
-  `DEEPSEEK_API_KEY` si aucune clé n'est enregistrée ;
+- **IA** — chaque compte branche sa propre clé (DeepSeek, Mistral, OpenCode Go
+  ou Zen, ou n'importe quel endpoint compatible OpenAI). Fournisseur, modèle et
+  clé sont enregistrés dans la base locale, jamais dans le code ni journalisés,
+  avec enregistrer / tester la connexion / afficher-masquer / supprimer. Le
+  repli sur `DEEPSEEK_API_KEY` reste possible pour une instance personnelle ;
 - **Apparence** — thème clair/sombre/système ;
 - **Confidentialité & données** — export/import JSON complet, corbeille
   (restauration/purge des opportunités supprimées), suppression des données
@@ -227,17 +228,19 @@ CSV et les sauvegardes couvrent tous les profils.
 | Génération Word | **docx** | Produit un vrai `.docx` à partir du texte de la lettre |
 | Génération PDF | **pdf-lib** | Met en page un PDF A4, sans dépendance native |
 | Tests | **vitest** | Rapide, ESM natif, bonne intégration TypeScript |
-| IA (optionnelle) | **DeepSeek** (API compatible OpenAI), derrière une interface `AiProvider` | Extraction avancée, lettres de motivation, analyse de CV, préparation d'entretien — jamais requise, l'app reste 100 % fonctionnelle sans clé |
+| IA (optionnelle) | Un fournisseur par compte (**DeepSeek**, **Mistral**, **OpenCode**, ou tout endpoint compatible OpenAI), derrière une interface `AiProvider` | Extraction avancée, lettres de motivation, analyse de CV, préparation d'entretien — jamais requise, l'app reste 100 % fonctionnelle sans clé |
 
 > **Note sur l'IA** : le *Match Score* n'est **jamais** calculé par l'IA — il
 > reste une formule pondérée et explicable, pour rester reproductible et
 > vérifiable. L'IA n'intervient que pour des tâches de texte (extraction,
 > lettres, analyse de CV, entretien, coach d'opportunité), chacune avec son
 > propre prompt et des règles strictes de non-invention. Le code parle à une
-> interface `AiProvider` (`src/lib/ai/types.ts`) plutôt qu'à DeepSeek
-> directement : ajouter un autre fournisseur (OpenAI, Anthropic, Gemini)
-> implique un nouveau fichier dans `src/lib/ai/providers/` et une entrée dans
-> le registre (`src/lib/ai/provider.ts`).
+> interface `AiProvider` (`src/lib/ai/types.ts`) plutôt qu'à un fournisseur
+> précis. Chaque compte choisit son fournisseur, son modèle et sa clé
+> (`src/lib/ai/config.ts`) ; le catalogue (`src/lib/ai/catalog.ts`) décrit les
+> endpoints, et un seul client OpenAI-compatible sert tout le monde. Un
+> fournisseur qui parle un autre protocole (Anthropic, Gemini) demanderait un
+> client de plus, sans toucher aux prompts.
 
 ## Installation
 
@@ -373,8 +376,10 @@ src/
     data/                  # Requêtes de lecture côté serveur (Prisma)
     ai/
       types.ts               # Interface AiProvider — le code métier ne connaît qu'elle
-      provider.ts            # Résolution du fournisseur configuré + clé
-      providers/deepseek.ts   # Implémentation DeepSeek
+      catalog.ts             # Fournisseurs proposés (endpoint, modèle, aide)
+      config.ts              # Résolution par compte : fournisseur, clé, modèle, endpoint
+      provider.ts            # Point d'entrée unique (aiChat / isAiConfigured)
+      providers/openai-compatible.ts  # Client unique, compatible OpenAI
       prompts/                # Un module par tâche IA (extraction, lettre, CV, entretien)
     cv-file-text.ts        # Extraction de texte PDF/DOCX/texte brut
     cv-content.ts            # Modèle structuré d'un CV (rubriques, entrées, puces)
@@ -557,8 +562,9 @@ page **Profil** — sans profil, chaque dimension retombe sur une valeur
 neutre faute de données à comparer.
 
 **Les fonctionnalités IA (lettre, analyse de CV, entretien) sont grisées**
-Configurez une clé API DeepSeek dans **Paramètres > IA**, ou définissez
-`DEEPSEEK_API_KEY` dans `.env`. Sans clé, l'app reste pleinement utilisable :
+Connectez votre clé dans **Paramètres > IA** (le premier lancement la demande
+aussi), ou définissez `DEEPSEEK_API_KEY` dans `.env` pour une instance
+personnelle. Sans clé, l'app reste pleinement utilisable :
 l'extraction retombe sur l'analyse heuristique, et les lettres de motivation
 sur un modèle simple à personnaliser soi-même.
 

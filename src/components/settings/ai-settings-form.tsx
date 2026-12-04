@@ -2,70 +2,104 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff, CheckCircle2, XCircle, Trash2 } from "lucide-react";
+import { CheckCircle2, ExternalLink, Loader2, Trash2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { saveDeepSeekKey, deleteDeepSeekKey, testAiConnection, getAiKeyStatus } from "@/lib/actions/ai-settings";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AI_PROVIDERS, AI_PROVIDER_IDS, isAiProviderId } from "@/lib/ai/catalog";
+import { saveAiConfig, deleteAiKey, getAiKeyStatus } from "@/lib/actions/ai-settings";
+import { checkAiKey } from "@/lib/ai/check-key.client";
+import type { AiCheck, AiStatus } from "@/lib/actions/ai-check-types";
+import { AiCheckResult } from "@/components/settings/ai-check-result";
 
-type Status = { configured: boolean; masked: string | null; source: "database" | "env" | "none" };
-
-export function AiSettingsForm({ status }: { status: Status }) {
+/**
+ * Each account connects its own AI key: the app sends the CV, the offers and
+ * the letters to that key and to nothing else. The card says which provider is
+ * in use, lets the account switch, and never shows a stored key in full.
+ *
+ * Both buttons ask the vendor before trusting the fields: "Enregistrer"
+ * verifies first (a refused key is not written), "Tester la connexion" checks
+ * without saving anything.
+ */
+export function AiSettingsForm({ status }: { status: AiStatus }) {
   const [pending, startTransition] = useTransition();
-  const [key, setKey] = useState("");
-  const [reveal, setReveal] = useState(false);
+  const [checking, startChecking] = useTransition();
   const [current, setCurrent] = useState(status);
-  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [provider, setProvider] = useState(status.provider);
+  const [key, setKey] = useState("");
+  const [model, setModel] = useState(status.model);
+  const [baseUrl, setBaseUrl] = useState(status.baseUrl);
+  const [check, setCheck] = useState<AiCheck | null>(null);
+
+  const spec = AI_PROVIDERS[provider];
+  const busy = pending || checking;
+
+  /** The fields as typed. */
+  const draft = () => ({
+    provider,
+    apiKey: key.trim() || undefined,
+    model: model.trim() || undefined,
+    baseUrl: spec.id === "custom" ? baseUrl.trim() : undefined,
+  });
 
   const save = () => {
-    if (!key.trim()) {
-      toast.error("Entre une clé API avant d'enregistrer.");
-      return;
-    }
+    setCheck(null);
     startTransition(async () => {
-      await saveDeepSeekKey(key.trim());
-      setKey("");
-      setTestResult(null);
-      setCurrent(await getAiKeyStatus());
-      toast.success("Clé enregistrée");
+      try {
+        // A key the vendor refuses is not written: the account keeps the
+        // configuration that works instead of one that only looks saved.
+        const result = await checkAiKey(draft());
+        if (!result.ok) {
+          setCheck(result);
+          toast.error(`${result.title}. Rien n'a été enregistré.`);
+          return;
+        }
+        await saveAiConfig(draft());
+        setKey("");
+        setCurrent(await getAiKeyStatus());
+        setCheck(result);
+        toast.success("Clé validée et configuration enregistrée");
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Enregistrement impossible");
+      }
     });
   };
 
   const test = () => {
-    startTransition(async () => {
-      const result = await testAiConnection();
-      setTestResult(result);
-      if (result.ok) toast.success(result.message);
-      else toast.error(result.message);
+    setCheck(null);
+    startChecking(async () => {
+      try {
+        const result = await checkAiKey(draft());
+        setCheck(result);
+        if (!result.ok) toast.error(result.title);
+      } catch {
+        setCheck({ ok: false, title: "Test impossible", detail: "Le serveur n'a pas répondu. Réessaie dans un instant." });
+      }
     });
   };
 
   const remove = () => {
     startTransition(async () => {
-      await deleteDeepSeekKey();
+      await deleteAiKey();
       setCurrent(await getAiKeyStatus());
-      setTestResult(null);
+      setCheck(null);
+      setKey("");
       toast.success("Clé supprimée");
     });
   };
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Intelligence artificielle</CardTitle>
-        <CardDescription>
-          Utilisée pour l&apos;extraction avancée d&apos;offres, les lettres de motivation, l&apos;analyse de CV et la préparation d&apos;entretien.
-          La clé reste stockée localement dans ta base de données · jamais dans le code, jamais journalisée.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Fournisseur :</span>
-          <Badge variant="outline">DeepSeek</Badge>
+      <CardHeader className="flex-col items-start gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle className="text-base">Intelligence artificielle</CardTitle>
           {current.configured ? (
             <Badge variant="success">
-              <CheckCircle2 className="size-3" /> Configuré {current.source === "env" ? "(via .env)" : ""}
+              <CheckCircle2 className="size-3" /> {current.providerLabel}
+              {current.source === "env" ? " (clé de l'instance)" : ""}
             </Badge>
           ) : (
             <Badge variant="outline">
@@ -73,52 +107,133 @@ export function AiSettingsForm({ status }: { status: Status }) {
             </Badge>
           )}
         </div>
+        <CardDescription>
+          Ta clé reste dans ton compte et sert uniquement à cette application. Elle n&apos;est jamais affichée en entier.
+        </CardDescription>
+      </CardHeader>
 
+      <CardContent className="flex flex-col gap-4">
         {current.masked && (
           <p className="text-sm text-muted-foreground">
             Clé actuelle : <span className="font-mono">{current.masked}</span>
+            {current.model ? ` · modèle ${current.model}` : ""}
           </p>
         )}
 
-        <div className="flex items-end gap-2">
-          <div className="flex-1">
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Nouvelle clé API DeepSeek</label>
-            <div className="relative">
-              <Input
-                type={reveal ? "text" : "password"}
-                value={key}
-                onChange={(e) => setKey(e.target.value)}
-                placeholder="sk-..."
-                className="pr-9"
-              />
-              <button
-                type="button"
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                onClick={() => setReveal((r) => !r)}
-              >
-                {reveal ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-              </button>
-            </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Fournisseur</label>
+            <Select
+              value={provider}
+              onValueChange={(value) => {
+                if (!isAiProviderId(value)) return;
+                setProvider(value);
+                setCheck(null);
+                // A model belongs to one vendor: clear it so the default of the
+                // new provider applies instead of sending an unknown id.
+                setModel("");
+              }}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {AI_PROVIDER_IDS.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {AI_PROVIDERS[id].label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-          <Button onClick={save} disabled={pending}>
-            Enregistrer
-          </Button>
+
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Modèle</label>
+            <Input
+              value={model}
+              onChange={(e) => {
+                setModel(e.target.value);
+                setCheck(null);
+              }}
+              placeholder={spec.defaultModel || "nom-du-modèle"}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <label className="text-xs font-medium text-muted-foreground">Clé API</label>
+            <PasswordInput
+              id="ai-key"
+              value={key}
+              onChange={(e) => {
+                setKey(e.target.value);
+                setCheck(null);
+              }}
+              placeholder={current.masked ? "Coller une nouvelle clé pour la remplacer" : spec.keyPlaceholder}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+
+          {spec.id === "custom" && (
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <label className="text-xs font-medium text-muted-foreground">
+                URL du endpoint <span className="font-normal">(Chat Completions complet)</span>
+              </label>
+              <Input
+                value={baseUrl}
+                onChange={(e) => {
+                  setBaseUrl(e.target.value);
+                  setCheck(null);
+                }}
+                placeholder="http://localhost:11434/v1/chat/completions"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={test} disabled={pending || !current.configured}>
-            Tester la connexion
+        <p className="flex flex-wrap items-center gap-1.5 text-[12px] leading-relaxed text-muted-foreground">
+          {spec.hint}
+          {spec.helpUrl && (
+            <a
+              href={spec.helpUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4"
+            >
+              Obtenir une clé <ExternalLink className="size-3" />
+            </a>
+          )}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={save} disabled={busy}>
+            {pending ? (
+              <>
+                <Loader2 className="animate-spin" /> Vérification...
+              </>
+            ) : (
+              "Enregistrer"
+            )}
+          </Button>
+          <Button variant="outline" size="sm" onClick={test} disabled={busy}>
+            {checking ? (
+              <>
+                <Loader2 className="animate-spin" /> Test en cours...
+              </>
+            ) : (
+              "Tester la connexion"
+            )}
           </Button>
           {current.source === "database" && (
-            <Button variant="ghost" size="sm" onClick={remove} disabled={pending}>
+            <Button variant="ghost" size="sm" onClick={remove} disabled={busy}>
               <Trash2 className="size-3.5" /> Supprimer la clé
             </Button>
           )}
         </div>
 
-        {testResult && (
-          <p className={`text-sm ${testResult.ok ? "text-success-foreground" : "text-danger-foreground"}`}>{testResult.message}</p>
-        )}
+        <AiCheckResult check={check} />
       </CardContent>
     </Card>
   );
