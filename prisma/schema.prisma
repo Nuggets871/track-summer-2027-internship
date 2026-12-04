@@ -446,11 +446,16 @@ model Setting {
   // Gamification: how many applications the user commits to sending per week.
   weeklyGoal Int @default(5)
 
-  // AI provider config: the key lives in this database (never in source code,
-  // never logged), so the app never requires an env var edit. A provider
-  // abstraction (src/lib/ai) reads this first and falls back to
-  // DEEPSEEK_API_KEY in .env for compatibility.
-  aiProvider     String  @default("deepseek")
+  // AI provider config, per account: each person brings their own key (BYOK).
+  // The key lives in this database (never in source code, never logged). The
+  // provider layer (src/lib/ai) reads these four columns; `DEEPSEEK_API_KEY`
+  // stays supported as an instance-level fallback for a single-user setup.
+  aiProvider String  @default("deepseek")
+  aiApiKey   String?
+  aiModel    String?
+  /** Only for the "custom" provider: a full Chat Completions endpoint. */
+  aiBaseUrl  String?
+  /** Old single-provider column, kept so existing keys are not lost. */
   deepseekApiKey String?
 
   updatedAt DateTime @updatedAt
