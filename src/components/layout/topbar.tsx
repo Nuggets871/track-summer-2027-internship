@@ -9,15 +9,23 @@ export async function Topbar({ userMenu, isAdmin = false }: { userMenu: React.Re
   const alerts = await getSmartAlerts();
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-8">
-      <MobileNav userMenu={userMenu} isAdmin={isAdmin} />
-      <div className="max-w-md flex-1">
-        <SearchTrigger />
-      </div>
-      <div className="ml-auto flex items-center gap-1">
-        <NotificationsBell alerts={alerts} />
-        <ThemeToggle />
-        <QuickAddMenu />
+    <header className="shrink-0 border-b border-border bg-background/80 backdrop-blur">
+      {/* Same edges as the page below (see the layout's full-width column), so
+          the search starts where the content does and the actions end above
+          its right edge. */}
+      <div className="flex h-16 w-full items-center gap-2 px-3 md:gap-3 md:px-8">
+        <MobileNav userMenu={userMenu} isAdmin={isAdmin} />
+        {/* The field keeps a readable width; the space it does not take is
+            free, which is what carries the actions to the column's right
+            edge instead of leaving the row bunched on the left. */}
+        <div className="flex min-w-0 flex-1 items-center md:max-w-md">
+          <SearchTrigger />
+        </div>
+        <div className="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1">
+          <NotificationsBell alerts={alerts} />
+          <ThemeToggle />
+          <QuickAddMenu />
+        </div>
       </div>
     </header>
   );
