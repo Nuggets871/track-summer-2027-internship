@@ -1,14 +1,14 @@
-// Internship Search Tracker — Prisma schema
-// SQLite does not support native enums, so status-like fields are Strings
-// validated in the application layer (see src/lib/constants.ts) — this also
-// lets the user define custom statuses without a migration.
+// Internship Search Tracker, Prisma schema (PostgreSQL).
+// Status-like fields stay Strings rather than PostgreSQL enums, validated in
+// the application layer (see src/lib/constants.ts): people can define custom
+// statuses without a migration.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

@@ -1,19 +1,46 @@
 services:
+  # PostgreSQL replaced the SQLite file of earlier versions. Its data lives in
+  # a named volume, so rebuilding the app never touches the accounts or the
+  # applications; `docker compose down -v` would delete it.
+  db:
+    image: postgres:17-alpine
+    container_name: track-internship-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-track}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD doit être défini dans .env}
+      POSTGRES_DB: ${POSTGRES_DB:-track}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - track-internship-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-track} -d ${POSTGRES_DB:-track}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - web
+    labels:
+      # No public route: only the app reaches it, over the compose network.
+      - "traefik.enable=false"
+
   app:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: track-internship
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     # Injects the server .env (API keys for AI + discovery) into the container.
     # `environment` below still wins for DATABASE_URL/NODE_ENV.
     env_file:
       - .env
     environment:
-      DATABASE_URL: file:/app/data/track-internship.db
+      DATABASE_URL: postgresql://${POSTGRES_USER:-track}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-track}?schema=public
       NODE_ENV: production
     volumes:
-      - track-internship-data:/app/data
       - track-internship-uploads:/app/uploads
       # Personal reference assets (e.g. the candidate's own cover letter) live
       # on the host, outside git, and are imported into the DB at startup.
@@ -66,5 +93,5 @@ networks:
     external: true
 
 volumes:
-  track-internship-data:
+  track-internship-pgdata:
   track-internship-uploads:

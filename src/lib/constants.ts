@@ -1,7 +1,7 @@
 // Central source of truth for every "enum-like" string field in the app.
-// SQLite can't store native enums, and the brief asks for user-editable
-// statuses, so these are plain string unions validated with zod at the
-// boundaries (server actions) instead of DB-level enums.
+// The brief asks for user-editable statuses, so these are plain string unions
+// validated with zod at the boundaries (server actions) instead of DB-level
+// enums or PostgreSQL enums.
 
 // Deliberately just 7 statuses - the whole workflow must be understandable
 // at a glance. Prefer expressing extra nuance via nextAction/deadline

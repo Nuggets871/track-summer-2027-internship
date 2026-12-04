@@ -12,7 +12,9 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV DATABASE_URL=file:/tmp/build.db
+# The build generates the Prisma client and the static shell; it needs a URL
+# of the right shape but never reaches the database (every page is dynamic).
+ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
 RUN npx prisma migrate deploy && npm run build
@@ -39,7 +41,7 @@ COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/scripts ./scripts
 COPY --from=build /app/package.json ./package.json
 
-RUN mkdir -p /app/data /app/uploads /app/local-assets \
+RUN mkdir -p /app/uploads /app/local-assets \
     && chown -R node:node /app
 
 USER node

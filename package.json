@@ -13,9 +13,12 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "prisma migrate reset --force",
+    "db:reset": "node scripts/reset-dev-db.mjs",
     "pw:install": "playwright install chromium",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:ensure-dev": "node scripts/ensure-dev-database.mjs",
+    "db:import-sqlite": "node scripts/sqlite-to-postgres.mjs",
+    "db:up": "docker compose up -d db"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.1",

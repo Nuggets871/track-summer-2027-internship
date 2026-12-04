@@ -1,16 +1,14 @@
 /**
- * Integration tests against a real (throwaway) SQLite database — created and
- * torn down entirely inside prisma/test.db, never touching dev.db. Exercises
+ * Integration tests against a real (throwaway) PostgreSQL database: each run
+ * drops its schema and replays the migrations, never touching dev data. Exercises
  * the workflows called out as critical in the project brief: updating an
  * opportunity, changing its status, and the backup / CSV import-export
  * round trips.
  */
-import { execFileSync } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
-import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import Papa from "papaparse";
 import { testUser } from "./session-harness";
+import { resetTestDatabase } from "./test-database";
 
 // Server actions call revalidatePath() after every mutation, which needs a
 // live Next.js request context that doesn't exist under plain Vitest — stub
@@ -35,18 +33,9 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "127.0.0.1" }),
 }));
 
-const TEST_DB_PATH = path.join(process.cwd(), "prisma", "test.db");
 
 beforeAll(async () => {
-  if (existsSync(TEST_DB_PATH)) rmSync(TEST_DB_PATH);
-  // Apply the checked-in migrations through Prisma itself, so the harness
-  // needs no external sqlite3 binary and runs exactly the SQL that ships.
-  // DATABASE_URL is pointed at prisma/test.db by tests/setup-test-db.ts.
-  execFileSync("npx", ["prisma", "migrate", "deploy"], {
-    cwd: process.cwd(),
-    env: process.env,
-    stdio: ["pipe", "pipe", "pipe"],
-  });
+  resetTestDatabase();
 
   // Every workflow below runs as a signed-in account, exactly like the app.
   const { signInAs, testUser } = await import("./session-harness");
@@ -57,10 +46,6 @@ beforeAll(async () => {
 afterAll(async () => {
   const { prisma } = await import("@/lib/prisma");
   await prisma.$disconnect();
-  for (const suffix of ["", "-journal", "-wal", "-shm"]) {
-    const file = `${TEST_DB_PATH}${suffix}`;
-    if (existsSync(file)) rmSync(file);
-  }
 });
 
 describe("core opportunity workflows", () => {
