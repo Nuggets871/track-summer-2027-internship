@@ -11,6 +11,7 @@ export async function UserMenu({ collapsed }: { collapsed: boolean }) {
     <UserMenuView
       name={profileDisplayName(user)}
       email={user.email}
+      isAdmin={user.isAdmin}
       collapsed={collapsed}
       signOutAction={signOut}
     />

@@ -26,8 +26,12 @@ export type SessionUser = {
   lastName: string | null;
   emailVerifiedAt: Date | null;
   passwordHash: string;
+  isAdmin: boolean;
+  /** Closed by an administrator, or sitting in their bin. Either way the
+   * session layer refuses it (see getSessionUser). */
+  suspendedAt: Date | null;
+  adminDeletedAt: Date | null;
 };
-
 function expiryFromNow(): Date {
   return new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
 }
@@ -77,6 +81,9 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
           lastName: true,
           emailVerifiedAt: true,
           passwordHash: true,
+          isAdmin: true,
+          suspendedAt: true,
+          adminDeletedAt: true,
         },
       },
     },
@@ -85,6 +92,14 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!session) return null;
 
   if (session.expiresAt.getTime() <= Date.now()) {
+    await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
+    return null;
+  }
+
+  // A suspended account, or one an administrator moved to the bin, holds no
+  // session: the admin screen deletes them when it acts, and this covers a
+  // session minted some other way (a second device, a stale tab).
+  if (session.user.suspendedAt || session.user.adminDeletedAt) {
     await prisma.session.delete({ where: { id: session.id } }).catch(() => {});
     return null;
   }

@@ -21,7 +21,7 @@ export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTabl
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn("border-b border-border transition-colors hover:bg-surface-hover data-[state=selected]:bg-primary-soft", className)}
+      className={cn("border-b border-border transition-colors", className)}
       {...props}
     />
   );
