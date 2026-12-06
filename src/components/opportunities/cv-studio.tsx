@@ -15,6 +15,9 @@ import { inspectCvStyle } from "@/lib/cv-style";
 import { countCvWords, emptyCvContent, type CvContent } from "@/lib/cv-content";
 import { CvPreview } from "@/components/opportunities/cv-preview";
 
+/** Languages a generated document can be written in. */
+const DOCUMENT_LANGUAGE_LABELS: Record<"FR" | "EN", string> = { FR: "Français", EN: "English" };
+
 const REFINE_ACTIONS = [
   { key: "Rends le CV plus concis pour tenir sur une seule page.", label: "Tenir sur une page" },
   { key: "Réordonne les expériences et projets par pertinence pour cette offre.", label: "Réordonner par pertinence" },
@@ -209,11 +212,14 @@ export function CvStudio({
                 <label className="text-xs font-medium text-muted-foreground">Langue</label>
                 <Select value={language} onValueChange={(v) => setLanguage(v as "FR" | "EN")}>
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue>{DOCUMENT_LANGUAGE_LABELS[language]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FR">Français</SelectItem>
-                    <SelectItem value="EN">English</SelectItem>
+                    {Object.entries(DOCUMENT_LANGUAGE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

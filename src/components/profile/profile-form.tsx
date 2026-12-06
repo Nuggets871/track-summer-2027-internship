@@ -465,7 +465,9 @@ function PathCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
           <Field label="Niveau le plus élevé">
             <Select value={draft.educationLevel || undefined} onValueChange={(value) => set("educationLevel", value)}>
               <SelectTrigger aria-label="Niveau le plus élevé">
-                <SelectValue placeholder="Choisir" />
+                <SelectValue placeholder="Choisir">
+                  {EDUCATION_LEVELS.find((level) => level.value === draft.educationLevel)?.label}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {EDUCATION_LEVELS.map((level) => (
@@ -732,7 +734,7 @@ function SkillsCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
                 onValueChange={(value) => set("languages", draft.languages.map((item, i) => (i === index ? { ...item, level: value } : item)))}
               >
                 <SelectTrigger aria-label="Niveau">
-                  <SelectValue />
+                  <SelectValue>{LANGUAGE_LEVELS.find((level) => level.value === language.level)?.label}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {LANGUAGE_LEVELS.map((level) => (

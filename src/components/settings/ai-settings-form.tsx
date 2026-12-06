@@ -135,7 +135,7 @@ export function AiSettingsForm({ status }: { status: AiStatus }) {
               }}
             >
               <SelectTrigger>
-                <SelectValue />
+                <SelectValue>{AI_PROVIDERS[provider].label}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {AI_PROVIDER_IDS.map((id) => (

@@ -18,6 +18,9 @@ import {
 } from "@/lib/actions/ai-actions";
 import { inspectCoverLetterStyle } from "@/lib/ai/cover-letter-style";
 
+/** Languages a generated document can be written in. */
+const DOCUMENT_LANGUAGE_LABELS: Record<"FR" | "EN", string> = { FR: "Français", EN: "English" };
+
 const TONES = [
   { value: "PROFESSIONAL", label: "Professionnel" },
   { value: "NATURAL", label: "Naturel" },
@@ -235,7 +238,7 @@ export function CoverLetterStudio({
                 <label className="text-xs font-medium text-muted-foreground">Ton</label>
                 <Select value={tone} onValueChange={(v) => setTone(v as typeof tone)}>
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue>{TONES.find((option) => option.value === tone)?.label}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {TONES.map((t) => (
@@ -250,11 +253,14 @@ export function CoverLetterStudio({
                 <label className="text-xs font-medium text-muted-foreground">Langue</label>
                 <Select value={language} onValueChange={(v) => setLanguage(v as "FR" | "EN")}>
                   <SelectTrigger>
-                    <SelectValue />
+                    <SelectValue>{DOCUMENT_LANGUAGE_LABELS[language]}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="FR">Français</SelectItem>
-                    <SelectItem value="EN">English</SelectItem>
+                    {Object.entries(DOCUMENT_LANGUAGE_LABELS).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>
+                        {label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
