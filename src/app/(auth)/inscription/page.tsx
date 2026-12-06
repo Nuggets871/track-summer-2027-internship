@@ -15,9 +15,9 @@ export default async function SignUpPage() {
     <AuthFrame>
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Ta recherche, au même endroit</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Ta première candidature prête en 10 minutes</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Tes candidatures, tes documents et ta progression, dans un espace qui n&apos;appartient qu&apos;à toi.
+            Colle une offre de stage : on mesure ce qu&apos;elle attend de toi, puis on rédige ta lettre et on adapte ton CV.
           </p>
         </div>
         <SignUpForm />
