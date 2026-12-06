@@ -141,7 +141,7 @@ export async function setAdminFlag(input: { userId: string; isAdmin: boolean }):
   if (!parsed.success) return { ok: false, error: "Demande invalide." };
 
   const target = await targetAccount(parsed.data.userId, admin.id);
-  if (target.adminDeletedAt) return { ok: false, error: "Restaurez le compte avant de changer son rôle." };
+  if (target.adminDeletedAt) return { ok: false, error: "Restaure le compte avant de changer son rôle." };
 
   await prisma.user.update({ where: { id: target.id }, data: { isAdmin: parsed.data.isAdmin } });
   await log(admin.id, target.id, target.email, parsed.data.isAdmin ? "PROMOTE" : "DEMOTE", parsed.data.isAdmin ? "Promu administrateur" : "Retiré des administrateurs");
@@ -158,7 +158,7 @@ export async function updateAccountIdentity(input: { userId: string; name: strin
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Demande invalide." };
 
   const target = await targetAccount(parsed.data.userId, admin.id, { allowSelf: true });
-  if (target.adminDeletedAt) return { ok: false, error: "Restaurez le compte avant de le modifier." };
+  if (target.adminDeletedAt) return { ok: false, error: "Restaure le compte avant de le modifier." };
 
   const taken = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
   if (taken && taken.id !== target.id) return { ok: false, error: "Cette adresse est déjà utilisée." };
@@ -180,7 +180,7 @@ export async function verifyAccountEmail(input: string): Promise<AdminResult> {
   const admin = await requireAdminForAction();
   const targetId = idSchema.parse(input);
   const target = await targetAccount(targetId, admin.id, { allowSelf: true });
-  if (target.adminDeletedAt) return { ok: false, error: "Restaurez le compte avant de le modifier." };
+  if (target.adminDeletedAt) return { ok: false, error: "Restaure le compte avant de le modifier." };
 
   const row = await prisma.user.findUnique({ where: { id: targetId }, select: { emailVerifiedAt: true } });
   if (row?.emailVerifiedAt) return { ok: false, error: "Cette adresse est déjà vérifiée." };
@@ -223,7 +223,7 @@ export async function resetAccountPassword(input: { userId: string; password: st
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Demande invalide." };
 
   const target = await targetAccount(parsed.data.userId, admin.id, { allowSelf: true });
-  if (target.adminDeletedAt) return { ok: false, error: "Restaurez le compte avant de le modifier." };
+  if (target.adminDeletedAt) return { ok: false, error: "Restaure le compte avant de le modifier." };
 
   await prisma.$transaction([
     prisma.user.update({ where: { id: target.id }, data: { passwordHash: await hashPassword(parsed.data.password) } }),

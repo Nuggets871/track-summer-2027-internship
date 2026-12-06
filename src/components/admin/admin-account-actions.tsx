@@ -72,7 +72,7 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
           toast.error(result.error ?? "Action refusée.");
         }
       } catch {
-        toast.error("Action impossible. Rechargez la page et réessayez.");
+        toast.error("Action impossible. Recharge la page et réessaie.");
       }
     });
   };

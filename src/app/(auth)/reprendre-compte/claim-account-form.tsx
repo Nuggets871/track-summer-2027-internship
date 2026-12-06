@@ -34,7 +34,7 @@ export function ClaimAccountForm() {
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="password">Choisissez un mot de passe</Label>
+        <Label htmlFor="password">Choisis un mot de passe</Label>
         <PasswordInput id="password" name="password" autoComplete="new-password" required withLabel />
         <p className="text-[12px] text-muted-foreground">8 caractères minimum.</p>
         {state.fieldErrors?.password && <p className="text-[12px] text-danger">{state.fieldErrors.password}</p>}

@@ -30,7 +30,7 @@ export function SignUpForm() {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Adresse email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="vous@exemple.com" />
+        <Input id="email" name="email" type="email" autoComplete="email" required placeholder="toi@exemple.com" />
         {state.fieldErrors?.email && <p className="text-[12px] text-danger">{state.fieldErrors.email}</p>}
       </div>
 

@@ -10,7 +10,7 @@ export default function ForgotPasswordPage() {
       <div className="flex flex-col gap-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Mot de passe oublié</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">Indiquez votre adresse, nous vous envoyons un lien.</p>
+          <p className="mt-1 text-[13px] text-muted-foreground">Indique ton adresse, on t&apos;envoie un lien.</p>
         </div>
         <ForgotPasswordForm />
       </div>

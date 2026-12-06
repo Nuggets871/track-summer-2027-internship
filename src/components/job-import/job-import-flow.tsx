@@ -67,7 +67,7 @@ export function JobImportPasteFallbackStep({ flow }: { flow: JobImportFlow }) {
       </p>
       <Textarea
         rows={10}
-        placeholder="Collez ici la description complète de l'offre (intitulé, entreprise, missions, profil recherché...)"
+        placeholder="Colle ici la description complète de l'offre (intitulé, entreprise, missions, profil recherché...)"
         value={flow.pastedText}
         onChange={(e) => flow.setPastedText(e.target.value)}
         autoFocus

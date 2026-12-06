@@ -13,7 +13,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/no
     return (
       <div className="flex flex-col gap-4 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Lien incomplet</h1>
-        <p className="text-[13px] text-muted-foreground">Ce lien ne contient pas de jeton. Demandez-en un nouveau.</p>
+        <p className="text-[13px] text-muted-foreground">Ce lien ne contient pas de jeton. Demandes-en un nouveau.</p>
         <Link href="/mot-de-passe-oublie" className="text-[13px] font-semibold text-primary hover:underline">
           Demander un nouveau lien
         </Link>
@@ -25,8 +25,8 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/no
     <AuthFrame>
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Choisissez un nouveau mot de passe</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">Vos autres appareils seront déconnectés.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Choisis un nouveau mot de passe</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">Tes autres appareils seront déconnectés.</p>
         </div>
         <ResetPasswordForm token={value} />
       </div>
