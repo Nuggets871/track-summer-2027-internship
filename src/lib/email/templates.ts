@@ -80,7 +80,7 @@ function htmlVersion(layout: Layout): string {
             <p style="margin:0 0 24px;font:400 15px/1.6 ${FONT};color:#52524c">${escapeHtml(layout.intro)}</p>
             <a href="${safeUrl}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:10px;font:600 15px/1 ${FONT}">${escapeHtml(layout.ctaLabel)}</a>
             <p style="margin:24px 0 0;font:400 13px/1.6 ${FONT};color:#7a7a72">
-              Si le bouton ne fonctionne pas, copiez ce lien :<br />
+              Si le bouton ne fonctionne pas, copie ce lien :<br />
               <a href="${safeUrl}" style="color:#1c1c1a;word-break:break-all">${safeUrl}</a>
             </p>
           </td></tr>
@@ -102,24 +102,24 @@ function build(layout: Layout): BuiltEmail {
 
 export function buildVerificationEmail(url: string, realRecipient?: string | null): BuiltEmail {
   return build({
-    heading: "Confirmez votre adresse",
-    intro: "Un dernier pas pour sécuriser votre compte.",
+    heading: "Confirme ton adresse",
+    intro: "Un dernier pas pour sécuriser ton compte.",
     ctaLabel: "Confirmer mon adresse",
     url,
-    outro: "Ce lien est valable 24 heures. Si vous n'êtes pas à l'origine de cette inscription, ignorez cet email.",
-    context: "Vous recevez cet email parce qu'un compte a été créé avec cette adresse.",
+    outro: "Ce lien est valable 24 heures. Si tu n'es pas à l'origine de cette inscription, ignore cet email.",
+    context: "Tu reçois cet email parce qu'un compte a été créé avec cette adresse.",
     devNotice: devNoticeFor(realRecipient),
   });
 }
 
 export function buildPasswordResetEmail(url: string, realRecipient?: string | null): BuiltEmail {
   return build({
-    heading: "Réinitialiser votre mot de passe",
-    intro: "Choisissez un nouveau mot de passe pour retrouver votre recherche.",
+    heading: "Réinitialiser ton mot de passe",
+    intro: "Choisis un nouveau mot de passe pour retrouver ta recherche.",
     ctaLabel: "Choisir un nouveau mot de passe",
     url,
-    outro: "Ce lien est valable une heure et ne peut servir qu'une fois. Si vous n'êtes pas à l'origine de cette demande, ignorez cet email.",
-    context: "Vous recevez cet email parce qu'une réinitialisation a été demandée pour ce compte.",
+    outro: "Ce lien est valable une heure et ne peut servir qu'une fois. Si tu n'es pas à l'origine de cette demande, ignore cet email.",
+    context: "Tu reçois cet email parce qu'une réinitialisation a été demandée pour ce compte.",
     devNotice: devNoticeFor(realRecipient),
   });
 }

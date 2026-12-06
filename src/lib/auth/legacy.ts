@@ -34,7 +34,7 @@ export async function claimLegacyAccount(_state: AuthState, formData: FormData):
 
   const ip = clientKey(await headers());
   const limit = await consume(`claim:${ip}`, LIMITS.loginPerIp);
-  if (!limit.allowed) return { error: "Trop de tentatives. Patientez quelques minutes." };
+  if (!limit.allowed) return { error: "Trop de tentatives. Patiente quelques minutes." };
 
   const user = await prisma.user.findUnique({
     where: { email: parsed.data.email },

@@ -8,7 +8,7 @@ export function ThemeSettingsCard() {
     <Card>
       <CardHeader>
         <CardTitle>Thème</CardTitle>
-        <CardDescription>Choisissez la couleur de l&apos;application et sa luminosité.</CardDescription>
+        <CardDescription>Choisis la couleur de l&apos;application et sa luminosité.</CardDescription>
       </CardHeader>
       <CardContent>
         <ThemePicker className="max-w-sm" />

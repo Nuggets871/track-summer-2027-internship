@@ -93,7 +93,7 @@ export function DataBackupPanel() {
         </CardHeader>
         <CardContent>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <DatabaseBackup className="size-4" /> Rendez-vous sur la page{" "}
+            <DatabaseBackup className="size-4" /> Rends-toi sur la page{" "}
             <Link href="/opportunities" className="text-primary hover:underline">
               Opportunités
             </Link>{" "}
