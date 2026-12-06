@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createSpontaneousApplication } from "@/lib/actions/applications";
+import { OUTREACH_CHANNELS, outreachChannelLabel } from "@/lib/constants";
 
 export function SpontaneousApplicationForm({ onDone }: { onDone?: (applicationId: string) => void }) {
   const router = useRouter();
@@ -60,13 +61,13 @@ export function SpontaneousApplicationForm({ onDone }: { onDone?: (applicationId
         <div className="flex flex-col gap-1.5">
           <Label>Canal</Label>
           <Select value={channel} onValueChange={(value) => setChannel(value as typeof channel)}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger><SelectValue>{outreachChannelLabel(channel)}</SelectValue></SelectTrigger>
             <SelectContent>
-              <SelectItem value="EMAIL">E-mail</SelectItem>
-              <SelectItem value="LINKEDIN">LinkedIn</SelectItem>
-              <SelectItem value="WEBSITE">Site / formulaire</SelectItem>
-              <SelectItem value="CONTACT">Contact personnel / événement</SelectItem>
-              <SelectItem value="OTHER">Autre</SelectItem>
+              {OUTREACH_CHANNELS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

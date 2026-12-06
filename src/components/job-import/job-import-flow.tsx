@@ -12,6 +12,14 @@ import { MatchScoreCard } from "@/components/job-import/match-score-card";
 import { EXTRACTION_METHODS, labelFor } from "@/lib/constants";
 import type { JobImportFlow } from "@/components/job-import/use-job-import-flow";
 
+/** Work arrangements offered in the review step; NONE stands for an empty field. */
+const REMOTE_TYPE_LABELS: Record<string, string> = {
+  NONE: "Non renseigné",
+  ONSITE: "Sur site",
+  HYBRID: "Hybride",
+  REMOTE: "Remote",
+};
+
 export function JobImportEntryStep({ flow }: { flow: JobImportFlow }) {
   return (
     <div className="flex flex-col gap-3">
@@ -159,13 +167,14 @@ export function JobImportReviewStep({ flow }: { flow: JobImportFlow }) {
           <FormField label="Modalité">
             <Select value={fields.remoteType || "NONE"} onValueChange={(v) => flow.updateField("remoteType", v === "NONE" ? "" : (v as "REMOTE" | "HYBRID" | "ONSITE"))}>
               <SelectTrigger>
-                <SelectValue placeholder="Non renseigné" />
+                <SelectValue placeholder="Non renseigné">{REMOTE_TYPE_LABELS[fields.remoteType || "NONE"]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="NONE">Non renseigné</SelectItem>
-                <SelectItem value="ONSITE">Sur site</SelectItem>
-                <SelectItem value="HYBRID">Hybride</SelectItem>
-                <SelectItem value="REMOTE">Remote</SelectItem>
+                {Object.entries(REMOTE_TYPE_LABELS).map(([value, label]) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </FormField>

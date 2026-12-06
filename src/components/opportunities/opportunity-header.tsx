@@ -41,7 +41,7 @@ export function OpportunityHeader({ application, stages }: { application: Applic
             onValueChange={(next) => startTransition(() => updateApplicationStatus(application.id, next))}
           >
             <SelectTrigger className="w-40">
-              <SelectValue />
+              <SelectValue>{stages.find((stage) => stage.id === application.statusId)?.label}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {stages.map((s) => (
