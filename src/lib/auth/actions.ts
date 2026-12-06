@@ -41,7 +41,7 @@ const passwordSchema = z
   .max(200, "200 caractères maximum.");
 
 const signUpSchema = z.object({
-  name: z.string().trim().min(2, "Indique ton prénom et ton nom.").max(80),
+  firstName: z.string().trim().min(1, "Indique ton prénom.").max(60, "60 caractères maximum."),
   email: emailSchema,
   password: passwordSchema,
 });
@@ -84,13 +84,13 @@ async function consumeToken(secret: string, kind: "VERIFY_EMAIL" | "RESET_PASSWO
 
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = signUpSchema.safeParse({
-    name: formData.get("name"),
+    firstName: formData.get("firstName"),
     email: formData.get("email"),
     password: formData.get("password"),
   });
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
 
-  const { name, email, password } = parsed.data;
+  const { firstName, email, password } = parsed.data;
 
   const ip = clientKey(await headers());
   const ipLimit = await consume(`signup:${ip}`, LIMITS.signupPerIp);
@@ -106,7 +106,10 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   const user = await prisma.user.create({
     data: {
       email,
-      name,
+      // Only the first name is asked for: it is all the greeting needs, and
+      // the CV import fills in the rest of the identity later.
+      name: firstName,
+      firstName,
       passwordHash: await hashPassword(password),
       settings: { create: {} },
     },
@@ -126,7 +129,7 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
     await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
   }
 
-  redirect("/profile");
+  redirect("/bienvenue");
 }
 
 export async function signIn(_state: AuthState, formData: FormData): Promise<AuthState> {
