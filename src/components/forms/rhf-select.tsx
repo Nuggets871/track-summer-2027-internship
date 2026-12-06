@@ -28,7 +28,9 @@ export function RhfSelect<T extends FieldValues>({
           onValueChange={(v) => field.onChange(v === "__empty__" ? "" : v)}
         >
           <SelectTrigger>
-            <SelectValue placeholder={placeholder} />
+            <SelectValue placeholder={placeholder}>
+              {options.find((option) => option.value === field.value)?.label ?? (allowEmpty ? emptyLabel : null)}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
             {allowEmpty && <SelectItem value="__empty__">{emptyLabel}</SelectItem>}

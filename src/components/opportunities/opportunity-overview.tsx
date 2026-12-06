@@ -93,7 +93,7 @@ export function OpportunityOverview({ application }: { application: ApplicationD
             <Input type="number" value={fields.salaryAmount} onChange={(e) => update("salaryAmount", e.target.value)} className="flex-1" />
             <Select value={fields.salaryCurrency} onValueChange={(v) => update("salaryCurrency", v)}>
               <SelectTrigger className="w-20">
-                <SelectValue />
+                <SelectValue>{fields.salaryCurrency}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {["EUR", "USD", "GBP", "CHF"].map((c) => (

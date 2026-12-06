@@ -149,7 +149,9 @@ export function OpportunitiesTable({
 
           <Select value={statusId} onValueChange={setStatusId}>
             <SelectTrigger className="w-auto flex-1 sm:w-44 sm:flex-none" aria-label="Statut">
-              <SelectValue placeholder="Tous les statuts" />
+              <SelectValue placeholder="Tous les statuts">
+                {stages.find((stage) => stage.id === statusId)?.label ?? "Tous les statuts"}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">Tous les statuts</SelectItem>
@@ -330,7 +332,11 @@ export function OpportunitiesTable({
                       onValueChange={(next) => startTransition(() => updateApplicationStatus(o.id, next))}
                     >
                       <SelectTrigger className="h-7 w-full min-w-0 px-2 text-xs" title={o.status.label}>
-                        <SelectValue className="truncate" />
+                        <SelectValue className="truncate">
+                          <Badge dotColor={o.status.color} variant="outline" className="border-0 p-0">
+                            {o.status.label}
+                          </Badge>
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {stages.map((s) => (
