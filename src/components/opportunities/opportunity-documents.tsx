@@ -67,7 +67,7 @@ export function OpportunityDocuments({ applicationId, documents }: { application
         <div className="flex flex-wrap items-center gap-2">
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger className="w-40">
-              <SelectValue />
+              <SelectValue>{CATEGORY_LABELS[category]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
