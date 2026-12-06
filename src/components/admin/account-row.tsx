@@ -34,7 +34,7 @@ export function AccountRow({ account, isSelf, now }: { account: AdminAccount; is
           <span className="flex min-w-0 items-center gap-1.5 text-[13px] font-medium">
             <span className={name ? "truncate" : "truncate italic text-muted-foreground"}>{name || "Sans nom"}</span>
             {account.isAdmin && <UserCog className="size-3.5 shrink-0 text-primary" aria-label="Administrateur" />}
-            {isSelf && <span className="shrink-0 rounded-full bg-surface-muted px-1.5 text-[11px] font-normal text-muted-foreground">vous</span>}
+            {isSelf && <span className="shrink-0 rounded-full bg-surface-muted px-1.5 text-[11px] font-normal text-muted-foreground">toi</span>}
           </span>
           <span className="truncate text-[12px] text-muted-foreground">{account.email}</span>
         </div>

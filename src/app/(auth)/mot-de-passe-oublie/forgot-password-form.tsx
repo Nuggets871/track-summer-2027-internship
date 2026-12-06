@@ -30,7 +30,7 @@ export function ForgotPasswordForm() {
       {state.fallbackLink && (
         <div className="rounded-xl border border-dashed border-border-strong bg-surface-muted px-3 py-2.5">
           <p className="text-[12px] text-muted-foreground">
-            L&apos;envoi d&apos;emails n&apos;est pas encore configuré. Ouvrez le lien directement :
+            L&apos;envoi d&apos;emails n&apos;est pas encore configuré. Ouvre le lien directement :
           </p>
           <a href={state.fallbackLink.url} className="mt-1 inline-block text-[13px] font-semibold text-primary hover:underline">
             {state.fallbackLink.label}
@@ -40,7 +40,7 @@ export function ForgotPasswordForm() {
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="email">Adresse email</Label>
-        <Input id="email" name="email" type="email" autoComplete="email" required autoFocus placeholder="vous@exemple.com" />
+        <Input id="email" name="email" type="email" autoComplete="email" required autoFocus placeholder="toi@exemple.com" />
         {state.fieldErrors?.email && <p className="text-[12px] text-danger">{state.fieldErrors.email}</p>}
       </div>
 

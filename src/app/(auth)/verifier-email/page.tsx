@@ -16,8 +16,8 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/veri
         <h1 className="text-2xl font-bold tracking-tight">{ok ? "Adresse confirmée" : "Lien invalide"}</h1>
         <p className="text-[13px] text-muted-foreground">
           {ok
-            ? "Merci, votre adresse est vérifiée. Vous pouvez reprendre votre recherche."
-            : "Ce lien a expiré ou a déjà servi. Vous pouvez en demander un nouveau depuis vos paramètres."}
+            ? "Merci, ton adresse est vérifiée. Tu peux reprendre ta recherche."
+            : "Ce lien a expiré ou a déjà servi. Tu peux en demander un nouveau depuis tes paramètres."}
         </p>
         <Button asChild size="lg" className="mt-2 w-full">
           <Link href={ok ? "/" : "/connexion"}>{ok ? "Continuer" : "Se connecter"}</Link>

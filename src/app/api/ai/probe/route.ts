@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     await requireUserForAction();
   } catch (error) {
     if (error instanceof UnauthenticatedError) {
-      return NextResponse.json({ ok: false, error: "Connectez-vous pour tester une clé." }, { status: 401 });
+      return NextResponse.json({ ok: false, error: "Connecte-toi pour tester une clé." }, { status: 401 });
     }
     throw error;
   }

@@ -11,7 +11,7 @@ export default function ClaimAccountPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Reprendre mon compte</h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            Votre compte date de l&apos;ancienne version, sans mot de passe. Définissez-en un pour le reprendre, une seule
+            Ton compte date de l&apos;ancienne version, sans mot de passe. Définis-en un pour le reprendre, une seule
             fois.
           </p>
         </div>

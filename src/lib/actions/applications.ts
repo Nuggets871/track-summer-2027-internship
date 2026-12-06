@@ -200,7 +200,7 @@ export async function purgeTrash() {
 
 const spontaneousApplicationSchema = z.object({
   companyName: z.string().trim().min(1, "L'entreprise est requise"),
-  targetRole: z.string().trim().min(1, "Précisez le rôle ou domaine visé"),
+  targetRole: z.string().trim().min(1, "Précise le rôle ou domaine visé"),
   channel: z.enum(["EMAIL", "LINKEDIN", "WEBSITE", "CONTACT", "OTHER"]),
   recipientName: z.preprocess(emptyToNull, z.string().trim().nullable().optional()),
   recipientValue: z.preprocess(emptyToNull, z.string().trim().nullable().optional()),
