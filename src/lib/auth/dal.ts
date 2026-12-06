@@ -1,6 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { notFound } from "next/navigation";
-import { getSessionUser, type SessionUser } from "@/lib/auth/session";
+import { getSessionUser, SESSION_COOKIE, type SessionUser } from "@/lib/auth/session";
 import { currentRequestUser } from "@/lib/auth/request-user";
 import { prisma } from "@/lib/prisma";
 
@@ -46,8 +47,26 @@ export async function requireUser(): Promise<SessionUser> {
     };
   }
   const user = await getSessionUser();
-  if (!user) redirect("/connexion");
+  if (!user) redirect(await signInPath());
   return user;
+}
+
+/** Where a page sends a visitor it cannot identify. */
+export const STALE_SESSION_PATH = "/api/auth/session-expiree";
+
+/**
+ * The sign-in screen, unless the browser still holds a session cookie.
+ *
+ * A cookie whose session is gone (expired, closed from another device, or a
+ * database that was reset) must be cleared first: the proxy only sees that a
+ * cookie is there and sends /connexion back to the home page, which sends it
+ * here again, until the browser gives up on too many redirects. A page cannot
+ * write cookies, so a route handler outside the proxy clears it and then
+ * opens the sign-in screen.
+ */
+async function signInPath(): Promise<string> {
+  const store = await cookies();
+  return store.get(SESSION_COOKIE)?.value ? STALE_SESSION_PATH : "/connexion";
 }
 
 export async function requireUserForAction(): Promise<SessionUser> {
