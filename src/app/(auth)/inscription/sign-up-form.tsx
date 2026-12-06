@@ -23,9 +23,9 @@ export function SignUpForm() {
       )}
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="name">Nom</Label>
-        <Input id="name" name="name" autoComplete="name" required autoFocus placeholder="Prénom Nom" />
-        {state.fieldErrors?.name && <p className="text-[12px] text-danger">{state.fieldErrors.name}</p>}
+        <Label htmlFor="firstName">Prénom</Label>
+        <Input id="firstName" name="firstName" autoComplete="given-name" required autoFocus placeholder="Camille" />
+        {state.fieldErrors?.firstName && <p className="text-[12px] text-danger">{state.fieldErrors.firstName}</p>}
       </div>
 
       <div className="flex flex-col gap-1.5">
