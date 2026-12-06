@@ -111,7 +111,7 @@ export async function refineCoverLetter(applicationId: string, instruction: stri
     refineInstruction: instruction,
   });
 
-  if (!content) throw new Error("L'IA n'est pas disponible pour affiner cette lettre. Configurez une clé dans Paramètres > AI.");
+  if (!content) throw new Error("L'IA n'est pas disponible pour affiner cette lettre. Configure une clé dans Paramètres > IA.");
 
   const revisions = safeJsonParse<string[]>(existing?.revisionHistory ?? null, []);
   if (existing?.content) revisions.push(existing.content);
@@ -220,7 +220,7 @@ function templateCoverLetter(
   lastName: string | null,
   language: CoverLetterLanguage,
 ) {
-  const name = [firstName, lastName].filter(Boolean).join(" ") || "[Votre nom]";
+  const name = [firstName, lastName].filter(Boolean).join(" ") || "[Ton nom]";
   if (language === "EN") {
     return `Dear Hiring Team,
 
@@ -237,7 +237,7 @@ ${name}`;
 
 Je souhaite rejoindre ${companyName} au poste de ${title}.
 ${matchedSkills.length > 0 ? `\nL'offre fait écho à mon travail avec ${matchedSkills.join(", ")}.` : ""}
-${fieldOfStudy ? `Ma formation en ${fieldOfStudy} ` : "Ma formation "}constitue une base utile pour ce rôle. [Ajoutez ici 1-2 exemples concrets de votre expérience en lien avec le poste.]
+${fieldOfStudy ? `Ma formation en ${fieldOfStudy} ` : "Ma formation "}constitue une base utile pour ce rôle. [Ajoute ici 1 ou 2 exemples concrets de ton expérience en lien avec le poste.]
 
 Je serais ravi(e) d'échanger avec vous pour vous présenter plus en détail ma motivation.
 
@@ -319,7 +319,7 @@ export async function refineCv(applicationId: string, instruction: string) {
   const { input } = await cvInput(application, profile, (existing.language as CvLanguage) ?? "FR");
 
   const content = await refineTailoredCv({ ...input, previousContent: current, instruction: text });
-  if (!content) throw new Error("L'IA n'est pas disponible pour affiner ce CV. Configurez une clé dans Paramètres > AI.");
+  if (!content) throw new Error("L'IA n'est pas disponible pour affiner ce CV. Configure une clé dans Paramètres > IA.");
 
   const revisions = safeJsonParse<string[]>(existing.revisionHistory, []);
   if (existing.content) revisions.push(existing.content);
@@ -409,7 +409,7 @@ export async function generateInterviewPrepForApplication(applicationId: string)
     matchInsights,
   });
 
-  if (!content) throw new Error("L'IA n'est pas disponible pour préparer cet entretien. Configurez une clé dans Paramètres > AI.");
+  if (!content) throw new Error("L'IA n'est pas disponible pour préparer cet entretien. Configure une clé dans Paramètres > IA.");
 
   await prisma.application.update({ where: { id: applicationId }, data: { interviewPrepNotes: content } });
   await logActivity(applicationId, "INTERVIEW_PREP", "Préparation d'entretien générée");

@@ -41,14 +41,14 @@ const passwordSchema = z
   .max(200, "200 caractères maximum.");
 
 const signUpSchema = z.object({
-  name: z.string().trim().min(2, "Indiquez votre prénom et votre nom.").max(80),
+  name: z.string().trim().min(2, "Indique ton prénom et ton nom.").max(80),
   email: emailSchema,
   password: passwordSchema,
 });
 
 const signInSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Saisissez votre mot de passe."),
+  password: z.string().min(1, "Saisis ton mot de passe."),
 });
 
 function fieldErrors(error: z.ZodError): Record<string, string> {
@@ -95,7 +95,7 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   const ip = clientKey(await headers());
   const ipLimit = await consume(`signup:${ip}`, LIMITS.signupPerIp);
   if (!ipLimit.allowed) {
-    return { error: "Trop de comptes créés depuis cette connexion. Réessayez plus tard." };
+    return { error: "Trop de comptes créés depuis cette connexion. Réessaie plus tard." };
   }
 
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
@@ -144,7 +144,7 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
     consume(`login-email:${email}`, LIMITS.loginPerEmail),
   ]);
   if (!ipLimit.allowed || !emailLimit.allowed) {
-    return { error: "Trop de tentatives. Patientez quelques minutes avant de réessayer." };
+    return { error: "Trop de tentatives. Patiente quelques minutes avant de réessayer." };
   }
 
   const user = await prisma.user.findUnique({
@@ -161,7 +161,7 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
   // Closed by an administrator: the password is right, but the account is
   // not. Said plainly, so the person knows to ask them rather than retry.
   if (user.suspendedAt) {
-    return { error: "Ce compte a été suspendu. Contactez l'administrateur." };
+    return { error: "Ce compte a été suspendu. Contacte l'administrateur." };
   }
 
   // In the admin bin. Signing in is what brings it back, and for good: the
@@ -173,7 +173,7 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
 
   if (isLegacyAccount(user.passwordHash)) {
     return {
-      error: "Ce compte date de l'ancienne version. Définissez un mot de passe pour le reprendre.",
+      error: "Ce compte date de l'ancienne version. Définis un mot de passe pour le reprendre.",
       fieldErrors: { email: "Compte à migrer" },
     };
   }
@@ -201,7 +201,7 @@ export async function requestPasswordReset(_state: AuthState, formData: FormData
 
   const limit = await consume(`reset:${email}`, LIMITS.resetPerEmail);
   if (!limit.allowed) {
-    return { error: "Trop de demandes pour cette adresse. Réessayez dans une heure." };
+    return { error: "Trop de demandes pour cette adresse. Réessaie dans une heure." };
   }
 
   const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
@@ -230,7 +230,7 @@ export async function resetPassword(_state: AuthState, formData: FormData): Prom
   if (!password.success) return { fieldErrors: { password: password.error.issues[0].message } };
 
   const userId = await consumeToken(token, "RESET_PASSWORD");
-  if (!userId) return { error: "Ce lien n'est plus valable. Demandez-en un nouveau." };
+  if (!userId) return { error: "Ce lien n'est plus valable. Demandes-en un nouveau." };
 
   await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(password.data) } });
   // A password change signs every other device out.
@@ -248,11 +248,11 @@ export async function verifyEmail(token: string): Promise<boolean> {
 
 export async function resendVerification(): Promise<AuthState> {
   const user = await getSessionUser();
-  if (!user) return { error: "Vous devez être connecté." };
-  if (user.emailVerifiedAt) return { notice: "Votre adresse est déjà confirmée." };
+  if (!user) return { error: "Tu dois être connecté." };
+  if (user.emailVerifiedAt) return { notice: "Ton adresse est déjà confirmée." };
 
   const limit = await consume(`verify:${user.email}`, LIMITS.verifyPerEmail);
-  if (!limit.allowed) return { error: "Trop d'envois. Réessayez dans une heure." };
+  if (!limit.allowed) return { error: "Trop d'envois. Réessaie dans une heure." };
 
   const secret = await issueToken(user.id, "VERIFY_EMAIL", 24 * 60 * 60 * 1000);
   const url = appUrl(`/verifier-email?token=${secret}`);

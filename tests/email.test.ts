@@ -18,7 +18,7 @@ describe("email templates", () => {
     const built = buildVerificationEmail("https://example.org/verifier?token=abc");
     expect(built.text).toContain("https://example.org/verifier?token=abc");
     expect(built.html).toContain("https://example.org/verifier?token=abc");
-    expect(built.subject).toBe("Confirmez votre adresse");
+    expect(built.subject).toBe("Confirme ton adresse");
   });
 
   it("names the real recipient when the message was redirected", () => {

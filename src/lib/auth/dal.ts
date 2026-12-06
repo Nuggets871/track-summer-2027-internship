@@ -25,7 +25,7 @@ import { prisma } from "@/lib/prisma";
 
 export class UnauthenticatedError extends Error {
   constructor() {
-    super("Vous devez être connecté pour faire cela.");
+    super("Tu dois être connecté pour faire cela.");
     this.name = "UnauthenticatedError";
   }
 }

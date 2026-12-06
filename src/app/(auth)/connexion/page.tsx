@@ -15,8 +15,8 @@ export default async function SignInPage() {
     <AuthFrame>
       <div className="flex flex-col gap-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Content de vous revoir</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">Reprenez là où vous en étiez.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Content de te revoir</h1>
+          <p className="mt-1 text-[13px] text-muted-foreground">Reprends là où tu en étais.</p>
         </div>
         <SignInForm />
       </div>

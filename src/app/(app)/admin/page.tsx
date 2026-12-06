@@ -244,7 +244,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <SectionList title="Journal" count={overview.recentActions.length} icon={ListChecks} description="Les 30 dernières actions d'administration.">
         {overview.recentActions.length === 0 ? (
-          <EmptyState size="sm" icon={ListChecks} title="Aucune action" description="Ce que vous faites ici apparaît dans ce journal." />
+          <EmptyState size="sm" icon={ListChecks} title="Aucune action" description="Ce que tu fais ici apparaît dans ce journal." />
         ) : (
           <ul className="divide-y divide-border">
             {overview.recentActions.map((entry) => {
