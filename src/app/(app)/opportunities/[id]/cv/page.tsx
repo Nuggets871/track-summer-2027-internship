@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getApplicationDetail } from "@/lib/data/applications";
 import { getProfile } from "@/lib/data/profile";
 import { isAiConfigured } from "@/lib/ai/provider";
+import { getDocumentLanguage } from "@/lib/data/settings";
 import { parseCvContent } from "@/lib/cv-content";
 import { CvStudio } from "@/components/opportunities/cv-studio";
 
@@ -9,10 +10,11 @@ export const metadata = { title: "CV adapté" };
 
 export default async function CvPage({ params }: PageProps<"/opportunities/[id]/cv">) {
   const { id } = await params;
-  const [application, profile, aiConfigured] = await Promise.all([
+  const [application, profile, aiConfigured, defaultLanguage] = await Promise.all([
     getApplicationDetail(id),
     getProfile(),
     isAiConfigured(),
+    getDocumentLanguage(),
   ]);
   if (!application) notFound();
 
@@ -42,6 +44,7 @@ export default async function CvPage({ params }: PageProps<"/opportunities/[id]/
           : null
       }
       aiConfigured={aiConfigured}
+      defaultLanguage={defaultLanguage}
       hasCvSource={!!profile.cvRawText}
       candidateName={candidateName}
       contactLines={contactLines}

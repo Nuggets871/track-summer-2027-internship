@@ -40,6 +40,7 @@ export function CvStudio({
   statusLabel,
   cv,
   aiConfigured,
+  defaultLanguage,
   hasCvSource,
   candidateName,
   contactLines,
@@ -51,13 +52,15 @@ export function CvStudio({
   statusLabel: string;
   cv: StudioCv;
   aiConfigured: boolean;
+  /** The account's default, from Paramètres > Documents, for a new document. */
+  defaultLanguage: "FR" | "EN";
   hasCvSource: boolean;
   candidateName: string;
   contactLines: string[];
   linkLines: string[];
 }) {
   const [content, setContent] = useState<CvContent>(cv?.content ?? emptyCvContent());
-  const [language, setLanguage] = useState<"FR" | "EN">((cv?.language as "FR" | "EN") ?? "FR");
+  const [language, setLanguage] = useState<"FR" | "EN">((cv?.language as "FR" | "EN") ?? defaultLanguage);
   const [version, setVersion] = useState<string | null>(cv?.version ?? null);
   const [instruction, setInstruction] = useState("");
   const [editing, setEditing] = useState(false);
