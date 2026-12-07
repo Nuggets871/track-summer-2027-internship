@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
+import { withSettingsRowRace } from "@/lib/data/settings";
 import { resolveMode, resolvePalette, type ThemeMode } from "@/lib/theme";
 
 /**
@@ -28,11 +29,13 @@ export async function saveAccountTheme(next: AccountTheme): Promise<{ ok: boolea
 
   // The row is created with the account, but an older database may have an
   // account without one: upsert covers both, the same way getSettings does.
-  await prisma.setting.upsert({
-    where: { userId },
-    update: { iconPalette: palette, theme: mode },
-    create: { userId, iconPalette: palette, theme: mode },
-  });
+  await withSettingsRowRace(() =>
+    prisma.setting.upsert({
+      where: { userId },
+      update: { iconPalette: palette, theme: mode },
+      create: { userId, iconPalette: palette, theme: mode },
+    }),
+  );
 
   // The layout renders the colour before the page does; the icon route reads
   // the palette on its own request.
