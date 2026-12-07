@@ -11,8 +11,7 @@ import { createSession, destroySession, destroyAllSessions, getSessionUser } fro
 import { consume, clearLimit, clientKey, LIMITS } from "@/lib/auth/rate-limit";
 import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/email/mailer";
 import { isEmailConfigured } from "@/lib/email/config";
-import { getProfileOnboarding } from "@/lib/data/profile-onboarding";
-import { hasNoProfileContent } from "@/lib/profile-onboarding";
+import { landingPathAfterSignIn } from "@/lib/onboarding";
 
 /**
  * Sign-up, sign-in and password recovery.
@@ -188,8 +187,8 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
   await clearLimit(`login-ip:${ip}`);
   await clearLimit(`login-email:${email}`);
   await createSession(user.id);
-  const onboarding = await getProfileOnboarding(user.id);
-  redirect(hasNoProfileContent(onboarding) ? "/profile" : "/");
+  // A pending first-run journey picks up where it stopped; otherwise home.
+  redirect(await landingPathAfterSignIn(user.id));
 }
 
 export async function signOut(): Promise<void> {

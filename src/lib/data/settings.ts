@@ -58,3 +58,11 @@ export async function getSettings(): Promise<AppSettings> {
     weeklyGoal: row.weeklyGoal,
   };
 }
+
+export type DocumentLanguage = "FR" | "EN";
+
+/** The language a new letter or CV starts in for the signed-in account. */
+export async function getDocumentLanguage(): Promise<DocumentLanguage> {
+  const row = await getOrCreateSettingsRow();
+  return row.documentLanguage === "EN" ? "EN" : "FR";
+}

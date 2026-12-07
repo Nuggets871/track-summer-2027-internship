@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthFrame } from "@/components/auth/auth-frame";
 import { verifyEmail } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
+import { AuthFrame, InvalidLinkScene, VerifiedScene } from "@/components/auth/auth-scenes";
+import { FrameLead, FrameTitle } from "@/components/onboarding/folder-scene";
 
 export const metadata: Metadata = { title: "Confirmation d'adresse · Stage Copilot" };
 
@@ -10,19 +11,32 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/veri
   const { token } = await searchParams;
   const ok = typeof token === "string" && token.length > 0 ? await verifyEmail(token) : false;
 
-  return (
-    <AuthFrame>
-      <div className="flex flex-col items-center gap-4 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">{ok ? "Adresse confirmée" : "Lien invalide"}</h1>
-        <p className="text-[13px] text-muted-foreground">
-          {ok
-            ? "Merci, ton adresse est vérifiée. Tu peux reprendre ta recherche."
-            : "Ce lien a expiré ou a déjà servi. Tu peux en demander un nouveau depuis tes paramètres."}
-        </p>
-        <Button asChild size="lg" className="mt-2 w-full">
-          <Link href={ok ? "/" : "/connexion"}>{ok ? "Continuer" : "Se connecter"}</Link>
+  if (ok) {
+    return (
+      <AuthFrame scene={<VerifiedScene />} confetti>
+        <FrameTitle>
+          Adresse
+          <br />
+          confirmée.
+        </FrameTitle>
+        <Button asChild size="lg" className="h-[52px] w-full text-base">
+          <Link href="/">Continuer</Link>
         </Button>
-      </div>
+      </AuthFrame>
+    );
+  }
+
+  return (
+    <AuthFrame scene={<InvalidLinkScene />}>
+      <FrameTitle>
+        Ce lien ne
+        <br />
+        marche plus.
+      </FrameTitle>
+      <FrameLead>Il a expiré ou a déjà servi. Demandes-en un autre depuis tes paramètres.</FrameLead>
+      <Button asChild size="lg" className="h-[52px] w-full text-base">
+        <Link href="/connexion">Se connecter</Link>
+      </Button>
     </AuthFrame>
   );
 }
