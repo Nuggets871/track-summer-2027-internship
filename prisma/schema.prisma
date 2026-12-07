@@ -481,6 +481,10 @@ model Setting {
   // Gamification: how many applications the user commits to sending per week.
   weeklyGoal Int @default(5)
 
+  // The language a new cover letter or CV starts in (FR | EN). Each document
+  // can still be switched when it is created.
+  documentLanguage String @default("FR")
+
   // AI provider config, per account: each person brings their own key (BYOK).
   // The key lives in this database (never in source code, never logged). The
   // provider layer (src/lib/ai) reads these four columns; `DEEPSEEK_API_KEY`

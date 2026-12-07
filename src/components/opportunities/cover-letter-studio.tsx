@@ -65,6 +65,7 @@ export function CoverLetterStudio({
   statusLabel,
   letter,
   aiConfigured,
+  defaultLanguage,
   hasReference,
 }: {
   applicationId: string;
@@ -73,11 +74,13 @@ export function CoverLetterStudio({
   statusLabel: string;
   letter: StudioLetter;
   aiConfigured: boolean;
+  /** The account's default, from Paramètres > Documents, for a new document. */
+  defaultLanguage: "FR" | "EN";
   hasReference: boolean;
 }) {
   const [content, setContent] = useState(letter?.content ?? "");
   const [tone, setTone] = useState<(typeof TONES)[number]["value"]>((letter?.tone as never) ?? "PROFESSIONAL");
-  const [language, setLanguage] = useState<"FR" | "EN">((letter?.language as "FR" | "EN") ?? "FR");
+  const [language, setLanguage] = useState<"FR" | "EN">((letter?.language as "FR" | "EN") ?? defaultLanguage);
   const [version, setVersion] = useState<string | null>(letter?.version ?? null);
   const [instruction, setInstruction] = useState("");
   const [aiPending, startAi] = useTransition();
