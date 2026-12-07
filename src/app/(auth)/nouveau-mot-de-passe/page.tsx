@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthFrame } from "@/components/auth/auth-frame";
+import { Button } from "@/components/ui/button";
+import { AuthFrame, IncompleteScene } from "@/components/auth/auth-scenes";
+import { FrameLead, FrameTitle } from "@/components/onboarding/folder-scene";
 import { ResetPasswordForm } from "./reset-password-form";
 
 export const metadata: Metadata = { title: "Nouveau mot de passe · Stage Copilot" };
@@ -11,25 +13,15 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/no
 
   if (!value) {
     return (
-      <div className="flex flex-col gap-4 text-center">
-        <h1 className="text-2xl font-bold tracking-tight">Lien incomplet</h1>
-        <p className="text-[13px] text-muted-foreground">Ce lien ne contient pas de jeton. Demandes-en un nouveau.</p>
-        <Link href="/mot-de-passe-oublie" className="text-[13px] font-semibold text-primary hover:underline">
-          Demander un nouveau lien
-        </Link>
-      </div>
+      <AuthFrame scene={<IncompleteScene />}>
+        <FrameTitle>Ce lien est incomplet.</FrameTitle>
+        <FrameLead>Il a dû être coupé en route.</FrameLead>
+        <Button asChild size="lg" className="h-[52px] w-full text-base">
+          <Link href="/mot-de-passe-oublie">Demander un nouveau lien</Link>
+        </Button>
+      </AuthFrame>
     );
   }
 
-  return (
-    <AuthFrame>
-      <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Choisis un nouveau mot de passe</h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">Tes autres appareils seront déconnectés.</p>
-        </div>
-        <ResetPasswordForm token={value} />
-      </div>
-    </AuthFrame>
-  );
+  return <ResetPasswordForm token={value} />;
 }
