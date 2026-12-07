@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { Providers } from "@/components/providers";
 import { getCurrentTheme } from "@/lib/data/theme";
@@ -14,9 +14,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+/** The handwriting on the application folder and in Plume's speech bubbles. */
+const caveat = Caveat({
+  variable: "--font-hand",
+  subsets: ["latin"],
+  weight: ["600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Bienvenue · Stage Copilot",
-  description: "Connecter une clé IA et importer un CV",
+  description: "Ta première candidature prête en 10 minutes",
 };
 
 /**
@@ -35,7 +42,7 @@ export default async function OnboardingRootLayout({ children }: { children: Rea
     <html
       lang="fr"
       data-theme={look.palette}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${look.mode === "dark" ? "dark" : look.mode === "light" ? "light" : ""}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased ${look.mode === "dark" ? "dark" : look.mode === "light" ? "light" : ""}`}
       suppressHydrationWarning
     >
       <body className="min-h-dvh bg-background text-foreground" suppressHydrationWarning>
