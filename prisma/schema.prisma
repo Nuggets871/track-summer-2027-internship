@@ -376,6 +376,14 @@ model User {
   longestStreak Int      @default(0)
   lastActiveDay String? // YYYY-MM-DD in the user's local day, for the streak
 
+  // First-run journey (src/lib/onboarding.ts). Its steps are read from the
+  // data itself (CV, AI key, an offer, a ready application); only these two
+  // moments are stored.
+  /** Set when the first application is ready (letter and CV generated). */
+  onboardingCompletedAt DateTime?
+  /** Set when the user hides the journey without finishing it. */
+  onboardingDismissedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -480,6 +488,10 @@ model Setting {
 
   // Gamification: how many applications the user commits to sending per week.
   weeklyGoal Int @default(5)
+
+  // The language a new cover letter or CV starts in (FR | EN). Each document
+  // can still be switched when it is created.
+  documentLanguage String @default("FR")
 
   // AI provider config, per account: each person brings their own key (BYOK).
   // The key lives in this database (never in source code, never logged). The

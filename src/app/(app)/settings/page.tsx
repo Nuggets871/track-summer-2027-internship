@@ -2,6 +2,8 @@ import { getAiKeyStatus } from "@/lib/actions/ai-settings";
 import { getTrashedApplications } from "@/lib/data/applications";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AiSettingsForm } from "@/components/settings/ai-settings-form";
+import { DocumentLanguageCard } from "@/components/settings/document-language-card";
+import { getDocumentLanguage } from "@/lib/data/settings";
 import { DataBackupPanel } from "@/components/settings/data-backup-panel";
 import { ThemeSettingsCard } from "@/components/settings/theme-settings-card";
 import { TrashPanel } from "@/components/settings/trash-panel";
@@ -9,7 +11,7 @@ import { TrashPanel } from "@/components/settings/trash-panel";
 export const metadata = { title: "Paramètres" };
 
 export default async function SettingsPage() {
-  const [aiStatus, trashed] = await Promise.all([getAiKeyStatus(), getTrashedApplications()]);
+  const [aiStatus, trashed, documentLanguage] = await Promise.all([getAiKeyStatus(), getTrashedApplications(), getDocumentLanguage()]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -21,11 +23,15 @@ export default async function SettingsPage() {
       <Tabs defaultValue="ai">
         <TabsList className="flex-wrap">
           <TabsTrigger value="ai">IA</TabsTrigger>
+          <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="appearance">Apparence</TabsTrigger>
           <TabsTrigger value="data">Confidentialité & données</TabsTrigger>
         </TabsList>
         <TabsContent value="ai">
           <AiSettingsForm status={aiStatus} />
+        </TabsContent>
+        <TabsContent value="documents">
+          <DocumentLanguageCard initial={documentLanguage} />
         </TabsContent>
         <TabsContent value="appearance">
           <ThemeSettingsCard />

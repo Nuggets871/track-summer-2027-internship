@@ -50,6 +50,8 @@ export function useJobImportFlow(
   onDone?: (applicationId: string) => void,
   initialMode: "link" | "description" = "link",
   onDismiss?: () => void,
+  /** False when the caller moves on by itself in onDone (the welcome journey). */
+  openAfterSave = true,
 ) {
   const router = useRouter();
   const [step, setStep] = useState<FlowStep>(initialMode === "description" ? "paste_fallback" : "idle");
@@ -195,7 +197,7 @@ export function useJobImportFlow(
         );
         reset();
         onDone?.(application.id);
-        router.push(`/opportunities/${application.id}`);
+        if (openAfterSave) router.push(`/opportunities/${application.id}`);
       } catch (e) {
         toast.error(e instanceof Error ? e.message : "Une erreur est survenue");
       }

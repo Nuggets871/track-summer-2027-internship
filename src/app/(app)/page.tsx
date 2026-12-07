@@ -10,6 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { getHomeData, type TodayItem } from "@/lib/data/home";
+import { getOnboardingState } from "@/lib/onboarding";
+import { JourneyCard } from "@/components/onboarding/journey-card";
 import { getProgress } from "@/lib/data/progress";
 import { getSessionUser } from "@/lib/auth/session";
 import { profileDisplayName } from "@/lib/data/profile";
@@ -38,79 +40,18 @@ function greeting() {
   return "Bonsoir";
 }
 
-/** The free lessons of a language app, transposed: what is still missing to
- * get a useful Match Score and documents, one step at a time. */
-const PROFILE_LESSONS: { label: string; description: string; href: string; key: "profile" | "cv" | "letter" }[] = [
-  { key: "profile", label: "Compléter ton profil", description: "Formation, compétences, expériences", href: "/profile#infos-personnelles" },
-  { key: "cv", label: "Ajouter ton CV", description: "Le socle des lettres et du CV sur mesure", href: "/profile#cv" },
-  { key: "letter", label: "Importer une lettre de référence", description: "Pour garder ta voix dans les lettres générées", href: "/profile#lettre-reference" },
-];
-
-/** The free lessons of a language app, transposed: what is still missing to
- * get a useful Match Score and documents, one step at a time. Each slot reads
- * as done / to do in words, not only by its colour. */
-function ProfileLessons({ done }: { done: Record<string, boolean> }) {
-  const remaining = PROFILE_LESSONS.filter((lesson) => !done[lesson.key]);
-  if (remaining.length === 0) return null;
-
-  const completed = PROFILE_LESSONS.length - remaining.length;
-  const next = remaining[0];
-
+/** After the first application: the one profile suggestion still worth a
+ * line, a past letter that keeps the student's own voice in the new ones. */
+function ReferenceLetterHint() {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary-soft/70 p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-primary-soft-foreground">
-            <Sparkles className="size-4" />
-          </span>
-          <div className="min-w-0">
-            <h2 className="text-[14px] font-bold text-primary-soft-foreground">Pour bien démarrer</h2>
-            <p className="text-[12px] text-muted-foreground">
-            {completed}/{PROFILE_LESSONS.length} étapes · des scores et des documents justes
-            </p>
-          </div>
-        </div>
-        <Link
-          href={next.href}
-          className="btn-press flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[13px] font-bold text-primary-foreground hover:bg-primary-hover"
-        >
-          {next.label} <ChevronRight className="size-3.5" />
-        </Link>
-      </div>
-      <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-        {PROFILE_LESSONS.map((lesson) => {
-          const isDone = done[lesson.key];
-          return (
-            <li key={lesson.key}>
-              <Link
-                href={lesson.href}
-                className={cn(
-                  "flex h-full items-start gap-2 rounded-xl px-2.5 py-2 transition-colors",
-                  isDone
-                    ? "bg-surface/70 text-muted-foreground hover:bg-surface"
-                    : "border border-primary/40 bg-surface text-foreground hover:border-primary",
-                )}
-              >
-                <span
-                  className={cn(
-                    "mt-px flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold",
-                    isDone ? "bg-primary text-primary-foreground" : "border-2 border-primary/50",
-                  )}
-                  aria-hidden
-                >
-                  {isDone ? "✓" : ""}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[12.5px] font-semibold">{lesson.label}</span>
-                  <span className="block text-[11px] leading-snug text-muted-foreground">{lesson.description}</span>
-                  <span className="sr-only">{isDone ? "fait" : "à faire"}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <Link
+      href="/profile#lettre-reference"
+      className="flex items-center gap-3 rounded-2xl border border-primary/40 bg-primary-soft/70 px-4 py-3 text-[13.5px] font-semibold text-primary-soft-foreground transition-colors hover:border-primary"
+    >
+      <Sparkles className="size-4 shrink-0" />
+      <span className="min-w-0 flex-1">Importe une de tes lettres : Plume gardera ta voix.</span>
+      <ChevronRight className="size-4 shrink-0" />
+    </Link>
   );
 }
 
@@ -142,6 +83,23 @@ function TodayRow({ item }: { item: TodayItem }) {
 export default async function HomePage() {
   const [data, progress, user] = await Promise.all([getHomeData(), getProgress(), getSessionUser()]);
   const firstName = profileDisplayName(user ?? {}).split(" ")[0];
+  const journey = user ? await getOnboardingState(user.id) : null;
+
+  // A folder still being filled: the greeting and that folder, nothing at zero.
+  if (journey?.pending) {
+    return (
+      <div className="flex w-full flex-col gap-6">
+        <header>
+          <p className="text-[12px] font-semibold text-muted-foreground">{todayLabel()}</p>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">
+            {greeting()}, {firstName}
+          </h1>
+        </header>
+        <JourneyCard state={journey} label={firstName ? `Dossier de ${firstName}` : "Ton dossier"} />
+      </div>
+    );
+  }
+
   const goalDone = progress.weekly.done >= progress.weekly.goal;
   const remaining = progress.weekly.goal - progress.weekly.done;
   const earned = progress.badges.find((badge) => badge.earned);
@@ -206,7 +164,7 @@ export default async function HomePage() {
         <QuickAddButton />
       </div>
 
-      <ProfileLessons done={{ profile: data.profileReady, cv: data.hasCv, letter: data.hasCoverLetter }} />
+      {!data.hasCoverLetter && <ReferenceLetterHint />}
 
       <SectionList
         title="Aujourd'hui"
@@ -317,10 +275,6 @@ export default async function HomePage() {
           )}
         </div>
       </div>
-
-      {data.totalApplications === 0 && (
-        <p className="text-center text-[12px] font-medium text-subtle-foreground">Colle le lien d&apos;une offre pour commencer.</p>
-      )}
     </div>
   );
 }
