@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
 import { DEFAULT_CURRENCIES, DEFAULT_SOURCES } from "@/lib/constants";
@@ -25,19 +26,37 @@ export type AppSettings = {
   weeklyGoal: number;
 };
 
+/**
+ * Runs a write that may create the account's settings row, once more if it
+ * lost a race. Prisma's upsert reads then inserts: on a first visit, the
+ * layout and the page ask for the row in parallel, both find nothing, and the
+ * second insert breaks the one-row-per-account constraint. By the time it is
+ * replayed the row exists, so the upsert becomes a plain update.
+ */
+export async function withSettingsRowRace<T>(write: () => Promise<T>): Promise<T> {
+  try {
+    return await write();
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return write();
+    throw error;
+  }
+}
+
 export async function getOrCreateSettingsRow() {
   const { id: userId } = await requireUser();
-  return prisma.setting.upsert({
-    where: { userId },
-    update: {},
-    create: {
-      userId,
-      sourceOptions: JSON.stringify(DEFAULT_SOURCES),
-      preferredCurrencies: JSON.stringify(DEFAULT_CURRENCIES),
-      preferredCountries: JSON.stringify([]),
-      preferredSectors: JSON.stringify([]),
-    },
-  });
+  return withSettingsRowRace(() =>
+    prisma.setting.upsert({
+      where: { userId },
+      update: {},
+      create: {
+        userId,
+        sourceOptions: JSON.stringify(DEFAULT_SOURCES),
+        preferredCurrencies: JSON.stringify(DEFAULT_CURRENCIES),
+        preferredCountries: JSON.stringify([]),
+        preferredSectors: JSON.stringify([]),
+      },
+    }),
+  );
 }
 
 export async function getSettings(): Promise<AppSettings> {
