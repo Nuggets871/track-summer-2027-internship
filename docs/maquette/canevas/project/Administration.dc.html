@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Administration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--success-soft:oklch(0.94 0.05 150);--success-foreground:oklch(0.35 0.1 150);--warning:oklch(0.78 0.15 70);--warning-soft:oklch(0.96 0.05 80);--warning-foreground:oklch(0.42 0.1 60);--danger:oklch(0.58 0.19 28);--danger-soft:oklch(0.95 0.04 28);--danger-foreground:oklch(0.42 0.15 28);--sidebar:oklch(0.975 0.012 350);--sidebar-foreground:oklch(0.37 0.03 350);--sidebar-border:oklch(0.915 0.018 350);--sidebar-active:oklch(0.94 0.04 350);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{text-decoration:none;color:inherit}
+.t *{box-sizing:border-box}
+.t .card{border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.t .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 4px}
+.t .card-t{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.t .card-d{margin:0;font-size:13px;color:var(--muted-foreground)}
+.t .card-c{display:flex;flex-direction:column;gap:12px;padding:20px}
+.t .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;border:1px solid var(--border);border-radius:8px;background:transparent;padding:0 12px;font-size:13px;font-weight:600;color:var(--foreground);white-space:nowrap}
+.t .btn:hover{background:var(--surface-hover)}
+.t .btn.off{opacity:.5;cursor:not-allowed}
+.t .btn.ghost{border-color:transparent}
+.t .btn.pri{border:0;background:var(--primary);box-shadow:0 3px 0 var(--primary-shade);color:var(--primary-foreground)}
+.t .btn.lg{height:40px;border-radius:12px;padding:0 16px;font-size:14px;box-shadow:0 4px 0 var(--primary-shade)}
+.t .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--foreground)}
+.t .badge.primary{border-color:transparent;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .chip{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:transparent;padding:5px 12px;font-size:13px;font-weight:500;color:var(--foreground)}
+.t .lbl{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t .inp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:0 12px;font-size:14px;color:var(--foreground);font-family:inherit}
+.t .inp.ph,.t .ta.ph{color:var(--subtle-foreground)}
+.t .ta{width:100%;min-height:80px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 12px;font-size:14px;line-height:1.5;color:var(--foreground);font-family:inherit}
+.t .hint{margin:0;font-size:11px;color:var(--subtle-foreground)}
+.t .iconbtn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--subtle-foreground)}
+.t .iconbtn:hover{background:var(--danger-soft);color:var(--danger-foreground)}
+
+.t .badge.success{border-color:transparent;background:var(--success-soft);color:var(--success-foreground)}
+.t .badge.warning{border-color:transparent;background:var(--warning-soft);color:var(--warning-foreground)}
+.t .badge.danger{border-color:transparent;background:var(--danger-soft);color:var(--danger-foreground)}
+.t .btn.sec{border-color:transparent;background:var(--surface-muted)}
+.t .btn.dest{border:0;background:var(--danger);color:#fff;box-shadow:0 3px 0 oklch(0.46 0.19 28)}
+.t .pw{position:relative}
+.t .pw .see{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;border:0;background:transparent;font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t th{padding:10px 12px;text-align:left;font-size:12px;font-weight:500;color:var(--muted-foreground);white-space:nowrap}
+.t td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:middle;font-size:12px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh">
+<dc-import name="Sidebar" active="admin" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; width: 100%; flex-direction: column; gap: 20px; padding: 32px">
+
+<div><h1 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; letter-spacing: -0.01em"><span style="display: flex; color: var(--primary)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span> Administration</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: var(--muted-foreground)">Les comptes et leur état. Le contenu personnel (CV, notes, lettres) n'est jamais lisible ici.</p></div>
+
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px; border: 1px solid {{noBorder}}; border-radius: 16px; background: {{noBorderBg}}; padding: 12px 16px"><span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+<div style="min-width: 0"><p style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums">{{counts.accounts}}</p><p style="margin: 4px 0 0; font-size: 12px; color: var(--muted-foreground)">Comptes ouverts</p><p style="margin: 0; font-size: 11px; color: var(--subtle-foreground)">{{counts.activeHint}}</p></div></div>
+<div style="display: flex; align-items: center; gap: 12px; border: 1px solid {{noBorder}}; border-radius: 16px; background: {{noBorderBg}}; padding: 12px 16px"><span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/></svg></span>
+<div style="min-width: 0"><p style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums">{{counts.admins}}</p><p style="margin: 4px 0 0; font-size: 12px; color: var(--muted-foreground)">Administrateurs</p><p style="margin: 0; font-size: 11px; color: var(--subtle-foreground)">{{counts.inactiveHint}}</p></div></div>
+<div style="display: flex; align-items: center; gap: 12px; border: 1px solid {{suspendedOn}}; border-radius: 16px; background: {{suspendedOnBg}}; padding: 12px 16px"><span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+<div style="min-width: 0"><p style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums">{{counts.suspended}}</p><p style="margin: 4px 0 0; font-size: 12px; color: var(--muted-foreground)">Suspendus</p><p style="margin: 0; font-size: 11px; color: var(--subtle-foreground)"></p></div></div>
+<div style="display: flex; align-items: center; gap: 12px; border: 1px solid {{binOn}}; border-radius: 16px; background: {{binOnBg}}; padding: 12px 16px"><span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 12px; background: var(--primary-soft); color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+<div style="min-width: 0"><p style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums">{{counts.inBin}}</p><p style="margin: 4px 0 0; font-size: 12px; color: var(--muted-foreground)">Corbeille</p><p style="margin: 0; font-size: 11px; color: var(--subtle-foreground)">Effacés après 30 jours</p></div></div>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 0 2px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">8 dernières semaines</h2>
+<p style="margin: 0; font-size: 12px; color: var(--muted-foreground)"><span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 999px; background: var(--primary)"></span> inscriptions</span><span style="display: inline-flex; align-items: center; gap: 4px; margin-left: 8px"><span style="width: 8px; height: 8px; border-radius: 999px; background: var(--warning)"></span> candidatures suivies</span></p></div>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 12px 16px">
+<div style="display: flex; flex: 1 1 420px; align-items: flex-end; gap: 8px">
+<sc-for list="{{weeks}}" as="week" hint-placeholder-count="8"><div style="display: flex; min-width: 0; flex: 1; flex-direction: column; align-items: center; gap: 4px"><div style="display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: 100%; height: 64px"><span style="width: 8px; flex: 1; max-width: 10px; border-radius: 2px 2px 0 0; background: var(--primary); height: {{week.accountsHeight}}"></span><span style="width: 8px; flex: 1; max-width: 10px; border-radius: 2px 2px 0 0; background: var(--warning); height: {{week.applicationsHeight}}"></span></div><span style="font-size: 10px; font-variant-numeric: tabular-nums; color: var(--subtle-foreground)">{{week.label}}</span></div></sc-for>
+</div>
+<p style="margin: 0 0 0 auto; max-width: 220px; text-align: right; font-size: 12px; color: var(--muted-foreground)"><span style="font-weight: 500; color: var(--primary)">{{inactiveText}}</span></p>
+</div></section>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div style="position: relative; flex: 1; min-width: 200px"><span style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); display: flex; color: var(--subtle-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span><input class="inp" style="height: 36px; padding-left: 36px" value="{{query}}" placeholder="Nom ou adresse…"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><span class="btn ghost" style="gap: 6px; {{f.style}}">{{f.label}}</span></sc-for></div>
+<div style="display: flex; align-items: center; gap: 4px; margin-left: auto"><sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><span class="btn ghost" style="color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Réinitialiser</span></sc-if><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> CSV</button></div>
+</div>
+
+<section class="card" style="position: relative; overflow: visible">
+<div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 12px 16px"><span style="display: flex; color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><h2 style="margin: 0; font-size: 14px; font-weight: 600">Comptes</h2><span class="badge">{{rowsCount}}</span><span style="font-size: 12px; color: var(--muted-foreground)">{{listDescription}}</span>
+<sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 12px; font-weight: 500; color: var(--primary)">Effacer les filtres</span></sc-if></div>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div style="padding: 40px 16px; text-align: center"><span style="display: inline-flex; color: var(--subtle-foreground)"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><p style="margin: 8px 0 0; font-size: 14px; font-weight: 500">Aucun compte</p><p style="margin: 2px 0 0; font-size: 13px; color: var(--muted-foreground)">Aucun compte ne correspond à ce filtre.</p></div></sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}">
+<table style="width: 100%; border-collapse: collapse"><thead><tr><th style="padding-left: 16px">Compte</th><th>État</th><th>Adresse</th><th>Vu</th><th>Contenu</th><th>Sessions</th><th>Inscrit</th><th style="text-align: right; padding-right: 16px">Actions</th></tr></thead><tbody>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="8">
+<tr>
+<td style="width: 200px; max-width: 200px; padding-left: 16px"><div style="display: flex; min-width: 0; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--foreground)">{{row.name}}<span style="display: {{row.adminDisplay}}; color: var(--primary)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="18" cy="15" r="3"/><circle cx="9" cy="7" r="4"/><path d="M10 15H6a4 4 0 0 0-4 4v2"/><path d="m21.7 16.4-.9-.3"/><path d="m15.2 13.9-.9-.3"/><path d="m16.6 18.7.3-.9"/><path d="m19.1 12.2.3-.9"/><path d="m19.6 18.7-.4-1"/><path d="m16.8 12.3-.4-1"/><path d="m14.3 16.6 1-.4"/><path d="m20.7 13.8 1-.4"/></svg></span><span style="display: {{row.selfDisplay}}; border-radius: 999px; background: var(--surface-muted); padding: 0 6px; font-size: 11px; font-weight: 400; color: var(--muted-foreground)">vous</span></span><span style="overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 400; color: var(--muted-foreground)">{{row.email}}</span></div></td>
+<td><span class="badge {{row.stateClass}}">{{row.state}}</span></td>
+<td style="color: {{row.verifiedColor}}">{{row.verified}}</td>
+<td>{{row.seen}}</td>
+<td>{{row.content}}</td>
+<td>{{row.sessions}}</td>
+<td>{{row.created}}</td>
+<td style="padding-right: 16px; text-align: right"><span style="display: {{row.menuDisplay}}"><span class="ghost-i" style="display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; color: var(--foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></span></span><span style="display: {{row.binDisplay}}; align-items: center; justify-content: flex-end; gap: 4px"><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Restaurer</button><button type="button" class="btn dest {{row.purgeClass}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> Effacer</button></span></td>
+</tr></sc-for>
+</tbody></table>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding: 8px 16px"><span style="font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted-foreground)">Page 1 sur {{pages}}</span><div style="display: flex; align-items: center; gap: 4px"><span style="display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; font-size: 13px; opacity: .45; color: var(--subtle-foreground)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m15 18-6-6 6-6"/></svg> Précédent</span><span style="display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 10px; font-size: 13px; font-weight: 500">Suivant <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m9 18 6-6-6-6"/></svg></span></div></div>
+</sc-if>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 24px; top: {{menuTop}}; z-index: 5; width: 240px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 4px; font-size: 13px">
+<div style="padding: 6px 8px; font-size: 11px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis">mathis.garnier@example.com</div>
+<sc-for list="{{menuItems}}" as="item" hint-placeholder-count="7"><div style="{{item.sepStyle}}"><div style="display: flex; align-items: center; gap: 8px; border-radius: 8px; padding: 7px 8px; {{item.style}}">{{item.label}}</div></div></sc-for>
+</div></sc-if>
+</section>
+
+<section class="card">
+<div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 12px 16px"><span style="display: flex; color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg></span><h2 style="margin: 0; font-size: 14px; font-weight: 600">Journal</h2><span class="badge">{{journalCount}}</span><span style="font-size: 12px; color: var(--muted-foreground)">Les 30 dernières actions d'administration.</span></div>
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{journal}}" as="entry" hint-placeholder-count="6"><li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; border-top: {{entry.border}}; padding: 8px 16px; font-size: 13px"><span style="font-weight: 500">{{entry.label}}</span><span style="color: var(--muted-foreground)">{{entry.target}}</span><span style="display: {{entry.detailDisplay}}; font-size: 12px; color: var(--subtle-foreground)">· {{entry.detail}}</span><span style="margin-left: auto; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--subtle-foreground)">{{entry.by}}</span></li></sc-for>
+</ul></section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["complet","suspendus","corbeille","menu","vide"],"default":"complet"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'complet';
+    // Comptes fictifs. « Maintenant » : 04 déc. 2026.
+    const accounts = [
+      { name: 'Claire Dupont', email: 'claire.dupont@example.com', admin: true, self: true, state: 'active', verified: true, seen: 'Aujourd’hui', apps: 12, docs: 9, sessions: 2, created: '12 sept. 2026' },
+      { name: 'Mathis Garnier', email: 'mathis.garnier@example.com', admin: false, state: 'active', verified: true, seen: 'Hier', apps: 7, docs: 4, sessions: 1, created: '03 oct. 2026' },
+      { name: 'Inès Lambert', email: 'ines.lambert@example.com', admin: false, state: 'suspended', verified: true, seen: 'Il y a 6 j', apps: 3, docs: 1, sessions: 0, created: '21 oct. 2026' },
+      { name: 'Hugo Perrin', email: 'hugo.perrin@example.com', admin: false, state: 'bin', daysLeft: 12, verified: false, seen: '14 sept. 2026', apps: 0, docs: 0, sessions: 0, created: '14 sept. 2026' },
+      { name: 'Sofia Marchand', email: 'sofia.marchand@example.com', admin: true, state: 'active', verified: true, seen: 'Il y a 3 j', apps: 18, docs: 15, sessions: 1, created: '02 sept. 2026' },
+      { name: '', email: 'louis.fabre@example.com', admin: false, state: 'active', verified: false, seen: 'Jamais', apps: 0, docs: 0, sessions: 0, created: '28 nov. 2026' },
+      { name: 'Camille Roux', email: 'camille.roux@example.com', admin: false, state: 'active', verified: true, seen: '04 oct. 2026', apps: 5, docs: 2, sessions: 0, created: '29 sept. 2026' },
+      { name: 'Noé Bertrand', email: 'noe.bertrand@example.com', admin: false, state: 'bin', daysLeft: 3, verified: true, seen: '10 oct. 2026', apps: 2, docs: 0, sessions: 0, created: '05 oct. 2026' },
+    ];
+    const filterKey = variant === 'suspendus' ? 'suspended' : variant === 'corbeille' ? 'bin' : variant === 'vide' ? 'none' : 'all';
+    const shown = variant === 'vide' ? [] : accounts.filter((a) => filterKey === 'all' || (filterKey === 'suspended' && a.state === 'suspended') || (filterKey === 'bin' && a.state === 'bin'));
+    const stateLabel = { active: 'Actif', suspended: 'Suspendu' };
+    const rows = shown.map((a) => ({
+      name: a.name || 'Sans nom', email: a.email,
+      adminDisplay: a.admin ? 'inline-flex' : 'none', selfDisplay: a.self ? 'inline' : 'none',
+      state: a.state === 'bin' ? 'Corbeille · ' + a.daysLeft + ' j' : stateLabel[a.state],
+      stateClass: a.state === 'active' ? 'success' : a.state === 'suspended' ? 'danger' : 'warning',
+      verified: a.verified ? 'Vérifiée' : 'Non vérifiée', verifiedColor: a.verified ? 'var(--muted-foreground)' : 'var(--warning-foreground)',
+      seen: a.seen, content: a.apps + ' candidature' + (a.apps > 1 ? 's' : '') + ' · ' + a.docs + ' doc.', sessions: a.sessions, created: a.created,
+      menuDisplay: a.state === 'bin' ? 'none' : 'inline', binDisplay: a.state === 'bin' ? 'inline-flex' : 'none', purgeClass: a.daysLeft > 0 ? 'off' : '',
+    }));
+    const on = 'border-color: color-mix(in oklch, var(--primary) 40%, transparent)';
+    const menuOpen = variant === 'menu';
+    const item = (label, style = '', sep = false) => ({ label, style, sepStyle: sep ? 'border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px' : '' });
+    const filters = [
+      ['Tous', filterKey === 'all'], ['Admins', false], ['Inactifs', false], ['Suspendus', filterKey === 'suspended'], ['Corbeille', filterKey === 'bin'],
+    ].map(([label, active]) => ({ label, style: active ? 'background: var(--surface-muted)' : 'color: var(--muted-foreground)' }));
+    const weeks = [['20 oct.', 2, 5], ['27 oct.', 3, 7], ['03 nov.', 1, 9], ['10 nov.', 4, 12], ['17 nov.', 2, 10], ['24 nov.', 3, 14], ['01 déc.', 1, 11], ['08 déc.', 0, 4]].map(([label, a, b]) => ({ label, accountsHeight: Math.max(2, a / 14 * 100) + '%', applicationsHeight: Math.max(2, b / 14 * 100) + '%' }));
+    const journal = [
+      ['Compte suspendu', 'ines.lambert@example.com', '', 'claire.dupont@example.com · 28 nov., 10:42'],
+      ['Mis dans la corbeille', 'noe.bertrand@example.com', 'Le compte garde ses données 30 jours', 'claire.dupont@example.com · 21 nov., 16:05'],
+      ['Compte modifié', 'sofia.marchand@example.com', 'Ancienne adresse : s.marchand@example.com → sofia.marchand@example.com', 'sofia.marchand@example.com · 18 nov., 09:30'],
+      ['Mot de passe réinitialisé', 'camille.roux@example.com', '', 'claire.dupont@example.com · 12 nov., 14:11'],
+      ['Promu administrateur', 'sofia.marchand@example.com', '', 'claire.dupont@example.com · 02 oct., 11:20'],
+      ['Adresse vérifiée', 'mathis.garnier@example.com', '', 'claire.dupont@example.com · 03 oct., 18:02'],
+    ].map(([label, target, detail, by], index) => ({ label, target, detail, detailDisplay: detail ? 'inline' : 'none', by, border: index === 0 ? 'none' : '1px solid var(--border)' }));
+    return {
+      counts: { accounts: 8, admins: 2, suspended: 1, inBin: 2, activeHint: '5 actifs cette semaine', inactiveHint: '2 sans activité' },
+      noBorder: 'var(--border)', noBorderBg: 'var(--surface)',
+      suspendedOn: filterKey === 'suspended' ? 'color-mix(in oklch, var(--primary) 40%, transparent)' : 'var(--border)', suspendedOnBg: filterKey === 'suspended' ? 'color-mix(in oklch, var(--primary-soft) 40%, transparent)' : 'var(--surface)',
+      binOn: filterKey === 'bin' ? 'color-mix(in oklch, var(--primary) 40%, transparent)' : 'var(--border)', binOnBg: filterKey === 'bin' ? 'color-mix(in oklch, var(--primary-soft) 40%, transparent)' : 'var(--surface)',
+      weeks, inactiveText: '2 comptes sans activité depuis 30 j',
+      query: variant === 'vide' ? 'zoé' : '', filters, filtered: filterKey !== 'all',
+      rowsCount: shown.length, listDescription: filterKey === 'all' ? 'Corbeille et suspendus d’abord.' : 'Filtrés.',
+      rows, hasRows: rows.length > 0, noRows: rows.length === 0, pages: 1,
+      menuOpen, menuTop: '186px',
+      menuItems: [item('Suspendre'), item('Marquer l’adresse vérifiée'), item('Poser un mot de passe', '', true), item('Fermer les sessions'), item('Nommer admin', '', true), item('Mettre dans la corbeille', 'color: var(--danger-foreground)')],
+      journal, journalCount: journal.length,
+    };
+  }
+}
+</script>
+</body>
+</html>

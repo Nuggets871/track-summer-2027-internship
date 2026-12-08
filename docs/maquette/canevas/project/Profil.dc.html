@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--success-soft:oklch(0.94 0.05 150);--success-foreground:oklch(0.35 0.1 150);--warning:oklch(0.78 0.15 70);--warning-soft:oklch(0.96 0.05 80);--warning-foreground:oklch(0.42 0.1 60);--danger:oklch(0.58 0.19 28);--danger-soft:oklch(0.95 0.04 28);--danger-foreground:oklch(0.42 0.15 28);--sidebar:oklch(0.975 0.012 350);--sidebar-foreground:oklch(0.37 0.03 350);--sidebar-border:oklch(0.915 0.018 350);--sidebar-active:oklch(0.94 0.04 350);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{text-decoration:none;color:inherit}
+.t *{box-sizing:border-box}
+.t .card{border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.t .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 4px}
+.t .card-t{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.t .card-d{margin:0;font-size:13px;color:var(--muted-foreground)}
+.t .card-c{display:flex;flex-direction:column;gap:12px;padding:20px}
+.t .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;border:1px solid var(--border);border-radius:8px;background:transparent;padding:0 12px;font-size:13px;font-weight:600;color:var(--foreground);white-space:nowrap}
+.t .btn:hover{background:var(--surface-hover)}
+.t .btn.off{opacity:.5;cursor:not-allowed}
+.t .btn.ghost{border-color:transparent}
+.t .btn.pri{border:0;background:var(--primary);box-shadow:0 3px 0 var(--primary-shade);color:var(--primary-foreground)}
+.t .btn.lg{height:40px;border-radius:12px;padding:0 16px;font-size:14px;box-shadow:0 4px 0 var(--primary-shade)}
+.t .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--foreground)}
+.t .badge.primary{border-color:transparent;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .chip{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:transparent;padding:5px 12px;font-size:13px;font-weight:500;color:var(--foreground)}
+.t .lbl{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t .inp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:0 12px;font-size:14px;color:var(--foreground);font-family:inherit}
+.t .inp.ph,.t .ta.ph{color:var(--subtle-foreground)}
+.t .ta{width:100%;min-height:80px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 12px;font-size:14px;line-height:1.5;color:var(--foreground);font-family:inherit}
+.t .hint{margin:0;font-size:11px;color:var(--subtle-foreground)}
+.t .iconbtn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--subtle-foreground)}
+.t .iconbtn:hover{background:var(--danger-soft);color:var(--danger-foreground)}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh">
+<dc-import name="Sidebar" active="profil" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; width: 100%; flex-direction: column; gap: 20px; padding: 32px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="max-width: 720px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Mon profil</h1>
+<p style="margin: 6px 0 0; font-size: 14px; color: var(--muted-foreground)">Ces informations servent au Match Score, aux lettres de motivation et au CV sur mesure. Rien n'est publié.</p></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" class="btn" style="height: 36px; border-color: transparent; border-radius: 12px; background: var(--primary-soft); color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg> {{cvButton}}</button>
+<button type="button" class="btn" style="height: 36px; border-radius: 12px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg> Lettre de référence <span style="width: 6px; height: 6px; border-radius: 999px; background: {{letterDot}}"></span></button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start">
+
+<div class="card" style="display: flex; flex-direction: column; gap: 10px; align-self: flex-start; padding: 14px 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 0 6px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground)">Ta progression</span><span style="font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{overall}}</span></div>
+<div style="margin: 0 6px; height: 6px; border-radius: 999px; background: var(--surface-muted)"><div style="height: 6px; border-radius: 999px; background: var(--primary); width: {{overallPercent}}"></div></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{rail}}" as="item" hint-placeholder-count="4">
+<div style="display: flex; align-items: flex-start; gap: 10px; border-radius: 12px; padding: 10px 12px; {{item.rowStyle}}">
+<span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 24px; height: 24px; border-radius: 999px; font-size: 11px; font-weight: 600; {{item.circleStyle}}"><sc-if value="{{item.done}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20 6 9 17l-5-5"/></svg></sc-if><sc-if value="{{item.notDone}}" hint-placeholder-val="{{ true }}">{{item.number}}</sc-if></span>
+<div style="min-width: 0; flex: 1"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; font-weight: 600">{{item.label}}</span><span style="font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted-foreground); display: {{item.countDisplay}}">{{item.count}}</span></div>
+<p style="margin: 2px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted-foreground)">{{item.hint}}</p></div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div class="card" style="position: relative; display: flex; flex-direction: column; overflow: hidden">
+<header style="position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 28px 16px">
+<div><h2 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em">{{sectionTitle}}</h2><p style="margin: 8px 0 0; font-size: 13px; color: var(--muted-foreground)">{{sectionHint}}</p></div>
+<span style="margin-top: 4px; border-radius: 999px; background: var(--surface-muted); padding: 4px 12px; font-size: 11.5px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted-foreground)">{{sectionCount}}</span>
+<span style="position: absolute; top: -1px; left: 28px; width: 48px; height: 3px; border-radius: 0 0 999px 999px; background: var(--primary)"></span>
+</header>
+<div style="display: flex; flex-direction: column; gap: 32px; border-top: 1px solid var(--border); padding: 20px 28px 32px">
+<sc-if value="{{showProfil}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 32px"><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Qui tu es</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Ce que voit la première personne qui ouvre ton profil.</p></div></header>
+<div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Titre</span><input class="inp" value="{{p.headline}}" placeholder="Élève-ingénieur · développeur web" style=""><p class="hint">Une ligne, comme sur un CV : « Élève-ingénieur · données et Python ». Elle apparaît en grand sur ton profil.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Présentation</span><div class="ta" style="min-height: 84px">{{p.summary}}</div><p class="hint">Deux ou trois phrases : ce que tu cherches et ce que tu sais déjà faire. Le champ s'agrandit avec ton texte.</p></div></section><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Comment te joindre</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Tes candidatures et tes lettres signées prennent ces coordonnées.</p></div></header>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px"><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Prénom</span><input class="inp" value="Claire" placeholder="" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Nom</span><input class="inp" value="Dupont" placeholder="" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Email</span><input class="inp" value="claire.dupont@example.com" placeholder="" disabled style="background: var(--surface-muted); color: var(--muted-foreground);"><p class="hint">C'est ton adresse de connexion, elle ne change pas ici.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Téléphone</span><input class="inp" value="06 12 34 56 78" placeholder="" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; grid-column: span 2"><span class="lbl" style="color: var(--foreground)">Ville</span><input class="inp" value="Lyon, France" placeholder="" style=""></div></div></section><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Tes liens</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Les recruteurs les ouvrent souvent avant le CV.</p></div></header>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px"><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">LinkedIn</span><input class="inp" value="{{p.linkedin}}" placeholder="linkedin.com/in/…" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">GitHub</span><input class="inp" value="{{p.github}}" placeholder="github.com/…" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Portfolio</span><input class="inp" value="{{p.portfolio}}" placeholder="ton-site.fr" style=""></div></div></section></div></sc-if>
+<sc-if value="{{showParcours}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 32px"><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Expériences</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Stages, alternances, petits boulots : du plus récent au plus ancien.</p></div><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter</button></header>
+<sc-if value="{{noExperience}}" hint-placeholder-val="{{ false }}"><button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 1px dashed var(--border-strong); border-radius: 12px; background: transparent; padding: 14px 16px; font-size: 13px; color: var(--muted-foreground); text-align: left"><span>Rien encore. Un stage d'été compte.</span><span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter une expérience</span></button></sc-if><sc-for list="{{experiences}}" as="item" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in oklch, var(--background) 40%, transparent); padding: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><input class="inp" style="flex: 1; font-weight: 500" value="{{item.title}}" placeholder="Intitulé du poste"><input class="inp" style="flex: 1" value="{{item.place}}" placeholder="Entreprise"><button type="button" class="iconbtn" aria-label="Retirer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><input class="inp" value="{{item.start}}" placeholder="Début (09/2024)"><input class="inp" value="{{item.end}}" placeholder="Fin (06/2025)"></div>
+<div class="ta" style="min-height: 64px; font-size: 13px">{{item.description}}</div>
+<p class="hint">Enregistré comme : {{item.range}}</p>
+</div>
+</sc-for></section><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Formation</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Ton diplôme principal, puis les formations qui l'ont précédé.</p></div><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter</button></header>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px"><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Niveau le plus élevé</span><div class="inp "><span>{{educationLevel}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground)"><path d="m6 9 6 6 6-6"/></svg></div></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Domaine</span><input class="inp" value="{{fieldOfStudy}}" placeholder="Informatique" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Année de diplôme</span><input class="inp" value="{{graduationYear}}" placeholder="2027" style=""><p class="hint">Prévue si le diplôme est encore à venir.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Années d'expérience</span><input class="inp" value="{{yearsExperience}}" placeholder="0" style=""><p class="hint">Au total, sans compter deux fois les périodes qui se chevauchent. Laisse à 0 si tu débutes.</p></div></div><sc-if value="{{noEducation}}" hint-placeholder-val="{{ false }}"><button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 1px dashed var(--border-strong); border-radius: 12px; background: transparent; padding: 14px 16px; font-size: 13px; color: var(--muted-foreground); text-align: left"><span>Aucune formation encore.</span><span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter une formation</span></button></sc-if><sc-for list="{{educations}}" as="item" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in oklch, var(--background) 40%, transparent); padding: 14px">
+<div style="display: flex; align-items: center; gap: 8px"><input class="inp" style="flex: 1; font-weight: 500" value="{{item.title}}" placeholder="Intitulé du poste"><input class="inp" style="flex: 1" value="{{item.place}}" placeholder="Entreprise"><button type="button" class="iconbtn" aria-label="Retirer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><input class="inp" value="{{item.start}}" placeholder="Début (09/2024)"><input class="inp" value="{{item.end}}" placeholder="Fin (06/2025)"></div>
+<div class="ta" style="min-height: 64px; font-size: 13px">{{item.description}}</div>
+<p class="hint">Enregistré comme : {{item.range}}</p>
+</div>
+</sc-for></section><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Projets</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Ce que tu as construit, même pour un cours : c'est souvent la preuve la plus concrète.</p></div><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter</button></header>
+<sc-for list="{{projects}}" as="project" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in oklch, var(--background) 40%, transparent); padding: 14px"><div style="display: flex; align-items: center; gap: 8px"><input class="inp" style="flex: 1; font-weight: 500" value="{{project.name}}" placeholder="Nom du projet"><button type="button" class="iconbtn" aria-label="Retirer ce projet"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div><div class="ta" style="min-height: 64px; font-size: 13px">{{project.description}}</div><input class="inp" value="{{project.technologies}}" placeholder="Technologies, séparées par des virgules"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><input class="inp" value="{{project.url}}" placeholder="Lien vers le projet"><input class="inp" value="{{project.repository}}" placeholder="Dépôt (GitHub…)"></div></div></sc-for><sc-if value="{{noProjects}}" hint-placeholder-val="{{ false }}"><button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: 1px dashed var(--border-strong); border-radius: 12px; background: transparent; padding: 14px 16px; font-size: 13px; color: var(--muted-foreground); text-align: left"><span>Aucun projet encore.</span><span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--primary-soft-foreground)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter un projet</span></button></sc-if></section></div></sc-if>
+<sc-if value="{{showCompetences}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 32px"><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Compétences</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Langages, outils, logiciels : ce qui apparaîtra dans tes CV et tes lettres.</p></div></header>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{skills}}" as="skill" hint-placeholder-count="8"><span style="display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-muted); padding: 4px 6px 4px 12px; font-size: 12.5px; font-weight: 500">{{skill}}<span style="display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; color: var(--subtle-foreground)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span></span></sc-for></div><input class="inp" placeholder="Tape une compétence puis Entrée"></section><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Langues</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Avec un niveau, pour les offres qui en exigent une.</p></div><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter</button></header>
+<sc-for list="{{languages}}" as="language" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 8px"><input class="inp" style="flex: 1" value="{{language.name}}" placeholder="Anglais"><div class="inp" style="width: 200px; flex-shrink: 0"><span>{{language.level}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground)"><path d="m6 9 6 6 6-6"/></svg></div><button type="button" class="iconbtn" aria-label="Retirer cette langue"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div></sc-for></section></div></sc-if>
+<sc-if value="{{showRecherche}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 32px"><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Disponibilité</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Les offres qui ne collent pas avec ces dates sont signalées avant que tu postules.</p></div></header>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px"><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Disponible à partir du</span><input class="inp" value="{{availableFrom}}" placeholder="jj/mm/aaaa" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Jusqu'au</span><input class="inp" value="{{availableUntil}}" placeholder="jj/mm/aaaa" style=""><p class="hint">Laisse vide si tu ne sais pas encore.</p></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Durée souhaitée (mois)</span><input class="inp" value="{{durationWanted}}" placeholder="6" style=""></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Durée maximale (mois, facultatif)</span><input class="inp" value="{{durationMax}}" placeholder="Facultatif" style=""></div></div></section><section style="display: flex; flex-direction: column; gap: 16px">
+<header style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px">
+<div><h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em">Droit au travail et notes</h3><p style="margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted-foreground)">Pas un conseil juridique : dis simplement ce qui est vrai pour toi.</p></div></header>
+<div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Droit au travail / visa</span><div class="ta" style="min-height: 84px">{{workRight}}</div></div><div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl" style="color: var(--foreground)">Autre chose à dire ?</span><div class="ta" style="min-height: 84px">{{otherNotes}}</div></div></section></div></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding: 12px 28px">
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground)"><span style="width: 6px; height: 6px; border-radius: 999px; background: var(--success)"></span>Tout est enregistré</p>
+<div style="display: flex; align-items: center; gap: 8px"><button type="button" class="btn ghost off">Annuler</button><button type="button" class="btn pri off"><span style="font-size: 11px; font-weight: 400; opacity: .7">Ctrl S</span> Enregistrer</button></div>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["profil","parcours","competences","recherche","debutant"],"default":"profil"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'profil';
+    const beginner = variant === 'debutant';
+    const section = beginner ? 'parcours' : variant;
+    const sections = [
+      { key: 'profil', label: 'Profil', hint: 'Qui tu es, et comment te joindre.' },
+      { key: 'parcours', label: 'Parcours', hint: 'Expériences, formations et projets.' },
+      { key: 'competences', label: 'Compétences', hint: 'Ce que tu sais faire, et en quelles langues.' },
+      { key: 'recherche', label: 'Recherche', hint: 'Ce que tu cherches, et quand tu es disponible.' },
+    ];
+    // Progression de Claire Dupont (profil presque complet) ou d’une nouvelle utilisatrice.
+    const done = beginner ? { profil: 2, parcours: 0, competences: 0, recherche: 0 } : { profil: 6, parcours: 4, competences: 2, recherche: 3 };
+    const total = { profil: 6, parcours: 5, competences: 2, recherche: 3 };
+    const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    const rail = sections.map((s, index) => {
+      const active = s.key === section;
+      const complete = done[s.key] === total[s.key];
+      const count = done[s.key] + '/' + total[s.key];
+      return {
+        label: s.label, number: index + 1, count, countDisplay: 'inline',
+        done: complete && !active, notDone: !(complete && !active),
+        hint: active ? s.hint : done[s.key] + '/' + total[s.key] + ' renseigné' + (done[s.key] > 1 ? 's' : ''),
+        rowStyle: active ? 'background: var(--primary-soft)' : '',
+        circleStyle: active ? 'background: var(--primary); color: var(--primary-foreground)' : complete ? 'background: var(--success-soft); color: var(--success-foreground)' : 'background: var(--surface-muted); color: var(--muted-foreground)',
+      };
+    });
+    const current = sections.find((s) => s.key === section);
+    const claire = {
+      headline: 'Étudiante en data science, recherche un stage à l’énergie',
+      summary: 'Je cherche un stage de six mois en analyse de données, de préférence dans la transition énergétique. Je sais déjà nettoyer, analyser et présenter des données avec SQL, Python et Power BI.',
+      linkedin: 'linkedin.com/in/claire-dupont', github: 'github.com/claire-dupont', portfolio: 'claire-dupont.example',
+    };
+    const blank = { headline: '', summary: '', linkedin: '', github: '', portfolio: '' };
+    const experiences = beginner ? [] : [
+      { title: 'Stagiaire analyste de données', place: 'Atelier Données', start: '06/2025', end: '08/2025', range: '06/2025 → 08/2025', description: 'Nettoyage automatisé de fichiers de ventes avec pandas, tableau de bord Power BI de suivi des marges.' },
+      { title: 'Assistante de recherche', place: 'Laboratoire LIRIS', start: '01/2025', end: '03/2025', range: '01/2025 → 03/2025', description: 'Comparaison de quatre modèles de classification sur un corpus de 40 000 avis.' },
+    ];
+    const educations = beginner ? [] : [
+      { title: 'Master 1 Data Science', place: 'Université de Lyon', start: '09/2025', end: '', range: '09/2025 → aujourd’hui', description: 'Statistiques, apprentissage automatique, bases de données, visualisation.' },
+    ];
+    const projects = beginner ? [] : [
+      { name: 'Consommation électrique par quartier', description: 'Croisement des données ouvertes de consommation et de population pour repérer les quartiers les plus énergivores.', technologies: 'Python, pandas, SQL, Streamlit', url: 'conso-quartiers.example', repository: 'github.com/claire-dupont/conso-quartiers' },
+    ];
+    return {
+      p: beginner ? blank : claire,
+      overall: sum(done) + '/' + sum(total), overallPercent: Math.round(sum(done) / sum(total) * 100) + '%',
+      rail, sectionTitle: current.label, sectionHint: current.hint,
+      sectionCount: done[section] + '/' + total[section] + ' renseigné' + (done[section] > 1 ? 's' : ''),
+      cvButton: beginner ? 'Remplir depuis mon CV' : 'Mettre à jour depuis mon CV',
+      letterDot: beginner ? 'var(--subtle-foreground)' : 'var(--success)',
+      showProfil: section === 'profil', showParcours: section === 'parcours', showCompetences: section === 'competences', showRecherche: section === 'recherche',
+      experiences, educations, projects, noExperience: experiences.length === 0, noEducation: educations.length === 0, noProjects: projects.length === 0,
+      educationLevel: beginner ? 'Choisir' : 'Master / MBA (Bac+5)', fieldOfStudy: beginner ? '' : 'Data science', graduationYear: beginner ? '' : '2027', yearsExperience: beginner ? '' : '1',
+      skills: beginner ? [] : ['Python', 'SQL', 'pandas', 'scikit-learn', 'Power BI', 'Git', 'Streamlit', 'Statistiques'],
+      languages: beginner ? [] : [{ name: 'Français', level: 'Natif' }, { name: 'Anglais', level: 'Avancé' }],
+      availableFrom: '01/06/2027', availableUntil: '30/11/2027', durationWanted: '6', durationMax: '',
+      workRight: 'Étudiante française, stage conventionné possible de six mois.',
+      otherNotes: 'Mobilité possible à Lyon, Paris et Nantes. Pas d’alternance envisagée.',
+    };
+  }
+}
+</script>
+</body>
+</html>

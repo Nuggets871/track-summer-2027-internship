@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche opportunité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--success-soft:oklch(0.94 0.05 150);--success-foreground:oklch(0.35 0.1 150);--warning:oklch(0.78 0.15 70);--warning-soft:oklch(0.96 0.05 80);--warning-foreground:oklch(0.42 0.1 60);--danger:oklch(0.58 0.19 28);--danger-soft:oklch(0.95 0.04 28);--danger-foreground:oklch(0.42 0.15 28);--sidebar:oklch(0.975 0.012 350);--sidebar-foreground:oklch(0.37 0.03 350);--sidebar-border:oklch(0.915 0.018 350);--sidebar-active:oklch(0.94 0.04 350);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{color:inherit;text-decoration:none}
+.t .card{border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.t .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 4px}
+.t .card-t{margin:0;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.t .card-d{margin:0;font-size:13px;color:var(--muted-foreground)}
+.t .card-c{display:flex;flex-direction:column;gap:12px;padding:20px}
+.t .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:40px;padding:0 16px;border:0;border-radius:12px;background:var(--primary);color:var(--primary-foreground);box-shadow:0 4px 0 var(--primary-shade);font-size:14px;font-weight:600;white-space:nowrap;text-decoration:none}
+.t .btn.sm{height:32px;padding:0 12px;border-radius:8px;font-size:13px;box-shadow:0 3px 0 var(--primary-shade)}
+.t .btn.lg{height:48px;padding:0 24px;font-size:15px}
+.t .btn.outline{border:1px solid var(--border);background:transparent;color:var(--foreground);box-shadow:none}
+.t .btn.destructive{background:var(--danger);color:#ffffff;box-shadow:0 4px 0 var(--danger-foreground)}
+.t .btn.off{opacity:0.45;cursor:not-allowed}
+.t .ghost{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;border:0;border-radius:12px;background:transparent;color:var(--foreground)}
+.t .ghost:hover{background:var(--surface-hover)}
+.t .field{display:flex;flex-direction:column;gap:6px}
+.t .lab{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t .inp{display:block;width:100%;height:36px;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:0 12px;font-family:inherit;font-size:14px;color:var(--foreground)}
+.t .inp::placeholder{color:var(--muted-foreground);opacity:0.8}
+.t .area{display:block;width:100%;min-height:80px;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 12px;font-family:inherit;font-size:14px;color:var(--foreground);resize:vertical}
+.t .area::placeholder{color:var(--muted-foreground);opacity:0.8}
+.t .datebox{position:relative}
+.t .datebox svg{position:absolute;right:12px;top:10px;color:var(--foreground)}
+.t .h4{margin:0 0 6px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted-foreground)}
+.t .opt{display:flex;align-items:center;padding:6px 8px 6px 32px;border-radius:4px;font-size:14px;position:relative}
+.t .opt svg{position:absolute;left:8px;top:9px}
+.t .opt:hover{background:var(--surface-hover)}
+.t .bar{height:6px;width:100%;overflow:hidden;border-radius:999px;background:var(--surface-muted)}
+.t .bar span{display:block;height:100%;border-radius:999px;background:var(--primary)}
+</style>
+</helmet>
+<div class="t" style="position: relative; display: flex; width: 100%; min-height: 100vh; box-sizing: border-box">
+<dc-import name="Sidebar" active="opportunites" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; flex-direction: column; gap: 24px; padding: 32px 32px 96px; box-sizing: border-box">
+
+<!-- En-tête : opportunity-header.tsx -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">{{o.title}}</h1>
+<p style="margin: 0; font-size: 14px; color: var(--muted-foreground)">{{o.company}} · {{o.location}}</p>
+</div>
+<div style="position: relative; display: flex; align-items: center; gap: 8px">
+<sc-if value="{{o.hasScore}}" hint-placeholder-val="{{ true }}">
+<span style="display: inline-flex; align-items: center; border-radius: 999px; background: var(--primary-soft); padding: 2px 8px; font-size: 14px; font-weight: 500; color: var(--primary-soft-foreground)">{{o.score}}% match</span>
+</sc-if>
+<button type="button" aria-label="Statut de l'opportunité" aria-haspopup="listbox" style="display: flex; width: 160px; height: 36px; box-sizing: border-box; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid {{menuBorder}}; border-radius: 6px; background: var(--surface); padding: 0 12px; font-size: 14px; color: var(--foreground); box-shadow: {{menuRing}}">
+<span>{{o.statusLabel}}</span>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.6"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">
+<div role="listbox" aria-label="Choisir un statut" style="position: absolute; right: 0; top: 41px; z-index: 5; width: 160px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 4px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)">
+<sc-for list="{{statusOptions}}" as="option" hint-placeholder-count="7">
+<div role="option" aria-selected="{{option.selected}}" class="opt" style="{{option.style}}">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{option.checkOpacity}}"><path d="M20 6 9 17l-5-5"></path></svg>{{option.label}}
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px">
+<a href="#offre" style="display: flex; align-items: center; gap: 4px; color: var(--primary)">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Voir l'offre originale
+</a>
+<button type="button" style="display: flex; align-items: center; gap: 4px; border: 0; background: transparent; padding: 0; font-size: 14px; color: var(--muted-foreground)">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6"></path></svg>Supprimer
+</button>
+</div>
+</div>
+
+<!-- Informations : opportunity-overview.tsx (repliable) -->
+<div class="card">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px">
+<div>
+<p style="margin: 0; font-size: 16px; font-weight: 600">Informations</p>
+<p style="margin: 0; font-size: 14px; color: var(--muted-foreground)">{{o.summary}}</p>
+</div>
+<sc-if value="{{infoClosed}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 500; color: var(--primary)">Modifier</span></sc-if>
+<sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 500; color: var(--muted-foreground)">Fermer</span></sc-if>
+</div>
+<sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--border); padding: 20px">
+<label class="field"><span class="lab">Poste</span><input class="inp" value="Stage data analyst, transition énergétique"></label>
+<label class="field"><span class="lab">Entreprise</span><input class="inp" value="Helio Énergie"></label>
+<label class="field"><span class="lab">Pays</span><input class="inp" value="France"></label>
+<label class="field"><span class="lab">Ville</span><input class="inp" value="Lyon"></label>
+<label class="field"><span class="lab">Lien de l'offre</span><input class="inp" value="https://helio-energie.example/stages/data-analyst" placeholder="https://..."></label>
+<label class="field"><span class="lab">Source</span><input class="inp" value="LinkedIn" placeholder="LinkedIn, site entreprise..."></label>
+<div class="field"><span class="lab">Rémunération</span>
+<div style="display: flex; gap: 8px">
+<input class="inp" value="1200" aria-label="Montant" style="flex: 1">
+<span style="display: flex; width: 80px; height: 36px; box-sizing: border-box; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 0 12px; font-size: 14px">EUR<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.6"><path d="m6 9 6 6 6-6"></path></svg></span>
+</div>
+</div>
+<label class="field"><span class="lab">Durée (mois)</span><input class="inp" value="6"></label>
+<label class="field"><span class="lab">Début souhaité</span><span class="datebox"><input class="inp" value="01/06/2027"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18"></path></svg></span></label>
+<label class="field"><span class="lab">Deadline de candidature</span><span class="datebox"><input class="inp" value="09/12/2026"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18"></path></svg></span></label>
+<div style="grid-column: span 2; display: flex; align-items: center; gap: 8px">
+<span role="switch" aria-checked="true" aria-label="Télétravail possible" style="display: flex; width: 36px; height: 20px; flex-shrink: 0; align-items: center; justify-content: flex-end; box-sizing: border-box; border-radius: 999px; background: var(--primary); padding: 2px"><span style="width: 16px; height: 16px; border-radius: 999px; background: #ffffff"></span></span>
+<span style="font-size: 14px">Télétravail possible</span>
+</div>
+<div style="grid-column: span 2; display: flex; justify-content: flex-end"><button type="button" class="btn">Enregistrer</button></div>
+</div>
+</sc-if>
+</div>
+
+<!-- Compatibilité : opportunity-fit.tsx + match-score-card.tsx -->
+<div class="card">
+<div class="card-h">
+<div>
+<h3 class="card-t" style="font-size: 16px">Compatibilité</h3>
+<p class="card-d">Match Score &amp; éligibilité, calculés à partir de ton profil.</p>
+</div>
+<sc-if value="{{hasAnalysis}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="btn sm outline"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5"></path></svg>Relancer l'analyse</button>
+</sc-if>
+<sc-if value="{{noAnalysis}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="btn sm"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z M20 3v4 M22 5h-4 M4 17v2 M5 18H3"></path></svg>Analyser l'offre</button>
+</sc-if>
+</div>
+<div class="card-c" style="gap: 16px">
+<sc-if value="{{o.stale}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px; border: 1px solid color-mix(in oklch, var(--warning) 30%, transparent); border-radius: 6px; background: color-mix(in oklch, var(--warning-soft) 40%, transparent); padding: 12px; font-size: 14px">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; color: var(--warning)"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 8v4 M12 16h.01"></path></svg>
+Ton profil a changé depuis cette analyse · le score peut ne plus être à jour.
+</div>
+</sc-if>
+
+<sc-if value="{{noAnalysis}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--border); border-radius: 16px; padding: 56px 0; text-align: center">
+<div style="margin-bottom: 4px; display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 999px; background: var(--surface-muted); color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z M20 3v4 M22 5h-4 M4 17v2 M5 18H3"></path></svg></div>
+<p style="margin: 0; font-size: 14px; font-weight: 500">Pas encore d'analyse</p>
+<p style="margin: 0; max-width: 384px; font-size: 14px; color: var(--muted-foreground)">Lance l'analyse pour calculer le match score, l'éligibilité et alimenter la lettre de motivation.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{hasAnalysis}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in oklch, var(--surface-muted) 40%, transparent); padding: 16px">
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="display: flex; flex-direction: column; align-items: center">
+<span style="font-size: 18px; font-weight: 600">{{a.verdict}}</span>
+<span style="font-size: 12px; color: var(--muted-foreground)">Estimation : {{o.score}}%</span>
+</div>
+<div>
+<p style="margin: 0; font-size: 14px; font-weight: 500">{{a.label}} · à vérifier</p>
+<span style="margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; font-size: 12px; font-weight: 500; color: var(--muted-foreground)"><span style="width: 6px; height: 6px; border-radius: 999px; background: {{a.eligibilityColor}}"></span>Eligibility : {{a.eligibility}}</span>
+</div>
+</div>
+<div class="bar" style="max-width: 160px"><span style="width: {{o.score}}%; background: {{a.scoreColor}}"></span></div>
+</div>
+
+<div>
+<h4 class="h4">Pourquoi ce score ?</h4>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{a.factors}}" as="factor" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 176px; flex-shrink: 0; font-size: 12px; color: var(--muted-foreground)">{{factor.label}} <span style="color: var(--subtle-foreground)">({{factor.weight}}%)</span></span>
+<div class="bar" style="flex: 1"><span style="width: {{factor.value}}%"></span></div>
+<span style="width: 40px; flex-shrink: 0; text-align: right; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums">{{factor.value}}%</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div>
+<h4 class="h4" style="margin-bottom: 6px">Points forts</h4>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{a.strengths}}" as="item" hint-placeholder-count="3">
+<li style="display: flex; align-items: flex-start; gap: 6px; font-size: 14px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 3px; flex-shrink: 0; color: var(--success)"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z m9 12 2 2 4-4"></path></svg>{{item.text}}</li>
+</sc-for>
+</ul>
+</div>
+<div>
+<h4 class="h4" style="margin-bottom: 6px">Points de vigilance</h4>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{a.watchouts}}" as="item" hint-placeholder-count="2">
+<li style="display: flex; align-items: flex-start; gap: 6px; font-size: 14px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 3px; flex-shrink: 0; color: var(--warning)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3 M12 9v4 M12 17h.01"></path></svg>{{item.text}}</li>
+</sc-for>
+</ul>
+</div>
+</div>
+
+<div>
+<h4 class="h4" style="margin-bottom: 6px">Non trouvées dans ton profil</h4>
+<p style="margin: 0 0 8px; font-size: 12px; color: var(--muted-foreground)">Si tu maîtrises réellement une technologie, ajoute-la sans quitter l’analyse.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{a.missing}}" as="item" hint-placeholder-count="2">
+<span style="display: inline-flex; align-items: center; border: 1px solid color-mix(in oklch, var(--danger) 30%, transparent); border-radius: 6px; background: var(--danger-soft); padding: 2px 8px; font-size: 12px; font-weight: 500; color: var(--danger-foreground)">{{item.text}}</span>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{a.hasNotes}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; border: 1px solid color-mix(in oklch, var(--warning) 30%, transparent); border-radius: 6px; background: color-mix(in oklch, var(--warning-soft) 40%, transparent); padding: 12px">
+<sc-for list="{{a.notes}}" as="item" hint-placeholder-count="1">
+<p style="margin: 0; display: flex; align-items: flex-start; gap: 6px; font-size: 14px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 3px; flex-shrink: 0; color: var(--warning)"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z m15 9-6 6 m9 9 6 6"></path></svg>{{item.text}}</p>
+</sc-for>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: flex-start; gap: 8px; border: 1px solid color-mix(in oklch, var(--primary) 30%, transparent); border-radius: 6px; background: color-mix(in oklch, var(--primary-soft) 50%, transparent); padding: 12px">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top: 2px; flex-shrink: 0; color: var(--primary)"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z M20 3v4 M22 5h-4 M4 17v2 M5 18H3"></path></svg>
+<div>
+<p style="margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-soft-foreground)">Recommandation</p>
+<p style="margin: 0; font-size: 14px">{{a.recommendation}}</p>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</div>
+
+<!-- Candidature : opportunity-application.tsx -->
+<div class="card">
+<div class="card-h">
+<h3 class="card-t" style="font-size: 16px">Candidature</h3>
+<p class="card-d">Suivi de l'envoi, prochaine action, et lettre de motivation.</p>
+</div>
+<div class="card-c" style="gap: 20px">
+<sc-if value="{{hasLinks}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; min-width: 176px; align-items: center; justify-content: space-between; border: 1px solid #0A66C24d; border-radius: 8px; background: #0A66C21a; padding: 8px; color: #0A66C2">
+<button type="button" title="Copier le lien LinkedIn" style="display: flex; flex: 1; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 6px; font-size: 14px; font-weight: 600; color: inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM6.81 20.45H3.86V9h2.95v11.45ZM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45C23.2 24 24 23.23 24 22.27V1.73C24 .77 23.2 0 22.22 0h.01Z"></path></svg>LinkedIn</button>
+<a href="#linkedin" aria-label="Ouvrir LinkedIn" style="display: flex; padding: 6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>
+</div>
+<div style="display: flex; min-width: 176px; align-items: center; justify-content: space-between; border: 1px solid #71717a4d; border-radius: 8px; background: #71717a1a; padding: 8px; color: #3f3f46">
+<button type="button" title="Copier le lien GitHub" style="display: flex; flex: 1; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 6px; font-size: 14px; font-weight: 600; color: inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.76.84 1.23 1.91 1.23 3.22 0 4.61-2.81 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.21.69.83.57A12 12 0 0 0 12 .3Z"></path></svg>GitHub</button>
+<a href="#github" aria-label="Ouvrir GitHub" style="display: flex; padding: 6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>
+</div>
+<div style="display: flex; min-width: 176px; align-items: center; justify-content: space-between; border: 1px solid #8b5cf64d; border-radius: 8px; background: #8b5cf61a; padding: 8px; color: #7c3aed">
+<button type="button" title="Copier le lien Portfolio" style="display: flex; flex: 1; align-items: center; gap: 8px; border: 0; background: transparent; padding: 4px 6px; font-size: 14px; font-weight: 600; color: inherit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.54 15H17a2 2 0 0 0-2 2v4.54 M7 3.34V5a3 3 0 0 0 3 3a2 2 0 0 1 2 2c0 1.1.9 2 2 2a2 2 0 0 0 2-2c0-1.1.9-2 2-2h3.17 M11 21.95V18a2 2 0 0 0-2-2a2 2 0 0 1-2-2v-1a2 2 0 0 0-2-2H2.05 M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"></path></svg>Portfolio</button>
+<a href="#portfolio" aria-label="Ouvrir Portfolio" style="display: flex; padding: 6px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{noLinks}}" hint-placeholder-val="{{ false }}">
+<a href="#profil" style="font-size: 12px; color: var(--muted-foreground)">Ajoute tes liens LinkedIn / GitHub / portfolio dans ton profil pour les avoir ici, prêts à copier.</a>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<label class="field" style="width: 224px"><span class="lab">Date de candidature</span><span class="datebox"><input class="inp" value="{{o.appliedAt}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18"></path></svg></span></label>
+<button type="button" style="display: flex; width: fit-content; align-items: center; gap: 4px; border: 0; background: transparent; padding: 0; font-size: 12px; font-weight: 500; color: var(--muted-foreground)">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: {{o.chevronTurn}}"><path d="m6 9 6 6 6-6"></path></svg>{{o.detailsToggle}}
+</button>
+<sc-if value="{{o.detailsOpen}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div class="field"><span class="lab">CV utilisé</span>
+<a href="#profil" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--primary)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M16 13H8 M16 17H8 M10 9H8"></path></svg>CV du profil</a>
+</div>
+<label class="field"><span class="lab">Prochaine action</span><input class="inp" value="{{o.nextAction}}" placeholder="Relancer, préparer l'entretien..."></label>
+<label class="field"><span class="lab">Date de l'action</span><span class="datebox"><input class="inp" value="{{o.nextActionDate}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18"></path></svg></span></label>
+<label class="field" style="grid-column: span 2"><span class="lab">Notes</span><textarea class="area" rows="3" placeholder="Notes personnelles sur cette candidature..." value="{{o.notes}}"></textarea></label>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; justify-content: flex-end"><button type="button" class="btn">Enregistrer</button></div>
+
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div>
+<h4 style="margin: 0; font-size: 14px; font-weight: 500">CV adapté</h4>
+<p style="margin: 0; font-size: 12px; color: var(--muted-foreground)">{{o.cvText}}</p>
+</div>
+<a href="#studio-cv" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M16 13H8 M16 17H8 M10 9H8"></path></svg>{{o.cvButton}}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 m12 5 7 7-7 7"></path></svg></a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--border); padding-top: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<div>
+<h4 style="margin: 0; font-size: 14px; font-weight: 500">Lettre de motivation</h4>
+<p style="margin: 0; font-size: 12px; color: var(--muted-foreground)">{{o.letterText}}</p>
+</div>
+<a href="#studio-lettre" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z M20 3v4 M22 5h-4 M4 17v2 M5 18H3"></path></svg>{{o.letterButton}}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 m12 5 7 7-7 7"></path></svg></a>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Documents : opportunity-documents.tsx -->
+<div class="card">
+<div class="card-h">
+<h3 class="card-t" style="font-size: 16px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>Documents</h3>
+<p class="card-d">CV adapté, relevés, offre, recommandations… rattachés à cette candidature.</p>
+</div>
+<div class="card-c">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<button type="button" aria-label="Catégorie du document" style="display: flex; width: 160px; height: 36px; box-sizing: border-box; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 0 12px; font-size: 14px; color: var(--foreground)"><span>CV</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.6"><path d="m6 9 6 6 6-6"></path></svg></button>
+<button type="button" class="btn sm outline"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12"></path></svg>Ajouter un document</button>
+</div>
+<sc-if value="{{noDocuments}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 14px; color: var(--muted-foreground)">Aucun document pour l'instant.</p></sc-if>
+<sc-if value="{{hasDocuments}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{documents}}" as="document" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: {{document.divider}}">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; color: var(--muted-foreground)"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M16 13H8 M16 17H8 M10 9H8"></path></svg>
+<a href="#document" style="min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px">{{document.name}}</a>
+<span style="flex-shrink: 0; font-size: 12px; color: var(--muted-foreground)">{{document.meta}}</span>
+<button type="button" class="ghost" aria-label="Supprimer le document"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+
+<!-- Checklist d'entretien : interview-checklist.tsx -->
+<div class="card">
+<div class="card-h">
+<h3 class="card-t" style="font-size: 16px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="m3 17 2 2 4-4 m3 7 2 2 4-4 M13 6h8 M13 12h8 M13 18h8"></path></svg>Checklist d'entretien</h3>
+<p class="card-d">Prépare ce qui compte : questions à réviser, points à anticiper, démarches.{{checklistCount}}</p>
+</div>
+<div class="card-c">
+<sc-if value="{{hasChecklist}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{checklist}}" as="item" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px">
+<span role="checkbox" aria-checked="{{item.done}}" aria-label="{{item.label}}" style="{{item.boxStyle}}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: {{item.checkOpacity}}"><path d="M20 6 9 17l-5-5"></path></svg></span>
+<span style="{{item.textStyle}}">{{item.label}}</span>
+<button type="button" class="ghost" aria-label="Retirer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6"></path></svg></button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; gap: 8px">
+<input class="inp" placeholder="Ex : préparer 3 questions sur le produit" aria-label="Nouvelle tâche">
+<button type="button" class="btn sm off" disabled><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 M12 5v14"></path></svg>Ajouter</button>
+</div>
+<sc-if value="{{noChecklist}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Astuce : reprends les « points faibles à anticiper » générés par l'IA.</p>
+</sc-if>
+</div>
+</div>
+
+<!-- Activité : opportunity-timeline.tsx -->
+<div class="card">
+<div class="card-h">
+<h3 class="card-t" style="font-size: 16px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="M16 14v2.2l1.6 1 M16 2v4 M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5 M3 10h5 M8 2v4 M16 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"></path></svg>Activité</h3>
+<p class="card-d">Ce qui s'est passé sur cette candidature, dans l'ordre chronologique.</p>
+</div>
+<div class="card-c">
+<sc-if value="{{noActivity}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--border); border-radius: 16px; padding: 56px 0; text-align: center">
+<p style="margin: 0; font-size: 14px; font-weight: 500">Aucune activité</p>
+<p style="margin: 0; max-width: 384px; font-size: 14px; color: var(--muted-foreground)">Les changements de statut et les actions apparaîtront ici.</p>
+</div>
+</sc-if>
+<sc-if value="{{hasActivity}}" hint-placeholder-val="{{ true }}">
+<ol style="margin: 0; padding: 0 0 0 16px; list-style: none; position: relative; display: flex; flex-direction: column; gap: 16px; border-left: 1px solid var(--border)">
+<sc-for list="{{activities}}" as="activity" hint-placeholder-count="5">
+<li style="position: relative">
+<span style="position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; box-sizing: border-box; border: 2px solid var(--background); border-radius: 999px; background: var(--primary)"></span>
+<p style="margin: 0; font-size: 14px">{{activity.summary}}</p>
+<p style="margin: 0; font-size: 12px; color: var(--muted-foreground)">{{activity.meta}}</p>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+</div>
+</div>
+
+<!-- Coach : opportunity-chat.tsx -->
+<div class="card">
+<div class="card-h">
+<h3 class="card-t" style="font-size: 16px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="M12 8V4H8 M4 8h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z M2 14h2 M20 14h2 M15 13v2 M9 13v2"></path></svg>Coach de cette opportunité</h3>
+<p class="card-d">Le contexte, la lettre et l’historique restent attachés à cette candidature.</p>
+</div>
+<div class="card-c">
+<sc-if value="{{hasChat}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px; border-radius: 6px; background: color-mix(in oklch, var(--surface-muted) 35%, transparent); padding: 12px">
+<sc-for list="{{chat}}" as="message" hint-placeholder-count="3">
+<div style="max-width: 90%; box-sizing: border-box; border-radius: 8px; padding: 8px 12px; font-size: 14px; {{message.style}}">{{message.text}}</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="display: flex; align-items: flex-end; gap: 8px">
+<textarea class="area" rows="2" aria-label="Message au coach" placeholder="Quel angle choisir ? Que manque-t-il avant d’envoyer ?"></textarea>
+<button type="button" class="btn off" disabled aria-label="Envoyer" style="width: 40px; padding: 0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z M21.854 2.147l-10.94 10.939"></path></svg></button>
+</div>
+</div>
+</div>
+
+<!-- Actions IA : opportunity-ai-actions.tsx -->
+<div class="card">
+<div class="card-h">
+<h3 class="card-t" style="font-size: 16px">Actions IA</h3>
+<p class="card-d">Basées sur ton profil réel · jamais d'invention.</p>
+</div>
+<div class="card-c" style="gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button type="button" class="btn sm outline" style="border-radius: 999px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M16 13H8 M16 17H8 M10 9H8"></path></svg>Améliorer mon CV pour ce poste</button>
+<sc-if value="{{showPrep}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="btn sm outline" style="border-radius: 999px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z M22 10v6 M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path></svg>Préparer l'entretien</button>
+</sc-if>
+</div>
+</div>
+</div>
+
+<sc-if value="{{showSent}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; justify-content: center; border-top: 1px solid var(--border); padding-top: 24px">
+<button type="button" class="btn lg"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z M21.854 2.147l-10.94 10.939"></path></svg>Marquer comme envoyée</button>
+</div>
+</sc-if>
+
+</main>
+</div>
+
+<!-- Dialogue de suppression : opportunity-header.tsx -->
+<sc-if value="{{dialogOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,0.4)">
+<div role="dialog" aria-label="Supprimer cette opportunité ?" style="position: absolute; left: 50%; top: 360px; width: 384px; max-width: calc(100% - 32px); transform: translateX(-50%); box-sizing: border-box; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 20px 20px 12px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Supprimer cette opportunité ?</h2>
+</div>
+<button type="button" aria-label="Fermer" style="position: absolute; right: 14px; top: 14px; display: flex; border: 0; border-radius: 6px; background: transparent; padding: 4px; color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"></path></svg></button>
+<div style="padding: 0 20px 8px; font-size: 14px; color: var(--muted-foreground)">Cette action est définitive et supprimera aussi l’analyse et la lettre de motivation associées.</div>
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border); padding: 14px 20px 20px">
+<button type="button" class="btn outline">Annuler</button>
+<button type="button" class="btn destructive">Supprimer</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["complet","sans-score","sans-documents","informations","statut","suppression"],"default":"complet"},"$preview":{"width":1440,"height":3400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'complet';
+    const statuses = ['Sauvegardée', 'En préparation', 'Envoyée', 'Entretien', 'Offre', 'Refusée', 'Archivée'];
+
+    const helio = {
+      title: 'Stage data analyst, transition énergétique', company: 'Helio Énergie', location: 'Lyon, France',
+      summary: 'Lyon · France · LinkedIn', statusLabel: 'Entretien', hasScore: true, score: 86, stale: false,
+      appliedAt: '28/11/2026', detailsOpen: true, detailsToggle: 'Masquer les détails', chevronTurn: 'rotate(180deg)',
+      nextAction: 'Préparer l’entretien technique', nextActionDate: '09/12/2026', notes: 'Entretien visio de 45 minutes avec la responsable data. Revoir les jointures SQL.',
+      cvText: 'Version 2 enregistrée · ajuste et télécharge-le (Word / PDF) dans son espace dédié.', cvButton: 'Ouvrir le CV',
+      letterText: 'Version 1 enregistrée · génère, itère et télécharge-la (Word / PDF) dans son espace dédié.', letterButton: 'Ouvrir la lettre',
+    };
+    const helioAnalysis = {
+      verdict: 'Compatibilité forte', label: 'Excellent match', eligibility: 'Probablement éligible', eligibilityColor: '#22c55e', scoreColor: '#22c55e',
+      factors: [['Compétences', 35, 88], ['Expérience', 20, 80], ['Formation', 15, 95], ['Langues', 10, 90], ['Localisation / disponibilité', 10, 60], ['Préférences personnelles', 10, 100]],
+      strengths: ['SQL et Python solides, avec deux projets de données déjà réalisés', 'Master en cours en analyse de données', 'Intérêt déclaré pour le secteur de l’énergie'],
+      watchouts: ['Poste à Lyon alors que ton profil indique une préférence pour Paris', 'Anglais courant demandé, niveau B2 déclaré'],
+      missing: ['Power BI', 'dbt'], notes: [],
+      recommendation: 'Candidature solide : mets en avant ton projet sur les données de consommation électrique dans ta lettre.',
+    };
+    const lumen = {
+      title: 'Stage analyste risques', company: 'Banque Lumen', location: 'Luxembourg, Luxembourg',
+      summary: 'Luxembourg · Luxembourg · Site entreprise', statusLabel: 'En préparation', hasScore: true, score: 64, stale: true,
+      appliedAt: '04/12/2026', detailsOpen: true, detailsToggle: 'Masquer les détails', chevronTurn: 'rotate(180deg)',
+      nextAction: 'Finir la lettre', nextActionDate: '06/12/2026', notes: '',
+      cvText: 'Génère un CV taillé pour cette offre à partir de ton profil et de ton CV actuel.', cvButton: 'Préparer mon CV',
+      letterText: 'Génère une lettre ancrée sur ton profil et ta lettre de référence, puis itère dans son espace dédié.', letterButton: 'Préparer ma lettre',
+    };
+    const lumenAnalysis = {
+      verdict: 'Candidature plausible', label: 'Bon match', eligibility: 'Incertain', eligibilityColor: '#94a3b8', scoreColor: '#f59e0b',
+      factors: [['Compétences', 40, 62], ['Expérience', 20, 55], ['Formation', 15, 85], ['Langues', 15, 70], ['Localisation / disponibilité', 10, 50]],
+      strengths: ['Formation en finance cohérente avec le poste', 'Français et anglais couramment'],
+      watchouts: ['Expérience en gestion des risques limitée', 'Poste hors de France : vérifie la convention et le logement'],
+      missing: ['VBA', 'Bâle III'], notes: ['Statut de stagiaire transfrontalier à vérifier avec ton école.'],
+      recommendation: 'Candidature réaliste : insiste sur tes cours de statistiques et ta rigueur analytique.',
+    };
+    const verdure = {
+      title: 'Stage chef de projet RSE', company: 'Verdure Bio', location: 'Nantes, France',
+      summary: 'Nantes · France · LinkedIn', statusLabel: 'Sauvegardée', hasScore: false, score: 0, stale: false,
+      appliedAt: '04/12/2026', detailsOpen: false, detailsToggle: 'Plus de détails (CV, relance, notes...)', chevronTurn: 'none',
+      nextAction: '', nextActionDate: '', notes: '',
+      cvText: lumen.cvText, cvButton: lumen.cvButton, letterText: lumen.letterText, letterButton: lumen.letterButton,
+    };
+    const noAnalysis = { verdict: '', label: '', eligibility: '', eligibilityColor: '', scoreColor: '', factors: [], strengths: [], watchouts: [], missing: [], notes: [], recommendation: '' };
+
+    const full = variant !== 'sans-score' && variant !== 'sans-documents';
+    const o = variant === 'sans-score' ? verdure : variant === 'sans-documents' ? lumen : helio;
+    const analysis = variant === 'sans-score' ? noAnalysis : variant === 'sans-documents' ? lumenAnalysis : helioAnalysis;
+    const a = {
+      ...analysis,
+      factors: analysis.factors.map(([label, weight, value]) => ({ label, weight, value })),
+      strengths: analysis.strengths.map((text) => ({ text })),
+      watchouts: analysis.watchouts.map((text) => ({ text })),
+      missing: analysis.missing.map((text) => ({ text })),
+      notes: analysis.notes.map((text) => ({ text })),
+      hasNotes: analysis.notes.length > 0,
+    };
+    const hasAnalysis = variant !== 'sans-score';
+    const hasLinks = full;
+
+    const documents = full ? [
+      ['CV_Claire_Dupont_Helio.pdf', 'CV · 184 Ko'], ['Lettre_Helio_Energie.pdf', 'Lettre · 96 Ko'], ['Releve_notes_M1.pdf', 'Relevé · 1,2 Mo'],
+    ].map(([name, meta], index) => ({ name, meta, divider: index ? '1px solid var(--border)' : '0' })) : [];
+
+    const checklist = full ? [
+      ['Revoir les jointures SQL et les fonctions de fenêtre', true], ['Préparer 3 questions sur la transition énergétique', false],
+      ['Relire l’offre et ma lettre', true], ['Confirmer l’heure et le lien de la visio', false],
+    ].map(([label, done]) => ({
+      label, done: done ? 'true' : 'false', checkOpacity: done ? 1 : 0,
+      boxStyle: 'display: flex; width: 16px; height: 16px; flex-shrink: 0; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 4px; border: 1px solid ' + (done ? 'var(--primary)' : 'var(--border-strong)') + '; background: ' + (done ? 'var(--primary)' : 'var(--surface)') + '; color: var(--primary-foreground)',
+      textStyle: 'min-width: 0; flex: 1; font-size: 14px; ' + (done ? 'color: var(--muted-foreground); text-decoration: line-through' : 'color: var(--foreground)'),
+    })) : [];
+
+    const activities = (full ? [
+      ['Entretien planifié le 9 décembre à 14 h', 'Entretien · 4 déc. 2026, 08:50'],
+      ['Statut passé à Entretien', 'Statut · 3 déc. 2026, 17:42'],
+      ['Candidature envoyée par le site de l’entreprise', 'Candidature · 28 nov. 2026, 10:15'],
+      ['CV adapté à l’offre, version 2', 'CV · 27 nov. 2026, 21:03'],
+      ['Opportunité ajoutée depuis un lien', 'Création · 25 nov. 2026, 18:30'],
+    ] : variant === 'sans-documents' ? [
+      ['Statut passé à En préparation', 'Statut · 2 déc. 2026, 19:20'],
+      ['Opportunité ajoutée depuis une description collée', 'Création · 1 déc. 2026, 09:05'],
+    ] : [
+      ['Opportunité ajoutée depuis un lien', 'Création · 4 déc. 2026, 11:12'],
+    ]).map(([summary, meta]) => ({ summary, meta }));
+    const noActivity = false;
+
+    const userStyle = 'margin-left: auto; background: var(--primary); color: var(--primary-foreground)';
+    const coachStyle = 'background: var(--surface); color: var(--foreground)';
+    const chat = full ? [
+      ['Quel angle choisir pour l’entretien technique ?', userStyle],
+      ['Appuie-toi sur ton projet de données de consommation électrique : il correspond au besoin de l’équipe. Prépare un exemple chiffré de ce que l’analyse a permis de décider.', coachStyle],
+      ['Et si on me demande Power BI ?', userStyle],
+      ['Dis ce qui est vrai : tu as utilisé d’autres outils de visualisation et tu peux monter en compétence vite. Ne prétends pas le maîtriser.', coachStyle],
+    ].map(([text, style]) => ({ text, style })) : [];
+
+    const menuOpen = variant === 'statut';
+    return {
+      o, a, hasAnalysis, noAnalysis: !hasAnalysis, hasLinks, noLinks: !hasLinks,
+      documents, hasDocuments: documents.length > 0, noDocuments: documents.length === 0,
+      checklist, hasChecklist: checklist.length > 0, noChecklist: checklist.length === 0,
+      checklistCount: checklist.length ? ' 2/4 faits.' : '',
+      activities, hasActivity: activities.length > 0, noActivity,
+      chat, hasChat: chat.length > 0,
+      showPrep: variant !== 'sans-score' && variant !== 'sans-documents',
+      showSent: variant === 'sans-documents',
+      infoOpen: variant === 'informations', infoClosed: variant !== 'informations',
+      menuOpen, menuBorder: menuOpen ? 'var(--primary)' : 'var(--border)',
+      menuRing: menuOpen ? '0 0 0 2px color-mix(in oklch, var(--primary) 30%, transparent)' : 'none',
+      dialogOpen: variant === 'suppression',
+      statusOptions: statuses.map((label) => ({
+        label, selected: label === o.statusLabel ? 'true' : 'false', checkOpacity: label === o.statusLabel ? 1 : 0,
+        style: label === o.statusLabel ? 'font-weight: 500' : '',
+      })),
+    };
+  }
+}
+</script>
+</body>
+</html>

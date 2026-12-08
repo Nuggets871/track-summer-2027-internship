@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Studio CV</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--success-soft:oklch(0.94 0.05 150);--success-foreground:oklch(0.35 0.1 150);--warning:oklch(0.78 0.15 70);--warning-soft:oklch(0.96 0.05 80);--warning-foreground:oklch(0.42 0.1 60);--danger:oklch(0.58 0.19 28);--danger-soft:oklch(0.95 0.04 28);--danger-foreground:oklch(0.42 0.15 28);--sidebar:oklch(0.975 0.012 350);--sidebar-foreground:oklch(0.37 0.03 350);--sidebar-border:oklch(0.915 0.018 350);--sidebar-active:oklch(0.94 0.04 350);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{text-decoration:none;color:inherit}
+.t *{box-sizing:border-box}
+.t .card{border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.t .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 4px}
+.t .card-t{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.t .card-d{margin:0;font-size:13px;color:var(--muted-foreground)}
+.t .card-c{display:flex;flex-direction:column;gap:12px;padding:20px}
+.t .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;border:1px solid var(--border);border-radius:8px;background:transparent;padding:0 12px;font-size:13px;font-weight:600;color:var(--foreground);white-space:nowrap}
+.t .btn:hover{background:var(--surface-hover)}
+.t .btn.off{opacity:.5;cursor:not-allowed}
+.t .btn.ghost{border-color:transparent}
+.t .btn.pri{border:0;background:var(--primary);box-shadow:0 3px 0 var(--primary-shade);color:var(--primary-foreground)}
+.t .btn.lg{height:40px;border-radius:12px;padding:0 16px;font-size:14px;box-shadow:0 4px 0 var(--primary-shade)}
+.t .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--foreground)}
+.t .badge.primary{border-color:transparent;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .chip{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:transparent;padding:5px 12px;font-size:13px;font-weight:500;color:var(--foreground)}
+.t .lbl{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t .inp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:0 12px;font-size:14px;color:var(--foreground);font-family:inherit}
+.t .inp.ph,.t .ta.ph{color:var(--subtle-foreground)}
+.t .ta{width:100%;min-height:80px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 12px;font-size:14px;line-height:1.5;color:var(--foreground);font-family:inherit}
+.t .hint{margin:0;font-size:11px;color:var(--subtle-foreground)}
+.t .iconbtn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--subtle-foreground)}
+.t .iconbtn:hover{background:var(--danger-soft);color:var(--danger-foreground)}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh">
+<dc-import name="Sidebar" active="opportunites" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; width: 100%; flex-direction: column; gap: 20px; padding: 32px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px">
+<div style="min-width: 0">
+<a href="#fiche" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Retour à l'opportunité</a>
+<h1 style="margin: 4px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">CV adapté</h1>
+<p style="margin: 2px 0 0; font-size: 14px; color: var(--muted-foreground)">Helio Énergie · Stage data analyst, transition énergétique</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<span class="badge">Entretien</span>
+<sc-if value="{{hasContent}}" hint-placeholder-val="{{ true }}"><span class="badge">{{versionLabel}}</span></sc-if>
+<button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg> Enregistrer</button>
+<button type="button" class="btn {{exportClass}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg> Word</button>
+<button type="button" class="btn {{exportClass}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg> PDF</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: stretch">
+
+<div class="card" style="display: flex; flex-direction: column">
+<div class="card-h">
+<div><h3 class="card-t" style="font-size: 16px">Ton CV</h3><p class="card-d">{{previewDescription}}</p></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; color: var(--muted-foreground)">{{wordLabel}}</span>
+<button type="button" class="btn ghost"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg> {{toggleLabel}}</button></div>
+</div>
+<div class="card-c" style="flex: 1; gap: 12px">
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="border: 1px dashed var(--border); border-radius: 6px; background: color-mix(in oklch, var(--surface-muted) 40%, transparent); padding: 24px; text-align: center; font-size: 14px; color: var(--muted-foreground)">Aucun CV pour l'instant. Génère une première version (IA ou profil), puis affine-la ici.</div></sc-if>
+
+<sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Titre / accroche du CV</span><input class="inp" value="{{content.headline}}" placeholder="Ex : Élève-ingénieur en informatique, à la recherche d'un stage de six mois"></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Résumé</span><div class="ta" style="min-height: 92px">{{content.summary}}</div></div>
+<sc-for list="{{content.sections}}" as="section" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--border); padding-top: 16px">
+<div style="display: flex; align-items: flex-end; gap: 8px"><div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="lbl">Rubrique</span><input class="inp" value="{{section.title}}" placeholder="Expérience professionnelle"></div><button type="button" class="iconbtn" aria-label="Supprimer la rubrique"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
+<sc-for list="{{section.entries}}" as="entry" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; border-radius: 6px; background: color-mix(in oklch, var(--surface-muted) 40%, transparent); padding: 10px">
+<div style="display: flex; align-items: flex-start; gap: 8px"><input class="inp" style="flex: 1; font-weight: 500" value="{{entry.heading}}" placeholder="Intitulé (poste · entreprise, diplôme · école, projet)"><button type="button" class="iconbtn" aria-label="Supprimer l'entrée"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></div>
+<input class="inp" value="{{entry.meta}}" placeholder="Période et lieu (Ex : Juin 2025 · Paris)">
+<div class="ta" style="min-height: 76px; font-size: 13px">{{entry.bulletsText}}</div>
+<input class="inp" value="{{entry.tags}}" placeholder="Technologies / compétences, séparées par des virgules">
+</div>
+</sc-for>
+<div><button type="button" class="btn ghost"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter une entrée</button></div>
+</div>
+</sc-for>
+<div><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/><path d="M12 5v14"/></svg> Ajouter une rubrique</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{showPreview}}" hint-placeholder-val="{{ true }}">
+<div style="border: 1px solid var(--border); border-radius: 16px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.06); padding: 36px 40px; color: #1a1a1a">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Claire Dupont</h2>
+<sc-if value="{{content.headline}}" hint-placeholder-val="{{ true }}"><p style="margin: 4px 0 0; font-size: 14px; color: #555">{{content.headline}}</p></sc-if>
+<p style="margin: 8px 0 0; padding-bottom: 12px; border-bottom: 1px solid #e5e5e5; font-size: 12px; color: #777; white-space: pre">{{contactLine}}</p>
+<sc-if value="{{content.summary}}" hint-placeholder-val="{{ true }}"><p style="margin: 14px 0 0; font-size: 13px; line-height: 1.55">{{content.summary}}</p></sc-if>
+<p style="margin: 14px 0 0; display: {{emptyDocDisplay}}; font-size: 13px; color: #999">CV vide · génère une première version ou ajoute une section.</p>
+<sc-for list="{{content.sections}}" as="section" hint-placeholder-count="4">
+<div style="margin-top: 18px">
+<h3 style="margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1a1a1a">{{section.title}}</h3>
+<sc-for list="{{section.entries}}" as="entry" hint-placeholder-count="2">
+<div style="margin-bottom: 10px">
+<p style="margin: 0; font-size: 13px; font-weight: 600">{{entry.heading}}</p>
+<p style="margin: 1px 0 0; font-size: 12px; font-style: italic; color: #666">{{entry.meta}}</p>
+<ul style="margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5">
+<sc-for list="{{entry.bullets}}" as="bullet" hint-placeholder-count="3"><li>{{bullet}}</li></sc-for>
+</ul>
+<p style="margin: 4px 0 0; display: {{entry.tagsDisplay}}; font-size: 11.5px; color: #666">{{entry.tags}}</p>
+</div>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="card">
+<div class="card-h" style="align-items: flex-start"><h3 class="card-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Générer</h3><p class="card-d" style="text-align: right">{{generateDescription}}</p></div>
+<div class="card-c" style="gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Langue</span>
+<div class="inp"><span>Français</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground)"><path d="m6 9 6 6 6-6"/></svg></div></div>
+<button type="button" class="btn pri lg" style="width: 100%"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> {{generateLabel}}</button>
+</div>
+</div>
+
+<div class="card">
+<div class="card-h" style="align-items: flex-start">
+<h3 class="card-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Itérer avec l'IA</h3>
+<p class="card-d" style="text-align: right">Demande une modification précise, ou pars d'une suggestion.</p>
+</div>
+<div class="card-c">
+<div style="display: flex; gap: 8px"><div class="inp {{instructionClass}}" style="flex: 1; min-width: 0; overflow: hidden; white-space: nowrap">{{instructionPlaceholder}}</div><button type="button" class="btn pri off">Envoyer</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{refineActions}}" as="action" hint-placeholder-count="5"><span class="chip">{{action.label}}</span></sc-for>
+</div>
+<div style="display: flex; justify-content: center"><button type="button" class="btn ghost {{restoreClass}}" style="color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg> Restaurer la version précédente</button></div>
+</div>
+</div>
+
+<sc-if value="{{hasWarnings}}" hint-placeholder-val="{{ true }}">
+<div class="card">
+<div class="card-h"><h3 class="card-t"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--warning)"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> {{warningsTitle}}</h3></div>
+<div class="card-c" style="gap: 8px">
+<sc-for list="{{warnings}}" as="warning" hint-placeholder-count="2"><p style="margin: 0; font-size: 12px; color: var(--muted-foreground)"><strong style="color: var(--foreground)">{{warning.label}} :</strong> {{warning.detail}}</p></sc-for>
+<p class="hint" style="margin-top: 4px; display: {{warningsNoteDisplay}}">Ce contrôle signale des habitudes de style. Il ne prétend pas détecter si un texte vient d'une IA.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{noAi}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-start; gap: 8px; border: 1px solid color-mix(in oklch, var(--warning) 30%, transparent); border-radius: 6px; background: color-mix(in oklch, var(--warning-soft) 40%, transparent); padding: 12px; font-size: 14px">
+<span style="margin-top: 2px; color: var(--warning); display: flex"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></span>
+<span>{{noAiText}}</span>
+</div>
+</sc-if>
+
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["apercu","edition","vide","sans-ia"],"default":"apercu"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'apercu';
+    const empty = variant === 'vide' || variant === 'sans-ia';
+    const noAi = variant === 'sans-ia';
+    const hasContent = !empty;
+    const editing = variant === 'edition';
+    // CV fictif de Claire Dupont, version 2 enregistrée.
+    const content = empty ? { headline: '', summary: '', sections: [] } : {
+      headline: 'Étudiante en master data science, à la recherche d\u2019un stage de six mois',
+      summary: 'Étudiante en première année de master data science, je cherche un stage de six mois pour mettre mon goût du SQL et de Python au service de la transition énergétique. J\u2019ai analysé la consommation électrique de quartiers lyonnais pour un projet de master, et livré un tableau de bord utilisé par six équipes.',
+      sections: [
+        { title: 'Expérience professionnelle', entries: [
+          { heading: 'Stagiaire analyste de données · Atelier Données', meta: 'Juin 2025 à août 2025 · Lyon', tags: 'SQL, Python, pandas, Power BI', bullets: [
+            'Automatisé le nettoyage de 12 fichiers de ventes mensuels avec pandas, réduisant le traitement de deux jours à trente minutes.',
+            'Construit un tableau de bord Power BI de suivi des marges, adopté par l\u2019équipe commerciale.',
+            'Présenté trois analyses à la direction et chiffré une économie de 8 % sur les achats.' ] },
+          { heading: 'Assistante de recherche · Laboratoire LIRIS', meta: 'Janvier 2025 à mars 2025 · Villeurbanne', tags: 'Python, scikit-learn', bullets: [
+            'Entraîné et comparé quatre modèles de classification sur un corpus de 40 000 avis, avec une exactitude de 87 %.' ] },
+        ] },
+        { title: 'Formation', entries: [
+          { heading: 'Master 1 Data Science · Université de Lyon', meta: 'Septembre 2025 à juin 2026 · Lyon', tags: '', bullets: [ 'Statistiques, apprentissage automatique, bases de données, visualisation.' ] },
+        ] },
+        { title: 'Projets', entries: [
+          { heading: 'Consommation électrique par quartier', meta: 'Projet de master · 2026', tags: 'Python, pandas, SQL, Streamlit', bullets: [
+            'Croisé les données ouvertes de consommation avec les données de population pour repérer les quartiers les plus énergivores.' ] },
+        ] },
+        { title: 'Compétences et langues', entries: [
+          { heading: 'Compétences', meta: '', tags: '', bullets: [ 'Python, SQL, pandas, scikit-learn, Power BI, Git' ] },
+          { heading: 'Langues', meta: '', tags: '', bullets: [ 'Français (langue maternelle), anglais (B2)' ] },
+        ] },
+      ],
+    };
+    content.sections.forEach((section) => section.entries.forEach((entry) => {
+      entry.bulletsText = entry.bullets.join('\n');
+      entry.tagsDisplay = entry.tags ? 'block' : 'none';
+    }));
+    const words = empty ? 0 : 212;
+    const aiConfigured = !noAi;
+    const warnings = empty
+      ? [{ label: 'Accroche absente', detail: 'Ajoute un résumé de 2-3 phrases en tête, spécifique à l\u2019offre.' }]
+      : [{ label: 'Puce trop longue', detail: 'Au moins une puce dépasse 28 mots. Coupe-la en deux pour rester lisible.' }];
+    return {
+      empty, noAi, hasContent, editing, content, showPreview: !editing,
+      versionLabel: 'v2', exportClass: empty ? 'off' : '',
+      wordLabel: words + (words > 1 ? ' mots' : ' mot'),
+      toggleLabel: editing ? 'Aperçu' : 'Modifier',
+      previewDescription: editing ? 'Corrige chaque rubrique, puis enregistre.' : 'Aperçu du document exporté en Word / PDF.',
+      contactLine: 'Lyon, France   ·   claire.dupont@example.com   ·   06 12 34 56 78   ·   linkedin.com/in/claire-dupont',
+      emptyDocDisplay: empty ? 'block' : 'none',
+      generateDescription: aiConfigured ? 'Ancré sur ton profil, ton CV actuel et cette offre.' : 'IA non configurée : un CV de base sera construit depuis ton profil.',
+      generateLabel: empty ? 'Générer le CV' : 'Régénérer',
+      instructionPlaceholder: 'Ex : mets en avant mon stage chez X', instructionClass: 'ph',
+      refineActions: ['Tenir sur une page','Réordonner par pertinence','Verbes d\'action','Insister sur les compétences clés','Format ATS'].map((label) => ({ label })),
+      restoreClass: empty ? 'off' : '',
+      hasWarnings: true, warningsTitle: 'Contrôle qualité', warnings, warningsNoteDisplay: 'none',
+      noAiText: 'L\u2019IA n\u2019est pas configurée : tu peux générer un CV depuis ton profil, le modifier et le télécharger.',
+    };
+  }
+}
+</script>
+</body>
+</html>

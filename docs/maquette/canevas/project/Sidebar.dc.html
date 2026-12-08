@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Barre latérale</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-foreground:oklch(0 0.008 350);--foreground:oklch(0.27 0.03 350);--muted-foreground:oklch(0.52 0.025 350);--sidebar:oklch(0.975 0.012 350);--sidebar-foreground:oklch(0.37 0.03 350);--sidebar-border:oklch(0.915 0.018 350);--sidebar-active:oklch(0.94 0.04 350);--primary-soft-foreground:oklch(0.4 0.15 350);--surface-muted:oklch(0.955 0.018 350);--primary-soft:oklch(0.95 0.035 350);--subtle-foreground:oklch(0.64 0.02 350);font-family:Geist,system-ui,sans-serif}
+.t.dark{--primary:oklch(0.72 0.2 350);--primary-foreground:oklch(0.18 0.03 350);--foreground:oklch(0.94 0.01 350);--muted-foreground:oklch(0.72 0.02 350);--sidebar:oklch(0.17 0.015 350);--sidebar-foreground:oklch(0.8 0.015 350);--sidebar-border:oklch(0.29 0.02 350);--sidebar-active:oklch(0.31 0.07 350);--primary-soft-foreground:oklch(0.88 0.09 350);--surface-muted:oklch(0.26 0.019 350);--primary-soft:oklch(0.31 0.07 350);--subtle-foreground:oklch(0.6 0.02 350)}
+.t a{color:inherit;text-decoration:none;cursor:pointer}
+.t .nav-link:hover{background:var(--surface-muted)}
+</style>
+</helmet>
+<aside class="t {{mode}}" style="display: flex; flex-direction: column; width: 252px; height: 100%; min-height: 100vh; box-sizing: border-box; border-right: 1px solid var(--sidebar-border); background: var(--sidebar); color: var(--sidebar-foreground)">
+<div style="display: flex; height: 64px; align-items: center; gap: 10px; padding: 0 16px">
+<span style="display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 12px; background: var(--primary); color: var(--primary-foreground)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36z"></path></svg></span>
+<span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--foreground)">Stage Copilot</span>
+</div>
+<nav aria-label="Navigation principale" style="flex: 1; padding: 0 12px">
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{mainItems}}" as="item" hint-placeholder-count="6">
+<li><a class="nav-link" href="#{{item.key}}" style="display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 9px 12px; font-size: 14px; {{item.style}}">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.path}}"></path></svg>{{item.label}}
+</a></li>
+</sc-for>
+</ul>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--sidebar-border); padding: 12px 12px 8px">
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{bottomItems}}" as="item" hint-placeholder-count="2">
+<li><a class="nav-link" href="#{{item.key}}" style="display: flex; align-items: center; gap: 12px; border-radius: 12px; padding: 9px 12px; font-size: 14px; {{item.style}}">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{item.path}}"></path></svg>{{item.label}}
+</a></li>
+</sc-for>
+</ul>
+<div style="margin-top: 4px; display: flex; align-items: center; gap: 10px; border-radius: 12px; background: color-mix(in oklch, var(--surface-muted) 70%, transparent); padding: 8px">
+<span style="display: flex; width: 32px; height: 32px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--primary-soft); color: var(--primary-soft-foreground); font-size: 12px; font-weight: 700">C</span>
+<span style="min-width: 0; flex: 1">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; line-height: 1.25; color: var(--foreground)">Claire Dupont<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Administrateur" style="flex-shrink: 0; color: var(--primary)"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z M9 12l2 2 4-4"></path></svg></span>
+<span style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.25; color: var(--muted-foreground)">claire.dupont@example.com</span>
+</span>
+<a href="#parametres" aria-label="Réglages du compte" style="display: flex; color: var(--subtle-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9 M14 17H5 M17 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M7 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg></a>
+<button type="button" aria-label="Se déconnecter" style="display: flex; border: 0; padding: 0; background: transparent; color: var(--subtle-foreground); cursor: pointer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9"></path></svg></button>
+</div>
+<button type="button" aria-label="Réduire le menu" style="display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px; background: transparent; padding: 6px 12px; font-family: inherit; font-size: 12px; font-weight: 500; color: var(--subtle-foreground); cursor: pointer">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M9 3v18 M16 15l-3-3 3-3"></path></svg>Réduire
+</button>
+</div>
+</aside>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["accueil","opportunites","calendrier","stats","pistes","profil","admin","parametres"],"default":"accueil"},"dark":{"editor":"boolean","default":false},"$preview":{"width":252,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'accueil';
+    const dark = this.props.dark ?? false;
+    const decorate = ([key, label, path]) => ({
+      key, label, path,
+      style: key === active ? 'background: var(--sidebar-active); color: var(--primary-soft-foreground); font-weight: 600' : 'font-weight: 500',
+    });
+    const mainItems = [
+      ['accueil', 'Accueil', 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8 M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+      ['opportunites', 'Opportunités', 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16 M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z'],
+      ['calendrier', 'Calendrier', 'M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18'],
+      ['stats', 'Statistiques', 'M3 3v16a2 2 0 0 0 2 2h16 M18 17V9 M13 17V5 M8 17v-3'],
+      ['pistes', 'Pistes', 'M22 12h-6l-2 3h-4l-2-3H2 M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'],
+      ['profil', 'Profil', 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8z'],
+    ].map(decorate);
+    const bottomItems = [
+      ['admin', 'Administration', 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'],
+      ['parametres', 'Paramètres', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'],
+    ].map(decorate);
+    return { mode: dark ? 'dark' : '', mainItems, bottomItems };
+  }
+}
+</script>
+</body>
+</html>
