@@ -107,7 +107,7 @@ export function computeStats(applications: StatApplication[], now = new Date()):
 
   const companyMap = new Map<string, CompanyStat>();
   for (const application of sent) {
-    const name = application.company || "—";
+    const name = application.company || "·";
     const row = companyMap.get(name) ?? { company: name, sent: 0, responses: 0 };
     row.sent += 1;
     if (application.respondedAt || RESPONSE_STAGE_KEYS.includes(application.stageKey)) row.responses += 1;
