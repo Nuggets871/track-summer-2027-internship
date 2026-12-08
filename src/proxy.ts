@@ -26,9 +26,10 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (hasSession && (pathname === "/connexion" || pathname === "/inscription")) {
-    return NextResponse.redirect(new URL("/", request.url));
-  }
+  // No "cookie present on /connexion or /inscription, go to /" rule here: the
+  // cookie may name a session that no longer exists, and the page behind /
+  // would send it straight back to /connexion, a redirect loop. Those two
+  // pages check the real session themselves (optionalUser) before leaving.
 
   return NextResponse.next();
 }
