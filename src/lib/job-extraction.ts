@@ -134,7 +134,7 @@ function extractTitleTag(html: string): string | null {
   if (!match) return null;
   const raw = decodeEntities(match[1]).trim();
   // "Job Title - Company | Site" style titles: keep the first segment.
-  return raw.split(/\s[-|·]\s/)[0]?.trim() || raw || null;
+  return raw.split(/\s[-|\u2013]\s/)[0]?.trim() || raw || null;
 }
 
 // --- Strategy 1: schema.org JobPosting JSON-LD -----------------------------
