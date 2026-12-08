@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  *
  * Numbers only, each tied to a decision: is it worth applying more, through
  * which channel, and to which companies. A rate with no denominator is not
- * drawn: "—" says the sample is missing rather than inventing a 0 %.
+ * drawn: "·" says the sample is missing rather than inventing a 0 %.
  */
 
 function Figure({ icon: Icon, label, value, hint }: { icon: typeof BarChart3; label: string; value: string; hint?: string }) {
@@ -57,7 +57,7 @@ export default async function StatsPage() {
     );
   }
 
-  const percentText = (value: number | null) => (value === null ? "—" : `${value} %`);
+  const percentText = (value: number | null) => (value === null ? "·" : `${value} %`);
 
   return (
     <div className="flex flex-col gap-5">
@@ -74,7 +74,7 @@ export default async function StatsPage() {
         <Figure
           icon={Clock}
           label="Délai de réponse"
-          value={stats.averageResponseDays === null ? "—" : `${stats.averageResponseDays} j`}
+          value={stats.averageResponseDays === null ? "·" : `${stats.averageResponseDays} j`}
           hint={
             stats.answeredWithinTwoWeeks
               ? `${stats.answeredWithinTwoWeeks.answered} sur ${stats.answeredWithinTwoWeeks.judged} sous 2 semaines`
