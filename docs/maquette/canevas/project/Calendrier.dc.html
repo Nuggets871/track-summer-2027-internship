@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Calendrier</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--danger:oklch(0.58 0.19 28);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{color:inherit;text-decoration:none}
+.t .day:hover,.t .event:hover,.t .menu-item:hover,.t .icon-btn:hover{background:var(--surface-hover)}
+.t .icon-btn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border:0;border-radius:8px;background:transparent;color:var(--foreground)}
+.t .small-btn{display:inline-flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;border-radius:8px;padding:0 12px;font-size:13px;font-weight:600;color:var(--foreground)}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh; box-sizing: border-box">
+<dc-import name="Sidebar" active="calendrier" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; flex-direction: column; gap: 20px; padding: 32px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Calendrier</h1>
+<p style="margin: 2px 0 0; font-size: 13px; color: var(--muted-foreground)">Deadlines, relances et envois.</p>
+</div>
+<div style="position: relative">
+<button type="button" class="small-btn" aria-haspopup="menu" style="border: 1px solid var(--border-strong); background: var(--surface)">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"></path></svg>Exporter
+</button>
+<sc-if value="{{exportOpen}}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="position: absolute; right: 0; top: 38px; z-index: 5; width: 224px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 4px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1)">
+<a href="#pdf" role="menuitem" class="menu-item" style="display: flex; align-items: center; gap: 8px; border-radius: 4px; padding: 6px 8px; font-size: 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M16 13H8 M16 17H8 M10 9H8"></path></svg>Semaine en PDF</a>
+<a href="#excel" role="menuitem" class="menu-item" style="display: flex; align-items: center; gap: 8px; border-radius: 4px; padding: 6px 8px; font-size: 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M8 13h2 M14 13h2 M8 17h2 M14 17h2"></path></svg>Excel</a>
+<a href="#ics" role="menuitem" class="menu-item" style="display: flex; align-items: center; gap: 8px; border-radius: 4px; padding: 6px 8px; font-size: 14px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18 M8 14h.01 M12 14h.01 M16 14h.01 M8 18h.01 M12 18h.01 M16 18h.01"></path></svg>Fichier .ics</a>
+</div>
+</sc-if>
+</div>
+</div>
+
+<div style="display: grid; align-items: start; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(320px, 380px)">
+
+<section style="box-sizing: border-box; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 20px">
+<header style="display: flex; align-items: center; gap: 6px">
+<button type="button" class="icon-btn" aria-label="Mois précédent"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+<div style="min-width: 0; flex: 1; text-align: center">
+<h2 style="margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em">{{monthTitle}}</h2>
+<p style="margin: 0; font-size: 12px; color: var(--muted-foreground)">{{monthCount}}</p>
+</div>
+<button type="button" class="icon-btn" aria-label="Mois suivant"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+<sc-if value="{{notThisMonth}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="small-btn" style="margin-left: 2px; border: 1px solid var(--border); background: transparent">Aujourd'hui</button>
+</sc-if>
+</header>
+
+<div style="margin-top: 16px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-bottom: 4px">
+<sc-for list="{{weekdays}}" as="weekday" hint-placeholder-count="7">
+<div style="display: flex; justify-content: flex-start; padding: 0 6px"><span style="width: 22px; text-align: center; font-size: 11px; font-weight: 500; color: var(--subtle-foreground)">{{weekday.label}}</span></div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{days}}" as="day" hint-placeholder-count="35">
+<button type="button" class="day" aria-pressed="{{day.pressed}}" aria-label="{{day.label}}" style="{{day.cellStyle}}">
+<span style="{{day.circleStyle}}">{{day.number}}</span>
+<span style="display: flex; height: 6px; align-items: center; gap: 4px">
+<span style="{{day.dot1}}"></span><span style="{{day.dot2}}"></span><span style="{{day.dot3}}"></span>
+<span style="font-size: 10px; font-weight: 500; color: var(--muted-foreground)">{{day.more}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+
+<ul style="margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; border-top: 1px solid var(--border); padding: 10px 0 0; list-style: none">
+<li style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted-foreground)"><span style="width: 6px; height: 6px; border-radius: 999px; background: var(--danger)"></span>Deadline</li>
+<li style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted-foreground)"><span style="width: 6px; height: 6px; border-radius: 999px; background: var(--primary)"></span>À faire</li>
+<li style="display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted-foreground)"><span style="width: 6px; height: 6px; border-radius: 999px; background: var(--success)"></span>Envoyée</li>
+</ul>
+</section>
+
+<aside style="display: flex; height: fit-content; flex-direction: column; border: 1px solid var(--border); border-radius: 16px; background: var(--surface)">
+<header style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border); padding: 12px 16px">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground)"><path d="M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 14h.01 M12 14h.01 M16 14h.01 M8 18h.01 M12 18h.01 M16 18h.01"></path></svg>
+<div style="min-width: 0; flex: 1">
+<p style="margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 600">{{panelTitle}}</p>
+<p style="margin: 0; font-size: 11px; color: var(--muted-foreground)">{{panelCount}}</p>
+</div>
+<sc-if value="{{notToday}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="small-btn" style="border: 0; background: transparent">Aujourd'hui</button>
+</sc-if>
+</header>
+<sc-if value="{{panelEmpty}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 24px 16px; font-size: 12.5px; line-height: 1.6; color: var(--muted-foreground)">Rien de daté ce jour-là. Les deadlines et relances d'une candidature apparaissent ici.</p>
+</sc-if>
+<sc-if value="{{panelFilled}}" hint-placeholder-val="{{ true }}">
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{panelEvents}}" as="event" hint-placeholder-count="2">
+<li style="border-top: {{event.divider}}">
+<a href="#opportunite" class="event" style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 16px">
+<span style="margin-top: 6px; width: 8px; height: 8px; flex-shrink: 0; border-radius: 999px; background: {{event.color}}"></span>
+<span style="min-width: 0; flex: 1">
+<span style="display: block; font-size: 12px; font-weight: 500; color: var(--muted-foreground)">{{event.kind}}</span>
+<span style="margin-top: 2px; display: block; font-size: 13px; line-height: 1.35">{{event.label}}</span>
+</span>
+</a>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</aside>
+
+</div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["complet","export","mois-vide"],"default":"complet"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'complet';
+    const kinds = { DEADLINE: ['Deadline', 'var(--danger)'], NEXT_ACTION: ['À faire', 'var(--primary)'], APPLIED: ['Envoyée', 'var(--success)'] };
+    // Données de Claire Dupont, aujourd'hui = vendredi 4 décembre 2026.
+    const events = {
+      '2026-11-30': [['APPLIED', 'Candidature envoyée · Atelier Nova']],
+      '2026-12-01': [['APPLIED', 'Candidature envoyée · Orbital Labs']],
+      '2026-12-04': [['DEADLINE', 'Deadline · Mobilis Transport (Stage optimisation des flux)'], ['NEXT_ACTION', 'Relance prévue aujourd’hui · Mobilis Transport']],
+      '2026-12-06': [['DEADLINE', 'Deadline · Banque Lumen (Stage analyste risques)'], ['NEXT_ACTION', 'Finir la lettre · Banque Lumen']],
+      '2026-12-07': [['NEXT_ACTION', 'Répondre avant lundi · Datacraft']],
+      '2026-12-08': [['NEXT_ACTION', 'Relancer la RH · Atelier Nova']],
+      '2026-12-09': [['DEADLINE', 'Deadline · Helio Énergie (Stage data analyst, transition énergétique)'], ['NEXT_ACTION', 'Préparer l’entretien technique · Helio Énergie']],
+      '2026-12-10': [['NEXT_ACTION', 'Entretien jeudi 14 h · Fintech Azur']],
+      '2026-12-11': [['DEADLINE', 'Deadline · Fintech Azur (Stage business analyst)'], ['NEXT_ACTION', 'Adapter le CV · Cartographe']],
+      '2026-12-12': [['DEADLINE', 'Deadline · Atelier Nova (Stage UX research)']],
+      '2026-12-15': [['DEADLINE', 'Deadline · Cartographe (Stage développeur SIG)']],
+      '2026-12-20': [['DEADLINE', 'Deadline · Orbital Labs (Internship, machine learning)']],
+      '2026-12-30': [['DEADLINE', 'Deadline · Verdure Bio (Stage chef de projet RSE)']],
+      '2027-01-08': [['DEADLINE', 'Deadline · Clinique des Tilleuls (Stage analyste données de santé)']],
+    };
+    const empty = variant === 'mois-vide';
+    const year = empty ? 2027 : 2026;
+    const monthIndex = empty ? 1 : 11;
+    const todayKey = '2026-12-04';
+    const selectedKey = empty ? '2027-02-01' : variant === 'export' ? todayKey : '2026-12-09';
+    const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const dayNames = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+    const key = (date) => date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+    const first = new Date(year, monthIndex, 1);
+    const last = new Date(year, monthIndex + 1, 0);
+    const start = new Date(year, monthIndex, 1 - ((first.getDay() + 6) % 7));
+    const end = new Date(year, monthIndex, last.getDate() + (6 - ((last.getDay() + 6) % 7)));
+    const cells = [];
+    for (let date = new Date(start); date <= end; date = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1)) cells.push(new Date(date));
+    const plural = (count) => count + ' échéance' + (count > 1 ? 's' : '');
+    const days = cells.map((date, index) => {
+      const dayKey = key(date);
+      const list = events[dayKey] ?? [];
+      const inMonth = date.getMonth() === monthIndex;
+      const isToday = dayKey === todayKey;
+      const isSelected = dayKey === selectedKey;
+      const circle = isToday ? 'background: var(--primary); color: var(--primary-foreground); font-weight: 600'
+        : isSelected ? 'background: var(--primary-soft); color: var(--primary-soft-foreground); font-weight: 600' : 'color: var(--foreground)';
+      const dot = (n) => 'width: 6px; height: 6px; border-radius: 999px; background: ' + (list[n] ? kinds[list[n][0]][1] : 'transparent');
+      return {
+        number: date.getDate(), pressed: isSelected ? 'true' : 'false',
+        label: dayNames[date.getDay()] + ' ' + date.getDate() + ' ' + monthNames[date.getMonth()].toLowerCase() + ' ' + date.getFullYear() + ' · ' + (list.length ? plural(list.length) : 'aucune échéance'),
+        cellStyle: 'display: flex; height: 64px; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; box-sizing: border-box; border: 0; border-top: ' + (index >= 7 ? '1px solid var(--border)' : '0') + '; border-radius: 0; background: transparent; padding: 6px; opacity: ' + (inMonth ? 1 : 0.35),
+        circleStyle: 'display: flex; width: 22px; height: 22px; align-items: center; justify-content: center; border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums; ' + circle,
+        dot1: dot(0), dot2: dot(1), dot3: dot(2), more: list.length > 3 ? '+' + (list.length - 3) : '',
+      };
+    });
+    const monthPrefix = year + '-' + String(monthIndex + 1).padStart(2, '0');
+    const monthTotal = Object.keys(events).filter((k) => k.startsWith(monthPrefix)).reduce((sum, k) => sum + events[k].length, 0);
+    const selectedDate = new Date(selectedKey + 'T12:00:00');
+    const selectedList = events[selectedKey] ?? [];
+    const title = dayNames[selectedDate.getDay()] + ' ' + selectedDate.getDate() + ' ' + monthNames[selectedDate.getMonth()].toLowerCase();
+    return {
+      exportOpen: variant === 'export',
+      monthTitle: monthNames[monthIndex] + ' ' + year,
+      monthCount: monthTotal === 0 ? 'Rien de daté ce mois-ci' : plural(monthTotal) + ' ce mois-ci',
+      notThisMonth: empty,
+      weekdays: ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map((label) => ({ label })),
+      days,
+      panelTitle: title.charAt(0).toUpperCase() + title.slice(1),
+      panelCount: selectedList.length === 0 ? 'Aucune échéance' : plural(selectedList.length),
+      notToday: selectedKey !== todayKey,
+      panelEmpty: selectedList.length === 0, panelFilled: selectedList.length > 0,
+      panelEvents: selectedList.map(([kind, label], index) => ({ kind: kinds[kind][0], color: kinds[kind][1], label, divider: index ? '1px solid var(--border)' : '0' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

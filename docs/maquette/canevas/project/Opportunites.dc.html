@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Opportunités</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--success-foreground:oklch(0.35 0.1 150);--warning-foreground:oklch(0.42 0.1 60);--danger-foreground:oklch(0.42 0.15 28);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t.dark{--primary:oklch(0.72 0.2 350);--primary-shade:oklch(0.52 0.21 350);--primary-foreground:oklch(0.18 0.03 350);--background:oklch(0.19 0.015 350);--foreground:oklch(0.94 0.01 350);--surface:oklch(0.23 0.018 350);--surface-muted:oklch(0.26 0.019 350);--border:oklch(0.33 0.022 350);--border-strong:oklch(0.42 0.025 350);--muted-foreground:oklch(0.72 0.02 350);--success-foreground:oklch(0.86 0.1 150);--warning-foreground:oklch(0.9 0.1 80);--danger-foreground:oklch(0.88 0.1 28)}
+.t button,.t select,.t a{cursor:pointer;font-family:inherit}
+.t tbody tr:hover{background:var(--surface-muted)}
+.t input::placeholder{color:var(--muted-foreground)}
+.t a{color:inherit;text-decoration:none}
+</style>
+</helmet>
+<div class="t {{mode}}" style="display: flex; width: 100%; min-height: 100vh; box-sizing: border-box">
+<dc-import name="Sidebar" active="opportunites" dark="{{dark}}" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" dark="{{dark}}" hint-size="100%,64px"></dc-import>
+<main style="display: flex; flex-direction: column; gap: 20px; padding: 32px; box-sizing: border-box">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Opportunités <span style="margin-left: 8px; font-size: 13px; font-weight: 500; color: var(--muted-foreground)">12</span></h1>
+<button type="button" style="display: flex; height: 32px; align-items: center; gap: 8px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--foreground)">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M8 13h2 M14 13h2 M8 17h2 M14 17h2"></path></svg>Exporter
+</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 10px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<label style="position: relative; display: block; flex: 1 1 200px; max-width: 320px">
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher une opportunité</span>
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: var(--muted-foreground)"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M21 21l-4.3-4.3"></path></svg>
+<input type="search" placeholder="Entreprise ou poste…" value="{{search}}" onChange="{{onSearch}}" style="width: 100%; height: 36px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 0 12px 0 32px; font-family: inherit; font-size: 14px; color: var(--foreground)">
+</label>
+<label style="display: block; width: 176px">
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Statut</span>
+<select style="width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); padding: 0 8px; font-size: 14px; color: var(--foreground)">
+<option>Tous les statuts</option><option>Sauvegardée</option><option>En préparation</option><option>Envoyée</option><option>Entretien</option><option>Offre</option><option>Refusée</option><option>Archivée</option>
+</select>
+</label>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 6px">
+<button type="button" style="display: flex; height: 40px; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 12px; background: transparent; padding: 0 16px; font-size: 14px; color: var(--muted-foreground)">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4 M16 2v4 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M3 10h18 M17 14h-6 M13 18H7"></path></svg>Période
+</button>
+<sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{reset}}" style="display: flex; height: 32px; align-items: center; gap: 6px; border: 0; border-radius: 8px; background: transparent; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--muted-foreground)">
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"></path></svg>Réinitialiser
+</button>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div role="group" aria-label="Filtres rapides" style="display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 6px; background: color-mix(in oklch, var(--surface-muted) 50%, transparent); padding: 2px">
+<sc-for list="{{quickFilters}}" as="filter" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{filter.pressed}}" onClick="{{filter.pick}}" style="height: 28px; border: 0; border-radius: 4px; padding: 0 10px; font-size: 12px; font-weight: 500; white-space: nowrap; {{filter.style}}">{{filter.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{filtered}}" hint-placeholder-val="{{ false }}">
+<span style="margin-left: auto; font-size: 12px; color: var(--muted-foreground)">{{rowCount}} sur 12</span>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--border); border-radius: 16px; padding: 56px 16px; text-align: center">
+<p style="margin: 0; font-size: 14px; font-weight: 600">Aucune opportunité</p>
+<p style="margin: 0; max-width: 384px; font-size: 13px; color: var(--muted-foreground)">Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter.</p>
+</div>
+</sc-if>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface)">
+<table style="width: 100%; min-width: 860px; table-layout: fixed; border-collapse: collapse; font-size: 14px">
+<thead style="border-bottom: 1px solid var(--border)">
+<tr style="height: 36px; text-align: left; font-size: 12px; font-weight: 500; color: var(--muted-foreground)">
+<th style="width: 15%; padding: 0 8px; font-weight: 500">Entreprise ↕</th>
+<th style="width: 22%; padding: 0 8px; font-weight: 500">Poste</th>
+<th style="width: 11%; padding: 0 8px; font-weight: 500">Localisation</th>
+<th style="width: 8%; padding: 0 8px; font-weight: 500">Match ↕</th>
+<th style="width: 13%; padding: 0 8px; font-weight: 500">Statut</th>
+<th style="width: 9%; padding: 0 8px; font-weight: 500">Deadline ↕</th>
+<th style="width: 14%; padding: 0 8px; font-weight: 500">Prochaine action</th>
+<th style="width: 8%; padding: 0 8px; font-weight: 500">Documents</th>
+</tr>
+</thead>
+<tbody>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="12">
+<tr style="border-top: {{row.divider}}">
+<td style="padding: 10px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500"><a href="#opportunite">{{row.company}}</a></td>
+<td style="padding: 10px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted-foreground)">{{row.title}}</td>
+<td style="padding: 10px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted-foreground)">{{row.location}}</td>
+<td style="padding: 10px 8px; font-weight: 600; color: {{row.matchColor}}">{{row.matchText}}</td>
+<td style="padding: 10px 8px">
+<span style="display: flex; height: 28px; align-items: center; gap: 6px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 6px; padding: 0 8px; font-size: 12px">
+<span style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 999px; background: {{row.statusColor}}"></span>
+<span style="flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{row.statusLabel}}</span>
+<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground)"><path d="m6 9 6 6 6-6"></path></svg>
+</span>
+</td>
+<td style="padding: 10px 8px; white-space: nowrap; color: var(--muted-foreground)">{{row.deadline}}</td>
+<td style="padding: 10px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted-foreground)">{{row.next}}</td>
+<td style="padding: 10px 8px">
+<span style="display: flex; align-items: center; gap: 4px">
+<button type="button" aria-label="{{row.cvLabel}}" title="{{row.cvLabel}}" style="display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--foreground); {{row.cvStyle}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M16 13H8 M16 17H8 M10 9H8"></path></svg></button>
+<button type="button" aria-label="{{row.letterLabel}}" title="{{row.letterLabel}}" style="display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: transparent; color: var(--foreground); {{row.letterStyle}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z m18 2-10 7L2 6"></path></svg></button>
+</span>
+</td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"variant":{"editor":"enum","options":["complet","filtre","vide"],"default":"complet"},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = this.props.dark ?? false;
+    const variant = this.props.variant ?? 'complet';
+    const quick = this.state?.quick ?? (variant === 'filtre' ? 'match80' : 'all');
+    const search = this.state?.search ?? (variant === 'vide' ? 'Musée' : '');
+    const statuses = {
+      SAVED: ['Sauvegardée', '#94a3b8'], PREPARING: ['En préparation', '#818cf8'], APPLIED: ['Envoyée', '#38bdf8'],
+      INTERVIEW: ['Entretien', '#4ade80'], OFFER: ['Offre', '#22c55e'], REJECTED: ['Refusée', '#f87171'], ARCHIVED: ['Archivée', '#71717a'],
+    };
+    const applications = [
+      ['Banque Lumen', 'Stage analyste risques', 'Luxembourg, Luxembourg', 64, 'PREPARING', '06/12/26', 6, 'Finir la lettre', true, false],
+      ['Helio Énergie', 'Stage data analyst, transition énergétique', 'Lyon, France', 86, 'INTERVIEW', '09/12/26', 9, 'Préparer l’entretien technique', true, true],
+      ['Fintech Azur', 'Stage business analyst', 'Nice, France', 83, 'INTERVIEW', '11/12/26', 11, 'Entretien jeudi 14 h', true, true],
+      ['Atelier Nova', 'Stage UX research', 'Paris, France', 78, 'APPLIED', '12/12/26', 12, 'Relancer la RH', true, true],
+      ['Orbital Labs', 'Internship, machine learning', 'Berlin, Allemagne', 91, 'APPLIED', '20/12/26', 20, 'Attendre la réponse', true, true],
+      ['Verdure Bio', 'Stage chef de projet RSE', 'Nantes, France', 72, 'SAVED', '30/12/26', 30, 'Analyser l’offre', false, false],
+      ['Datacraft', 'Stage data engineer', 'Toulouse, France', 81, 'OFFER', '·', null, 'Répondre avant lundi', true, true],
+      ['Mobilis Transport', 'Stage optimisation des flux', 'Lille, France', 69, 'APPLIED', '04/12/26', 4, 'Relance prévue aujourd’hui', true, true],
+      ['Clinique des Tilleuls', 'Stage analyste données de santé', 'Rennes, France', null, 'SAVED', '08/01/27', 35, '·', false, false],
+      ['Cartographe', 'Stage développeur SIG', 'Grenoble, France', 74, 'PREPARING', '15/12/26', 15, 'Adapter le CV', false, false],
+      ['Studio Pixelle', 'Stage product designer', 'Bordeaux, France', 58, 'REJECTED', '·', null, '·', true, true],
+      ['Port Atlantique', 'Stage supply chain', 'Le Havre, France', 47, 'ARCHIVED', '·', null, '·', false, false],
+    ];
+    const keep = ([company, title, , match, , , day]) => {
+      const text = (company + ' ' + title).toLowerCase();
+      if (search && !text.includes(search.toLowerCase())) return false;
+      if (quick === 'match80') return match >= 80;
+      if (quick === 'match70') return match >= 70;
+      if (quick === 'deadline') return day !== null && day - 4 >= 0 && day - 4 < 14;
+      if (quick === 'unscored') return match === null;
+      return true;
+    };
+    const matchColor = (score) => score === null ? 'var(--muted-foreground)' : score >= 70 ? 'var(--success-foreground)' : score >= 40 ? 'var(--warning-foreground)' : 'var(--danger-foreground)';
+    const rows = applications.filter(keep).map(([company, title, location, match, status, deadline, , next, cv, letter], index) => ({
+      company, title, location, deadline, next,
+      cvLabel: cv ? 'Voir le CV' : 'Aucun CV généré',
+      letterLabel: letter ? 'Voir la lettre de motivation' : 'Aucune lettre générée',
+      cvStyle: cv ? '' : 'opacity: 0.4; cursor: not-allowed',
+      letterStyle: letter ? '' : 'opacity: 0.4; cursor: not-allowed',
+      matchText: match === null ? '·' : match + '%', matchColor: matchColor(match),
+      statusLabel: statuses[status][0], statusColor: statuses[status][1],
+      divider: index ? '1px solid var(--border)' : '0',
+    }));
+    const quickFilters = [['all', 'Toutes'], ['match80', 'Match ≥ 80 %'], ['match70', 'Match ≥ 70 %'], ['deadline', 'Deadline < 14 j'], ['unscored', 'Non analysées']].map(([key, label]) => ({
+      label, pressed: quick === key ? 'true' : 'false',
+      style: quick === key ? 'background: var(--primary); color: var(--primary-foreground); box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'background: transparent; color: var(--muted-foreground)',
+      pick: () => this.setState({ quick: key, search }),
+    }));
+    return {
+      dark, mode: dark ? 'dark' : '', search, rows, quickFilters,
+      rowCount: rows.length, empty: rows.length === 0, hasRows: rows.length > 0,
+      filtered: quick !== 'all' || search !== '',
+      onSearch: (event) => this.setState({ search: event.target.value, quick }),
+      reset: () => this.setState({ quick: 'all', search: '' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

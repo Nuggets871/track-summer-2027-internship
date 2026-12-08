@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Paramètres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--success-soft:oklch(0.94 0.05 150);--success-foreground:oklch(0.35 0.1 150);--warning:oklch(0.78 0.15 70);--warning-soft:oklch(0.96 0.05 80);--warning-foreground:oklch(0.42 0.1 60);--danger:oklch(0.58 0.19 28);--danger-soft:oklch(0.95 0.04 28);--danger-foreground:oklch(0.42 0.15 28);--sidebar:oklch(0.975 0.012 350);--sidebar-foreground:oklch(0.37 0.03 350);--sidebar-border:oklch(0.915 0.018 350);--sidebar-active:oklch(0.94 0.04 350);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{text-decoration:none;color:inherit}
+.t *{box-sizing:border-box}
+.t .card{border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.t .card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 4px}
+.t .card-t{margin:0;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;letter-spacing:-0.01em}
+.t .card-d{margin:0;font-size:13px;color:var(--muted-foreground)}
+.t .card-c{display:flex;flex-direction:column;gap:12px;padding:20px}
+.t .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:32px;border:1px solid var(--border);border-radius:8px;background:transparent;padding:0 12px;font-size:13px;font-weight:600;color:var(--foreground);white-space:nowrap}
+.t .btn:hover{background:var(--surface-hover)}
+.t .btn.off{opacity:.5;cursor:not-allowed}
+.t .btn.ghost{border-color:transparent}
+.t .btn.pri{border:0;background:var(--primary);box-shadow:0 3px 0 var(--primary-shade);color:var(--primary-foreground)}
+.t .btn.lg{height:40px;border-radius:12px;padding:0 16px;font-size:14px;box-shadow:0 4px 0 var(--primary-shade)}
+.t .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--foreground)}
+.t .badge.primary{border-color:transparent;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .chip{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;background:transparent;padding:5px 12px;font-size:13px;font-weight:500;color:var(--foreground)}
+.t .lbl{font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t .inp{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:36px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:0 12px;font-size:14px;color:var(--foreground);font-family:inherit}
+.t .inp.ph,.t .ta.ph{color:var(--subtle-foreground)}
+.t .ta{width:100%;min-height:80px;border:1px solid var(--border);border-radius:6px;background:var(--surface);padding:8px 12px;font-size:14px;line-height:1.5;color:var(--foreground);font-family:inherit}
+.t .hint{margin:0;font-size:11px;color:var(--subtle-foreground)}
+.t .iconbtn{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--subtle-foreground)}
+.t .iconbtn:hover{background:var(--danger-soft);color:var(--danger-foreground)}
+
+.t .badge.success{border-color:transparent;background:var(--success-soft);color:var(--success-foreground)}
+.t .badge.warning{border-color:transparent;background:var(--warning-soft);color:var(--warning-foreground)}
+.t .badge.danger{border-color:transparent;background:var(--danger-soft);color:var(--danger-foreground)}
+.t .btn.sec{border-color:transparent;background:var(--surface-muted)}
+.t .btn.dest{border:0;background:var(--danger);color:#fff;box-shadow:0 3px 0 oklch(0.46 0.19 28)}
+.t .pw{position:relative}
+.t .pw .see{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:4px;border:0;background:transparent;font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t th{padding:10px 12px;text-align:left;font-size:12px;font-weight:500;color:var(--muted-foreground);white-space:nowrap}
+.t td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:middle;font-size:12px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh">
+<dc-import name="Sidebar" active="parametres" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; width: 100%; flex-direction: column; gap: 20px; padding: 32px">
+
+<div><h1 style="margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.01em">Paramètres</h1>
+<p style="margin: 4px 0 0; font-size: 14px; color: var(--muted-foreground)">Configure l'IA, l'apparence et la protection de tes données. Ton dossier candidat reste dans Profil.</p></div>
+<div style="display: inline-flex; width: fit-content; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in oklch, var(--surface-muted) 50%, transparent); padding: 4px"><sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3"><span style="border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 500; {{tab.style}}">{{tab.label}}</span></sc-for></div>
+<sc-if value="{{showAi}}" hint-placeholder-val="{{ true }}">
+<div class="card">
+<div class="card-h" style="flex-direction: column; align-items: flex-start; gap: 6px; padding-bottom: 0">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><h3 class="card-t">Intelligence artificielle</h3>
+<sc-if value="{{configured}}" hint-placeholder-val="{{ true }}"><span class="badge success"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> {{providerLabel}}</span></sc-if>
+<sc-if value="{{notConfigured}}" hint-placeholder-val="{{ false }}"><span class="badge"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg> Non configuré</span></sc-if></div>
+<p class="card-d">Ta clé reste dans ton compte et sert uniquement à cette application. Elle n'est jamais affichée en entier.</p>
+</div>
+<div class="card-c" style="gap: 16px">
+<sc-if value="{{configured}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 14px; color: var(--muted-foreground)">Clé actuelle : <span style="font-family: ui-monospace, Menlo, monospace">sk-••••••••a4f9</span> · modèle deepseek-flash</p></sc-if>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 6px; "><span class="lbl">Fournisseur</span><div class="inp"><span>{{providerLabel2}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted-foreground)"><path d="m6 9 6 6 6-6"/></svg></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span class="lbl">Modèle</span><input class="inp" placeholder="deepseek-flash"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; grid-column: span 2"><span class="lbl">Clé API</span><div class="pw"><input class="inp" style="padding-right: 80px" type="password" value="" placeholder="{{keyPlaceholder}}"><span class="see"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg> Voir</span></div></div>
+</div>
+<p style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; line-height: 1.6; color: var(--muted-foreground)">Le moins cher pour ce que l'app demande : extraction, lettres, CV. <span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 500; color: var(--foreground); text-decoration: underline; text-underline-offset: 4px">Obtenir une clé <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span></p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<button type="button" class="btn pri lg">Enregistrer</button>
+<button type="button" class="btn">Tester la connexion</button>
+<sc-if value="{{configured}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn ghost"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> Supprimer la clé</button></sc-if>
+</div>
+<sc-if value="{{checkOk}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: flex-start; gap: 8px; border-radius: 12px; background: var(--success-soft); padding: 8px 12px; font-size: 12px; color: var(--success-foreground)"><span style="margin-top: 1px; display: flex"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span><span><b style="font-weight: 600">Clé validée.</b> {{checkMessage}}</span></div></sc-if>
+<sc-if value="{{checkError}}" hint-placeholder-val="{{ false }}"><div role="alert" style="display: flex; align-items: flex-start; gap: 8px; border-radius: 12px; background: var(--danger-soft); padding: 8px 12px; font-size: 12px; color: var(--danger-foreground)"><span style="margin-top: 1px; display: flex"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></span><span><b style="font-weight: 600">{{checkTitle}}.</b> {{checkDetail}}</span></div></sc-if>
+</div>
+</div></sc-if>
+<sc-if value="{{showTheme}}" hint-placeholder-val="{{ false }}">
+<div class="card">
+<div class="card-h" style="flex-direction: column; align-items: flex-start; gap: 6px"><h3 class="card-t">Thème</h3><p class="card-d">Choisissez la couleur de l'application et sa luminosité.</p></div>
+<div class="card-c" style="max-width: 384px; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: var(--muted-foreground)">Couleur</span>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px">
+<sc-for list="{{palettes}}" as="palette" hint-placeholder-count="8">
+<span style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 12px; padding: 8px 4px; {{palette.style}}"><span style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1); color: #fff; background: {{palette.color}}"><sc-if value="{{palette.active}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></sc-if></span><span style="font-size: 11px; font-weight: 500; line-height: 1">{{palette.label}}</span></span>
+</sc-for></div>
+<p class="hint">La couleur d'origine</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: var(--muted-foreground)">Luminosité</span>
+<div style="display: flex; gap: 6px">
+<span style="display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--primary); border-radius: 12px; background: color-mix(in oklch, var(--primary-soft) 60%, transparent); padding: 8px; font-size: 12px; font-weight: 500"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Clair</span>
+<span style="display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 500"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg> Sombre</span>
+<span style="display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 500"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg> Système</span>
+</div></div>
+</div></div></sc-if>
+<sc-if value="{{showData}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div class="card"><div class="card-h" style="flex-direction: column; align-items: flex-start; gap: 6px"><h3 class="card-t">Backup complet</h3><p class="card-d">Exporte ou restaure tes données au format JSON. La clé API IA n'est jamais incluse dans le fichier et une importation ne la remplace pas.</p></div>
+<div class="card-c" style="flex-direction: row; flex-wrap: wrap; gap: 8px"><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg> Exporter tout (JSON)</button><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg> Importer un backup</button></div></div>
+<div class="card"><div class="card-h" style="flex-direction: column; align-items: flex-start; gap: 6px"><h3 class="card-t">Données de démonstration</h3><p class="card-d">Les candidatures, entreprises, contacts et tâches d'exemple sont marquées comme telles.</p></div>
+<div class="card-c"><div><button type="button" class="btn dest"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> Supprimer les données de démo</button></div></div></div>
+<div class="card"><div class="card-h" style="flex-direction: column; align-items: flex-start; gap: 6px"><h3 class="card-t">Export CSV des candidatures</h3><p class="card-d">Disponible directement depuis la page Opportunités.</p></div>
+<div class="card-c"><p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted-foreground)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 12a9 3 0 0 0 5 2.69"/><path d="M21 9.3V5"/><path d="M3 5v14a9 3 0 0 0 6.7 2.9"/><path d="M12 12v4h4"/><path d="M13 20a5 5 0 0 0 9-3 4.5 4.5 0 0 0-4.5-4.5c-1.33 0-2.54.54-3.41 1.41L12 16"/></svg> <span>Rendez-vous sur la page <span style="color: var(--primary)">Opportunités</span> pour l'export/import CSV.</span></p></div></div>
+<sc-if value="{{hasTrash}}" hint-placeholder-val="{{ true }}">
+<div class="card"><div class="card-h" style="flex-direction: column; align-items: flex-start; gap: 6px"><h3 class="card-t">Corbeille</h3><p class="card-d">Les opportunités supprimées restent récupérables ici tant que tu ne les effaces pas définitivement.</p></div>
+<div class="card-c" style="gap: 8px">
+<sc-for list="{{trash}}" as="item" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; font-size: 14px"><span style="min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis">{{item.title}} <span style="margin-left: 8px; font-size: 12px; color: var(--muted-foreground)">supprimée le {{item.date}}</span></span>
+<span style="display: flex; flex-shrink: 0; align-items: center; gap: 4px"><button type="button" class="btn"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Restaurer</button><button type="button" class="iconbtn" aria-label="Supprimer définitivement"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button></span></div>
+</sc-for>
+<div style="display: flex; justify-content: flex-end; padding-top: 4px"><button type="button" class="btn dest">Vider la corbeille</button></div>
+</div></div></sc-if>
+</div></sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["ia","ia-vide","ia-erreur","apparence","donnees","donnees-vide"],"default":"ia"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'ia';
+    const tabStyle = (on) => on ? 'background: var(--surface); color: var(--foreground); box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'color: var(--muted-foreground)';
+    const tab = variant.startsWith('ia') ? 'ai' : variant === 'apparence' ? 'appearance' : 'data';
+    const tabs = [['ai', 'IA'], ['appearance', 'Apparence'], ['data', 'Confidentialité & données']].map(([key, label]) => ({ label, style: tabStyle(key === tab) }));
+    const configured = variant === 'ia' || variant === 'ia-erreur';
+    const checkOk = variant === 'ia';
+    const checkError = variant === 'ia-erreur';
+    const palettes = [['Rose','oklch(0.63 0.21 350)'],['Violet','oklch(0.58 0.22 295)'],['Indigo','oklch(0.55 0.18 265)'],['Océan','oklch(0.58 0.15 235)'],['Sauge','oklch(0.56 0.13 165)'],['Forêt','oklch(0.54 0.16 145)'],['Ambre','oklch(0.6 0.14 60)'],['Corail','oklch(0.62 0.19 30)']].map(([label, color]) => {
+      const active = label === 'Rose';
+      return { label, color, active, style: active ? 'border: 1px solid var(--primary); background: color-mix(in oklch, var(--primary-soft) 60%, transparent)' : 'border: 1px solid var(--border)' };
+    });
+    const trash = variant === 'donnees-vide' ? [] : [
+      { title: 'Verdure Bio · Stage chef de projet RSE', date: '30/11/2026' },
+      { title: 'Banque Lumen · Stage analyste risques', date: '02/12/2026' },
+    ];
+    return {
+      showAi: tab === 'ai', showTheme: tab === 'appearance', showData: tab === 'data', tabs,
+      configured, notConfigured: !configured, providerLabel: 'DeepSeek', providerLabel2: 'DeepSeek',
+      keyPlaceholder: configured ? 'Coller une nouvelle clé pour la remplacer' : 'sk-...',
+      checkOk, checkMessage: 'DeepSeek a répondu avec le modèle deepseek-flash.',
+      checkError, checkTitle: 'Serveur injoignable', checkDetail: 'Le test n\u2019a pas pu partir. Vérifie ta connexion et réessaie.',
+      palettes, trash, hasTrash: trash.length > 0,
+    };
+  }
+}
+</script>
+</body>
+</html>
