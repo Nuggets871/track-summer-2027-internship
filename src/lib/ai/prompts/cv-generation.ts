@@ -31,7 +31,7 @@ RÈGLES DE CONTENU :
 - Mets en avant les expériences, projets et mots-clés de l'offre RÉELLEMENT présents dans les sources. Reprends les termes de l'offre quand le candidat possède la compétence correspondante.
 
 RÈGLES DE STYLE :
-- N'utilise aucun tiret cadratin (·).
+- N'utilise aucun tiret cadratin (\u2014).
 - Chaque puce commence par un verbe d'action et décrit un résultat ou une action précise. Pas de liste de technologies seule.
 - Ne répète pas la même information dans plusieurs sections.
 - Écris dans la langue demandée.
