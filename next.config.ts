@@ -5,8 +5,13 @@ import type { NextConfig } from "next";
  * cross-origin requests to its dev-only resources, the HMR websocket
  * included, unless the origin is listed here: without it the browser keeps
  * retrying wss://.../_next/hmr and every code change needs a manual reload.
- * The port is not part of the check, only the host. */
-const DEV_ORIGINS = ["dev-vps.taile46247.ts.net", "100.67.120.68"];
+ * The port is not part of the check, only the host.
+ *
+ * 127.0.0.1 is listed too: Next.js only trusts the literal `localhost` and
+ * its subdomains by default, so opening http://127.0.0.1:<port> (from the VPS
+ * itself or through an SSH tunnel) blocked the dev resources and the page
+ * never hydrated. It is the loopback address, not a public origin. */
+const DEV_ORIGINS = ["dev-vps.taile46247.ts.net", "100.67.120.68", "127.0.0.1"];
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: DEV_ORIGINS,
