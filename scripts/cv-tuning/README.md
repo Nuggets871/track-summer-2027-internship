@@ -11,7 +11,7 @@ npx tsx scripts/cv-tuning/compare.ts
 Pour comparer seulement certains cas, passe leurs noms en arguments :
 
 ```bash
-npx tsx scripts/cv-tuning/compare.ts clemence-albea christopher-fr
+npx tsx scripts/cv-tuning/compare.ts europass-fr-1 classic-en-1
 ```
 
 Le programme retourne le code 1 si un cas n'atteint pas 100 %, et le code 2 si un nom de cas est inconnu.
@@ -41,4 +41,8 @@ Les cas synthétiques (`europass-fr-1`, `deux-colonnes-fr-1`, `classic-en-1`, et
 npx tsx scripts/cv-tuning/upload.ts europass-fr-1
 ```
 
-qui passe le PDF par l'extracteur réel puis par le parseur, ou compare simplement le texte extrait à `cv.txt`. Les CV réels (`clemence-*`, `christopher-*`) n'ont que leur texte dans le dépôt, pour ne pas y publier de données personnelles.
+qui passe le PDF par l'extracteur réel puis par le parseur, ou compare simplement le texte extrait à `cv.txt`. Les CV réels vivent dans `scripts/cv-tuning/fixtures-private/`, ignoré par git : ce sont des données personnelles, jamais commitées. Les outils les lisent quand `CV_FIXTURES` pointe dessus :
+
+```bash
+CV_FIXTURES=scripts/cv-tuning/fixtures-private npx tsx scripts/cv-tuning/compare.ts
+```

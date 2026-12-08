@@ -66,3 +66,5 @@ next-env.d.ts
 /.openchamber/
 /scripts/.tmp-*
 /scripts/cv-tuning/.dbg*
+# real CVs used to tune the parser: personal data, never committed
+/scripts/cv-tuning/fixtures-private/
