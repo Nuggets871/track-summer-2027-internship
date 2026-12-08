@@ -40,6 +40,9 @@ export function OfferStep({ tabs, label }: { tabs: FolderTab[]; label: string })
   const flow = useJobImportFlow((applicationId) => router.push(`/bienvenue/candidature?offre=${applicationId}`), "link", undefined, false);
   const { step, payload, fields } = flow;
   const score = payload?.match.total ?? 0;
+  // Asked for when the reading missed them; the inputs stay while typing.
+  const askIdentity = Boolean(payload && !(payload.extracted.title?.trim() && payload.extracted.companyName?.trim()));
+  const missingIdentity = !fields?.title.trim() || !fields?.companyName.trim();
 
   const scene =
     step === "review" && payload && fields ? (
@@ -63,7 +66,7 @@ export function OfferStep({ tabs, label }: { tabs: FolderTab[]; label: string })
         <svg className="absolute z-[6]" style={{ left: 30, top: 126 }} width="200" height="140" aria-hidden="true">
           <rect x="2" y="2" width="196" height="136" rx="14" fill="color-mix(in oklch, var(--surface) 55%, transparent)" stroke="var(--primary)" strokeWidth="3" strokeDasharray="10 10" className="onb-ants" />
         </svg>
-        <span className="onb-hand absolute z-[6] text-[30px] text-primary-soft-foreground" style={{ left: 24, top: 40, transform: "rotate(-6deg)" }}>
+        <span className="onb-hand absolute z-[6] text-[30px] text-primary-soft-foreground" style={{ left: 24, top: -24, transform: "rotate(-4deg)" }}>
           une offre qui te plaît ?
         </span>
       </>
@@ -132,7 +135,10 @@ export function OfferStep({ tabs, label }: { tabs: FolderTab[]; label: string })
       {step === "review" && payload && fields && (
         <>
           <FrameTitle>{verdict(fields.companyName, score)}</FrameTitle>
-          {(!fields.title.trim() || !fields.companyName.trim()) && (
+          {askIdentity && (
+            <FrameLead>Je n&apos;ai pas trouvé le poste ou l&apos;entreprise : complète-les pour continuer.</FrameLead>
+          )}
+          {askIdentity && (
             <div className="mb-6 grid gap-3 sm:grid-cols-2">
               <input
                 aria-label="Poste"
@@ -169,7 +175,7 @@ export function OfferStep({ tabs, label }: { tabs: FolderTab[]; label: string })
             ))}
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            <Button size="lg" onClick={() => flow.save("PREPARE")} disabled={flow.pending}>
+            <Button size="lg" onClick={() => flow.save("PREPARE")} disabled={flow.pending || missingIdentity}>
               {flow.pending ? <Loader2 className="animate-spin" /> : null}
               Écrire ma candidature
             </Button>

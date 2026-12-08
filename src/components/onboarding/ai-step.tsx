@@ -25,9 +25,9 @@ function AsleepScene() {
       <At left={226} top={104} className="onb-breathe">
         <Plume mood="sleep" />
       </At>
-      <span className="onb-zz z-[7] text-xl" style={{ left: 330, top: 110 }}>z</span>
-      <span className="onb-zz z-[7] text-[15px]" style={{ left: 340, top: 100, animationDelay: "1s" }}>z</span>
-      <span className="onb-zz z-[7] text-2xl" style={{ left: 322, top: 116, animationDelay: "2s" }}>Z</span>
+      <span className="onb-zz z-[7] text-xl" style={{ left: 380, top: 140 }}>z</span>
+      <span className="onb-zz z-[7] text-[15px]" style={{ left: 390, top: 130, animationDelay: "1s" }}>z</span>
+      <span className="onb-zz z-[7] text-2xl" style={{ left: 374, top: 146, animationDelay: "2s" }}>Z</span>
     </>
   );
 }
