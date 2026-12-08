@@ -22,7 +22,7 @@
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { parseJsonLoose } from "../../src/lib/ai/json";
 import { sanitizeParsedCv } from "../../src/lib/ai/prompts/cv-parsing";
@@ -471,7 +471,8 @@ async function main() {
     return;
   }
 
-  const root = fileURLToPath(new URL("./fixtures/", import.meta.url));
+  // CV_FIXTURES points at another folder of cases, such as fixtures-private/.
+  const root = process.env.CV_FIXTURES ? resolve(process.env.CV_FIXTURES) : fileURLToPath(new URL("./fixtures/", import.meta.url));
   const dirs = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort();
   const cases = only ? dirs.filter((d) => only.includes(d)) : dirs;
   if (!cases.length) {

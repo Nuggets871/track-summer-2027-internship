@@ -7,7 +7,8 @@ import type { ParsedCvData } from "../../src/lib/cv-parsed-data";
 type Entry = Record<string, unknown>;
 type ResultRow = { field: string; expected: unknown; actual: unknown; status: string; correct: boolean };
 
-const root = fileURLToPath(new URL("./fixtures/", import.meta.url));
+// CV_FIXTURES points at another folder of cases, such as fixtures-private/.
+const root = process.env.CV_FIXTURES ? resolve(process.env.CV_FIXTURES) : fileURLToPath(new URL("./fixtures/", import.meta.url));
 const ignoredWords = new Set([
   "a", "an", "and", "as", "at", "by", "de", "des", "du", "en", "for", "from", "in", "la", "le", "les",
   "of", "on", "or", "par", "pour", "the", "to", "un", "une", "with", "et", "au", "aux", "d", "l",
