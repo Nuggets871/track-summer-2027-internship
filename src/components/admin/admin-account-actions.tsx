@@ -17,6 +17,7 @@ import {
   UserCog,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -59,9 +60,13 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [resetOpen, setResetOpen] = useState(false);
+  const { confirm, confirmDialog } = useConfirm();
 
-  const run = (fn: () => Promise<{ ok: boolean; message?: string; error?: string }>, confirmText?: string) => {
-    if (confirmText && !confirm(confirmText)) return;
+  const run = async (
+    fn: () => Promise<{ ok: boolean; message?: string; error?: string }>,
+    confirmation?: { message: string; confirmLabel: string },
+  ) => {
+    if (confirmation && !(await confirm(confirmation))) return;
     startTransition(async () => {
       try {
         const result = await fn();
@@ -97,10 +102,16 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
           variant="destructive"
           disabled={pending || !canPurge}
           title={title}
-          onClick={() => run(() => purgeBinAccount(account.id), `Effacer définitivement ${account.email} et toutes ses données ?`)}
+          onClick={() =>
+            run(() => purgeBinAccount(account.id), {
+              message: `Effacer définitivement ${account.email} et toutes ses données ?`,
+              confirmLabel: "Effacer",
+            })
+          }
         >
           <Trash2 className="size-3.5" /> Effacer
         </Button>
+        {confirmDialog}
       </div>
     );
   }
@@ -123,7 +134,15 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
               <CheckCircle2 className="size-4" /> Réactiver
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem disabled={isSelf} onSelect={() => run(() => suspendAccount(account.id), `Suspendre ${account.email} ? Ses sessions seront fermées.`)}>
+            <DropdownMenuItem
+              disabled={isSelf}
+              onSelect={() =>
+                run(() => suspendAccount(account.id), {
+                  message: `Suspendre ${account.email} ? Ses sessions seront fermées.`,
+                  confirmLabel: "Suspendre",
+                })
+              }
+            >
               <Ban className="size-4" /> Suspendre
             </DropdownMenuItem>
           )}
@@ -141,7 +160,12 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={isSelf || account.counts.activeSessions === 0}
-            onSelect={() => run(() => closeAccountSessions(account.id), `Fermer les ${account.counts.activeSessions} session(s) de ${account.email} ?`)}
+            onSelect={() =>
+              run(() => closeAccountSessions(account.id), {
+                message: `Fermer les ${account.counts.activeSessions} session(s) de ${account.email} ?`,
+                confirmLabel: "Fermer les sessions",
+              })
+            }
           >
             <LogOut className="size-4" /> Fermer les sessions
           </DropdownMenuItem>
@@ -153,7 +177,9 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
               onSelect={() =>
                 run(
                   () => setAdminFlag({ userId: account.id, isAdmin: !account.isAdmin }),
-                  account.isAdmin ? `Retirer les droits d'administrateur à ${account.email} ?` : undefined,
+                  account.isAdmin
+                    ? { message: `Retirer les droits d'administrateur à ${account.email} ?`, confirmLabel: "Retirer admin" }
+                    : undefined,
                 )
               }
             >
@@ -164,7 +190,12 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
           {!isSelf && (
             <DropdownMenuItem
               variant="destructive"
-              onSelect={() => run(() => binAccount(account.id), `Mettre ${account.email} dans la corbeille ? Le compte garde ses données 30 jours.`)}
+              onSelect={() =>
+                run(() => binAccount(account.id), {
+                  message: `Mettre ${account.email} dans la corbeille ? Le compte garde ses données 30 jours.`,
+                  confirmLabel: "Mettre dans la corbeille",
+                })
+              }
             >
               <Trash2 className="size-4" /> Mettre dans la corbeille
             </DropdownMenuItem>
@@ -178,6 +209,7 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
         onOpenChange={setResetOpen}
         onDone={() => router.refresh()}
       />
+      {confirmDialog}
     </div>
   );
 }

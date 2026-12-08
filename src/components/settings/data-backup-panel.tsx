@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Download, Upload, Trash2, DatabaseBackup } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { exportFullBackup, importFullBackup, clearDemoData } from "@/lib/actions/backup";
 
@@ -21,6 +22,7 @@ function downloadText(filename: string, content: string, mime: string) {
 export function DataBackupPanel() {
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { confirm, confirmDialog } = useConfirm();
 
   const handleExport = () => {
     startTransition(async () => {
@@ -30,8 +32,8 @@ export function DataBackupPanel() {
     });
   };
 
-  const handleImportFile = (file: File) => {
-    if (!confirm("Importer ce backup va REMPLACER toutes les données actuelles. Continuer ?")) return;
+  const handleImportFile = async (file: File) => {
+    if (!(await confirm({ message: "Importer ce backup va REMPLACER toutes les données actuelles. Continuer ?", confirmLabel: "Importer" }))) return;
     const reader = new FileReader();
     reader.onload = () => {
       startTransition(async () => {
@@ -46,8 +48,8 @@ export function DataBackupPanel() {
     reader.readAsText(file);
   };
 
-  const handleClearDemo = () => {
-    if (!confirm("Supprimer toutes les données de démonstration ? Cette action est irréversible.")) return;
+  const handleClearDemo = async () => {
+    if (!(await confirm({ message: "Supprimer toutes les données de démonstration ? Cette action est irréversible.", confirmLabel: "Supprimer" }))) return;
     startTransition(async () => {
       await clearDemoData();
       toast.success("Données de démonstration supprimées");
@@ -101,6 +103,8 @@ export function DataBackupPanel() {
           </p>
         </CardContent>
       </Card>
+
+      {confirmDialog}
     </div>
   );
 }
