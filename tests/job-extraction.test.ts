@@ -95,6 +95,22 @@ describe("normalizeLanguageName", () => {
   });
 });
 
+describe("extractJobPostingFromHtml - title tag segments", () => {
+  it.each([
+    ["hyphen", "Data Analyst Intern - Acme Corp"],
+    ["pipe", "Data Analyst Intern | Acme Corp"],
+    ["en dash", "Data Analyst Intern \u2013 Acme Corp"],
+  ])("keeps only the job title before a %s separator", (_label, title) => {
+    const result = extractJobPostingFromHtml(`<html><head><title>${title}</title></head><body><p>Poste ouvert.</p></body></html>`);
+    expect(result.title).toBe("Data Analyst Intern");
+  });
+
+  it("does not split on a middle dot", () => {
+    const result = extractJobPostingFromHtml("<html><head><title>Data Analyst Intern \u00b7 Acme Corp</title></head><body><p>Poste ouvert.</p></body></html>");
+    expect(result.title).toBe("Data Analyst Intern \u00b7 Acme Corp");
+  });
+});
+
 describe("extractJobPostingFromHtml — boilerplate stripping", () => {
   it("drops recurring page chrome (cookies, nav, footer) rather than letting it crowd out the real posting", () => {
     const html = `<html><head><title>Marketing Intern - Acme Corp</title></head>
