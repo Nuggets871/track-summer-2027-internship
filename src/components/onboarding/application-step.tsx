@@ -61,7 +61,7 @@ function SleepingScene() {
       <At left={226} top={104} className="onb-breathe">
         <Plume mood="sleep" />
       </At>
-      <Bubble left={210} top={40}>zzz…</Bubble>
+      <Bubble left={318} top={6}>zzz…</Bubble>
     </>
   );
 }
@@ -124,7 +124,9 @@ export function ApplicationStep({
 
   return (
     <JourneyFrame
-      tabs={finished ? tabs.map((tab) => ({ ...tab, state: "done" })) : tabs}
+      // Only the letter tab becomes done: a step skipped earlier (the AI key)
+      // stays open, and the home page keeps asking for it.
+      tabs={finished ? tabs.map((tab, index) => (index === tabs.length - 1 ? { ...tab, state: "done" } : tab)) : tabs}
       label={finished ? "envoyé !" : label}
       scene={scene}
       overlay={finished ? <Confetti /> : undefined}

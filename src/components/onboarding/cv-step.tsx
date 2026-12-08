@@ -46,15 +46,15 @@ function DropScene({ dragging }: { dragging: boolean }) {
           className="onb-ants"
         />
       </svg>
-      <At left={318} top={-128} className="onb-bob">
+      <At left={318} top={-128} className="onb-bob onb-drag-hint">
         <Sheet left={0} top={0} z={6} style={{ position: "relative", width: 132, height: 170, padding: "14px 12px", gap: 6 }} />
         <span className="absolute -right-2.5 bottom-4 z-[7] rounded-lg bg-primary px-2 py-0.5 text-[11px] font-extrabold text-primary-foreground">PDF</span>
       </At>
-      <svg className="absolute z-[6] overflow-visible" style={{ left: 190, top: -40 }} width="100" height="150" aria-hidden="true">
+      <svg className="onb-drag-hint absolute z-[6] overflow-visible" style={{ left: 190, top: -40 }} width="100" height="150" aria-hidden="true">
         <path d="M124 -14C46 14 12 80 26 156" fill="none" stroke="var(--primary-soft-foreground)" strokeWidth="3" strokeLinecap="round" strokeDasharray="2 8" />
         <path d="M16 146l10 12 10-12" fill="none" stroke="var(--primary-soft-foreground)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="onb-hand absolute z-[6] text-[30px] text-primary-soft-foreground" style={{ left: 40, top: 10, transform: "rotate(-6deg)" }}>
+      <span className="onb-hand onb-drag-hint absolute z-[6] text-[30px] text-primary-soft-foreground" style={{ left: 40, top: 10, transform: "rotate(-6deg)" }}>
         glisse-le ici
       </span>
     </>
@@ -102,16 +102,16 @@ function ReviewScene({ skills }: { skills: string[] }) {
 function NoCvScene({ headline, study, skills }: { headline: string; study: string; skills: string }) {
   return (
     <>
-      <Sheet left={84} top={70} rotate={-4} z={6}>
-        <span className="onb-hand text-[22px] leading-[1.05]" style={{ color: "var(--ink)" }}>
+      <Sheet left={84} top={114} rotate={-4} z={6} style={{ height: 210 }}>
+        <span className="onb-hand line-clamp-2 text-xl leading-[1.05]" style={{ color: "var(--ink)" }}>
           {headline || "Stage…"}
         </span>
         <span className="onb-line onb-ink" style={{ width: "80%", animationDelay: ".2s" }} />
-        <span className="onb-hand mt-1.5 text-[19px]" style={{ color: "var(--ink)" }}>
+        <span className="onb-hand mt-1 line-clamp-2 text-[17px] leading-[1.1]" style={{ color: "var(--ink)" }}>
           {study}
         </span>
         <span className="onb-line onb-ink" style={{ width: "64%", animationDelay: ".5s" }} />
-        <span className="onb-hand mt-1.5 text-[19px]" style={{ color: "var(--ink)" }}>
+        <span className="onb-hand mt-1 line-clamp-2 text-[17px] leading-[1.1]" style={{ color: "var(--ink)" }}>
           {skills}
           <span className="onb-caret" />
         </span>
