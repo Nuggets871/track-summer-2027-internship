@@ -200,7 +200,7 @@ export function CvStudio({
 
         <div className="flex flex-col gap-5">
           <Card>
-            <CardHeader>
+            <CardHeader className="flex-col items-start justify-start gap-1">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Sparkles className="size-4 text-primary" /> Générer
               </CardTitle>
@@ -238,7 +238,7 @@ export function CvStudio({
           </Card>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="flex-col items-start justify-start gap-1">
               <CardTitle className="flex items-center gap-2 text-base">
                 <Wand2 className="size-4 text-primary" /> Itérer avec l&apos;IA
               </CardTitle>
