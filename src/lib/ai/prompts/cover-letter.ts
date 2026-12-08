@@ -29,7 +29,7 @@ export type CoverLetterInput = {
 const GROUNDING_RULE = `${NEVER_INVENT_RULE} Le dossier candidat et la lettre de référence constituent la source de vérité.`;
 
 const NATURAL_STYLE_RULES = `STYLE HUMAIN ET SPÉCIFIQUE :
-- N'utilise aucun tiret cadratin (·).
+- N'utilise aucun tiret cadratin (\u2014).
 - Évite les oppositions rhétoriques « ce n'est pas X, c'est Y » / « it's not X, it's Y », les listes mécaniques de trois qualités et les transitions répétitives.
 - Bannir les amorces et clichés interchangeables tels que « C'est avec un grand intérêt », « Je me permets », « Fort de mon expérience », « mon profil correspond parfaitement », « véritable atout », « relever de nouveaux défis ».
 - Écris des phrases plutôt courtes et directes. Chaque affirmation importante doit être soutenue par un fait du dossier.
