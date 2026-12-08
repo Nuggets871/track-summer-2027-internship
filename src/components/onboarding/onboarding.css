@@ -17,7 +17,7 @@
 .onb .onb-folder-front{position:absolute;left:22px;top:218px;width:376px;height:160px;border-radius:12px 12px 24px 24px;background:linear-gradient(180deg,var(--folder-front),color-mix(in oklch,var(--folder-front) 80%,var(--folder-edge)));border-top:3px solid var(--folder-edge);display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 20px;z-index:5}
 .onb .onb-folder-label{font-size:26px;line-height:1;color:var(--primary-soft-foreground);transform:rotate(-3deg)}
 .onb .onb-sheet{position:absolute;width:176px;height:228px;border-radius:10px;background:var(--onb-paper);box-shadow:0 14px 30px -12px var(--onb-shadow);padding:18px 16px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
-.onb .onb-line{display:block;height:6px;border-radius:3px;background:var(--border)}
+.onb .onb-line{display:block;flex-shrink:0;height:6px;border-radius:3px;background:var(--border)}
 .onb .onb-line.onb-title{height:9px;width:62%;background:var(--border-strong)}
 .onb .onb-line.onb-ink{background:color-mix(in oklch,var(--ink) 55%,white);transform-origin:left;animation:onb-write .7s ease-out both}
 .onb .onb-bubble{position:absolute;z-index:8;background:var(--onb-paper);border-radius:18px;padding:10px 14px;font-size:22px;line-height:1.1;color:var(--foreground);box-shadow:0 10px 24px -10px var(--onb-shadow);white-space:nowrap;animation:onb-pop .5s cubic-bezier(.3,1.6,.5,1) both}
@@ -59,6 +59,8 @@
 @keyframes onb-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @media (prefers-reduced-motion:reduce){.onb *,.onb *::before,.onb *::after{animation:none!important}}
 .onb .onb-scene{transform:scale(.62);margin-top:56px}
+/* Dragging a file is a desktop gesture: phones only get the drop zone. */
+@media (max-width:1023px){.onb .onb-drag-hint{display:none}}
 @media (min-width:1024px){.onb .onb-scene{transform:scale(1);margin-top:40px}}
 @media (min-width:1280px){.onb .onb-scene{transform:scale(1.15)}}
 .onb .onb-panel-in{animation:onb-rise .5s cubic-bezier(.3,1.3,.5,1) both}
