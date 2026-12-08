@@ -1,0 +1,1188 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-04T19:30:00Z"
+ },
+ "title": "Maquettes Stage Copilot",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1180,
+   "title": "Accueil",
+   "expand": "fill"
+  },
+  "Opportunites.dc.html": {
+   "x": 0,
+   "y": 1600,
+   "w": 1440,
+   "h": 960,
+   "title": "Opportunités, liste complète",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Opportunites-filtre.dc.html": {
+   "x": 1520,
+   "y": 1600,
+   "w": 1440,
+   "h": 960,
+   "title": "Opportunités, filtre Match 80 %",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Opportunites-vide.dc.html": {
+   "x": 3040,
+   "y": 1600,
+   "w": 1440,
+   "h": 960,
+   "title": "Opportunités, aucun résultat",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Sidebar.dc.html": {
+   "x": 0,
+   "y": 2950,
+   "w": 252,
+   "h": 1000,
+   "title": "Barre latérale"
+  },
+  "Topbar.dc.html": {
+   "x": 332,
+   "y": 2950,
+   "w": 1188,
+   "h": 64,
+   "title": "Barre du haut"
+  },
+  "Themes.dc.html": {
+   "x": 1600,
+   "y": 2950,
+   "w": 1440,
+   "h": 1400,
+   "title": "Thèmes : 8 palettes, clair et sombre"
+  },
+  "Opportunite.dc.html": {
+   "x": 0,
+   "y": 4900,
+   "w": 1440,
+   "h": 3600,
+   "title": "Fiche opportunité, complète (entretien, analyse, documents)",
+   "expand": "fill"
+  },
+  "Opportunite-sans-score.dc.html": {
+   "x": 1520,
+   "y": 4900,
+   "w": 1440,
+   "h": 2400,
+   "title": "Fiche opportunité, sans score de match",
+   "expand": "fill"
+  },
+  "Opportunite-sans-documents.dc.html": {
+   "x": 3040,
+   "y": 4900,
+   "w": 1440,
+   "h": 2950,
+   "title": "Fiche opportunité, sans document généré",
+   "expand": "fill"
+  },
+  "Opportunite-informations.dc.html": {
+   "x": 4560,
+   "y": 4900,
+   "w": 1440,
+   "h": 3950,
+   "title": "Fiche opportunité, informations ouvertes",
+   "expand": "fill"
+  },
+  "Opportunite-statut.dc.html": {
+   "x": 6080,
+   "y": 4900,
+   "w": 1440,
+   "h": 3600,
+   "title": "Fiche opportunité, menu de statut ouvert",
+   "expand": "fill"
+  },
+  "Opportunite-suppression.dc.html": {
+   "x": 7600,
+   "y": 4900,
+   "w": 1440,
+   "h": 3600,
+   "title": "Fiche opportunité, dialogue de suppression",
+   "expand": "fill"
+  },
+  "Calendrier.dc.html": {
+   "x": 0,
+   "y": 9300,
+   "w": 1440,
+   "h": 900,
+   "title": "Calendrier, décembre 2026",
+   "expand": "fill"
+  },
+  "Calendrier-export.dc.html": {
+   "x": 1520,
+   "y": 9300,
+   "w": 1440,
+   "h": 900,
+   "title": "Calendrier, menu Exporter ouvert",
+   "expand": "fill"
+  },
+  "Calendrier-mois-vide.dc.html": {
+   "x": 3040,
+   "y": 9300,
+   "w": 1440,
+   "h": 900,
+   "title": "Calendrier, mois sans échéance",
+   "expand": "fill"
+  },
+  "Statistiques.dc.html": {
+   "x": 0,
+   "y": 10650,
+   "w": 1440,
+   "h": 900,
+   "title": "Statistiques, 12 candidatures",
+   "expand": "fill"
+  },
+  "Statistiques-sans-reponse.dc.html": {
+   "x": 1520,
+   "y": 10650,
+   "w": 1440,
+   "h": 900,
+   "title": "Statistiques, aucune réponse encore",
+   "expand": "fill"
+  },
+  "Statistiques-vide.dc.html": {
+   "x": 3040,
+   "y": 10650,
+   "w": 1440,
+   "h": 900,
+   "title": "Statistiques, aucune candidature",
+   "expand": "fill"
+  },
+  "Pistes.dc.html": {
+   "x": 0,
+   "y": 12000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Pistes, toutes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pistes-spontanees.dc.html": {
+   "x": 1520,
+   "y": 12000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Pistes, candidatures spontanées",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pistes-vide.dc.html": {
+   "x": 3040,
+   "y": 12000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Pistes, rien en attente",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "StudioCv.dc.html": {
+   "x": 0,
+   "y": 13450,
+   "w": 1440,
+   "h": 1500,
+   "title": "Studio CV, aperçu du document",
+   "expand": "fill"
+  },
+  "StudioCv-edition.dc.html": {
+   "x": 1520,
+   "y": 13450,
+   "w": 1440,
+   "h": 2100,
+   "title": "Studio CV, mode édition",
+   "expand": "fill"
+  },
+  "StudioCv-vide.dc.html": {
+   "x": 3040,
+   "y": 13450,
+   "w": 1440,
+   "h": 1000,
+   "title": "Studio CV, aucun CV généré",
+   "expand": "fill"
+  },
+  "StudioCv-sans-ia.dc.html": {
+   "x": 4560,
+   "y": 13450,
+   "w": 1440,
+   "h": 1100,
+   "title": "Studio CV, IA non configurée",
+   "expand": "fill"
+  },
+  "StudioLettre.dc.html": {
+   "x": 0,
+   "y": 16000,
+   "w": 1440,
+   "h": 1200,
+   "title": "Studio lettre, brouillon rédigé",
+   "expand": "fill"
+  },
+  "StudioLettre-vide.dc.html": {
+   "x": 1520,
+   "y": 16000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Studio lettre, aucune lettre",
+   "expand": "fill"
+  },
+  "StudioLettre-sans-ia.dc.html": {
+   "x": 3040,
+   "y": 16000,
+   "w": 1440,
+   "h": 1000,
+   "title": "Studio lettre, IA non configurée",
+   "expand": "fill"
+  },
+  "Profil.dc.html": {
+   "x": 0,
+   "y": 17650,
+   "w": 1440,
+   "h": 1500,
+   "title": "Profil, onglet Profil",
+   "expand": "fill"
+  },
+  "Profil-parcours.dc.html": {
+   "x": 1520,
+   "y": 17650,
+   "w": 1440,
+   "h": 2300,
+   "title": "Profil, onglet Parcours",
+   "expand": "fill"
+  },
+  "Profil-competences.dc.html": {
+   "x": 3040,
+   "y": 17650,
+   "w": 1440,
+   "h": 1250,
+   "title": "Profil, onglet Compétences",
+   "expand": "fill"
+  },
+  "Profil-recherche.dc.html": {
+   "x": 4560,
+   "y": 17650,
+   "w": 1440,
+   "h": 1500,
+   "title": "Profil, onglet Recherche",
+   "expand": "fill"
+  },
+  "Profil-debutant.dc.html": {
+   "x": 6080,
+   "y": 17650,
+   "w": 1440,
+   "h": 1500,
+   "title": "Profil, nouvelle utilisatrice",
+   "expand": "fill"
+  },
+  "Parametres.dc.html": {
+   "x": 0,
+   "y": 20400,
+   "w": 1440,
+   "h": 1000,
+   "title": "Paramètres, IA configurée",
+   "expand": "fill"
+  },
+  "Parametres-ia-vide.dc.html": {
+   "x": 1520,
+   "y": 20400,
+   "w": 1440,
+   "h": 950,
+   "title": "Paramètres, IA non configurée",
+   "expand": "fill"
+  },
+  "Parametres-ia-erreur.dc.html": {
+   "x": 3040,
+   "y": 20400,
+   "w": 1440,
+   "h": 1000,
+   "title": "Paramètres, test de clé en échec",
+   "expand": "fill"
+  },
+  "Parametres-apparence.dc.html": {
+   "x": 4560,
+   "y": 20400,
+   "w": 1440,
+   "h": 800,
+   "title": "Paramètres, Apparence",
+   "expand": "fill"
+  },
+  "Parametres-donnees.dc.html": {
+   "x": 6080,
+   "y": 20400,
+   "w": 1440,
+   "h": 1250,
+   "title": "Paramètres, Confidentialité et données",
+   "expand": "fill"
+  },
+  "Parametres-donnees-vide.dc.html": {
+   "x": 7600,
+   "y": 20400,
+   "w": 1440,
+   "h": 1000,
+   "title": "Paramètres, données sans corbeille",
+   "expand": "fill"
+  },
+  "Administration.dc.html": {
+   "x": 0,
+   "y": 22100,
+   "w": 1440,
+   "h": 1500,
+   "title": "Administration, tous les comptes",
+   "expand": "fill"
+  },
+  "Administration-suspendus.dc.html": {
+   "x": 1520,
+   "y": 22100,
+   "w": 1440,
+   "h": 1500,
+   "title": "Administration, filtre Suspendus",
+   "expand": "fill"
+  },
+  "Administration-corbeille.dc.html": {
+   "x": 3040,
+   "y": 22100,
+   "w": 1440,
+   "h": 1500,
+   "title": "Administration, filtre Corbeille",
+   "expand": "fill"
+  },
+  "Administration-menu.dc.html": {
+   "x": 4560,
+   "y": 22100,
+   "w": 1440,
+   "h": 1500,
+   "title": "Administration, menu d’actions ouvert",
+   "expand": "fill"
+  },
+  "Administration-vide.dc.html": {
+   "x": 6080,
+   "y": 22100,
+   "w": 1440,
+   "h": 1300,
+   "title": "Administration, aucun résultat",
+   "expand": "fill"
+  },
+  "Connexion.dc.html": {
+   "x": 0,
+   "y": 24050,
+   "w": 1440,
+   "h": 900,
+   "title": "Connexion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Connexion-erreur.dc.html": {
+   "x": 1520,
+   "y": 24050,
+   "w": 1440,
+   "h": 900,
+   "title": "Connexion, identifiants refusés",
+   "expand": "fill"
+  },
+  "Inscription.dc.html": {
+   "x": 3040,
+   "y": 24050,
+   "w": 1440,
+   "h": 900,
+   "title": "Inscription",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Inscription-erreur.dc.html": {
+   "x": 4560,
+   "y": 24050,
+   "w": 1440,
+   "h": 900,
+   "title": "Inscription, adresse déjà utilisée",
+   "expand": "fill"
+  },
+  "Dialogues-menu-ajouter.dc.html": {
+   "x": 0,
+   "y": 25400,
+   "w": 1440,
+   "h": 960,
+   "title": "Menu Ajouter, autres façons d’ajouter",
+   "expand": "fill"
+  },
+  "Dialogues.dc.html": {
+   "x": 1520,
+   "y": 25400,
+   "w": 1440,
+   "h": 960,
+   "title": "Ajout, coller un lien",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-analyse.dc.html": {
+   "x": 3040,
+   "y": 25400,
+   "w": 1440,
+   "h": 960,
+   "title": "Ajout, analyse en cours",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-lecture-impossible.dc.html": {
+   "x": 4560,
+   "y": 25400,
+   "w": 1440,
+   "h": 960,
+   "title": "Ajout, lecture impossible",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-description.dc.html": {
+   "x": 6080,
+   "y": 25400,
+   "w": 1440,
+   "h": 960,
+   "title": "Ajout, description collée",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-revue.dc.html": {
+   "x": 0,
+   "y": 26800,
+   "w": 1440,
+   "h": 1400,
+   "title": "Ajout, revue et score",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-revue-details.dc.html": {
+   "x": 1520,
+   "y": 26800,
+   "w": 1440,
+   "h": 2100,
+   "title": "Ajout, informations à corriger",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-doublon.dc.html": {
+   "x": 3040,
+   "y": 26800,
+   "w": 1440,
+   "h": 1500,
+   "title": "Ajout, doublon détecté",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-deja-candidate.dc.html": {
+   "x": 4560,
+   "y": 26800,
+   "w": 1440,
+   "h": 1100,
+   "title": "Ajout, déjà candidaté",
+   "expand": "fill"
+  },
+  "Dialogues-ajout-spontanee.dc.html": {
+   "x": 6080,
+   "y": 26800,
+   "w": 1440,
+   "h": 1100,
+   "title": "Candidature spontanée",
+   "expand": "fill"
+  },
+  "Dialogues-import-cv.dc.html": {
+   "x": 0,
+   "y": 29350,
+   "w": 1440,
+   "h": 1500,
+   "title": "Import de CV, lecture réussie",
+   "expand": "fill"
+  },
+  "Dialogues-import-cv-vide.dc.html": {
+   "x": 1520,
+   "y": 29350,
+   "w": 1440,
+   "h": 1500,
+   "title": "Import de CV, rien détecté",
+   "expand": "fill"
+  },
+  "Dialogues-palette.dc.html": {
+   "x": 0,
+   "y": 31300,
+   "w": 1440,
+   "h": 960,
+   "title": "Palette de commandes",
+   "expand": "fill"
+  },
+  "Dialogues-palette-recherche.dc.html": {
+   "x": 1520,
+   "y": 31300,
+   "w": 1440,
+   "h": 960,
+   "title": "Palette, recherche « hel »",
+   "expand": "fill"
+  },
+  "Dialogues-palette-vide.dc.html": {
+   "x": 3040,
+   "y": 31300,
+   "w": 1440,
+   "h": 960,
+   "title": "Palette, aucun résultat",
+   "expand": "fill"
+  },
+  "Dialogues-notifications.dc.html": {
+   "x": 0,
+   "y": 32710,
+   "w": 1440,
+   "h": 960,
+   "title": "Alertes",
+   "expand": "fill"
+  },
+  "Dialogues-notifications-vide.dc.html": {
+   "x": 1520,
+   "y": 32710,
+   "w": 1440,
+   "h": 960,
+   "title": "Alertes, rien à signaler",
+   "expand": "fill"
+  },
+  "Comptes.dc.html": {
+   "x": 0,
+   "y": 34150,
+   "w": 1440,
+   "h": 900,
+   "title": "Mot de passe oublié",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Comptes-mot-de-passe-oublie-envoye.dc.html": {
+   "x": 1520,
+   "y": 34150,
+   "w": 1440,
+   "h": 900,
+   "title": "Mot de passe oublié, lien envoyé",
+   "expand": "fill"
+  },
+  "Comptes-mot-de-passe-oublie-sans-mail.dc.html": {
+   "x": 3040,
+   "y": 34150,
+   "w": 1440,
+   "h": 900,
+   "title": "Mot de passe oublié, envoi non configuré",
+   "expand": "fill"
+  },
+  "Comptes-nouveau-mot-de-passe.dc.html": {
+   "x": 4560,
+   "y": 34150,
+   "w": 1440,
+   "h": 900,
+   "title": "Nouveau mot de passe",
+   "expand": "fill"
+  },
+  "Comptes-nouveau-mot-de-passe-expire.dc.html": {
+   "x": 6080,
+   "y": 34150,
+   "w": 1440,
+   "h": 900,
+   "title": "Nouveau mot de passe, lien expiré",
+   "expand": "fill"
+  },
+  "Comptes-lien-incomplet.dc.html": {
+   "x": 0,
+   "y": 35400,
+   "w": 1440,
+   "h": 900,
+   "title": "Lien incomplet",
+   "expand": "fill"
+  },
+  "Comptes-reprendre-compte.dc.html": {
+   "x": 1520,
+   "y": 35400,
+   "w": 1440,
+   "h": 900,
+   "title": "Reprendre mon compte",
+   "expand": "fill"
+  },
+  "Comptes-verifier-email.dc.html": {
+   "x": 3040,
+   "y": 35400,
+   "w": 1440,
+   "h": 900,
+   "title": "Adresse confirmée",
+   "expand": "fill"
+  },
+  "Comptes-verifier-email-invalide.dc.html": {
+   "x": 4560,
+   "y": 35400,
+   "w": 1440,
+   "h": 900,
+   "title": "Confirmation, lien invalide",
+   "expand": "fill"
+  },
+  "Mobile.dc.html": {
+   "x": 0,
+   "y": 36700,
+   "w": 390,
+   "h": 1750,
+   "title": "Mobile, Accueil",
+   "expand": "fill"
+  },
+  "Mobile-opportunites.dc.html": {
+   "x": 470,
+   "y": 36700,
+   "w": 390,
+   "h": 1500,
+   "title": "Mobile, Opportunités",
+   "expand": "fill"
+  },
+  "Mobile-opportunite.dc.html": {
+   "x": 940,
+   "y": 36700,
+   "w": 390,
+   "h": 2200,
+   "title": "Mobile, Fiche opportunité",
+   "expand": "fill"
+  },
+  "Mobile-calendrier.dc.html": {
+   "x": 1410,
+   "y": 36700,
+   "w": 390,
+   "h": 1350,
+   "title": "Mobile, Calendrier",
+   "expand": "fill"
+  },
+  "Mobile-statistiques.dc.html": {
+   "x": 1880,
+   "y": 36700,
+   "w": 390,
+   "h": 1450,
+   "title": "Mobile, Statistiques",
+   "expand": "fill"
+  },
+  "Mobile-pistes.dc.html": {
+   "x": 2350,
+   "y": 36700,
+   "w": 390,
+   "h": 1450,
+   "title": "Mobile, Pistes",
+   "expand": "fill"
+  },
+  "Mobile-profil.dc.html": {
+   "x": 2820,
+   "y": 36700,
+   "w": 390,
+   "h": 1750,
+   "title": "Mobile, Profil",
+   "expand": "fill"
+  },
+  "Mobile-studio-cv.dc.html": {
+   "x": 3290,
+   "y": 36700,
+   "w": 390,
+   "h": 2400,
+   "title": "Mobile, Studio CV",
+   "expand": "fill"
+  },
+  "Mobile-studio-lettre.dc.html": {
+   "x": 3760,
+   "y": 36700,
+   "w": 390,
+   "h": 1900,
+   "title": "Mobile, Studio lettre",
+   "expand": "fill"
+  },
+  "Mobile-parametres.dc.html": {
+   "x": 0,
+   "y": 39550,
+   "w": 390,
+   "h": 1150,
+   "title": "Mobile, Paramètres",
+   "expand": "fill"
+  },
+  "Mobile-administration.dc.html": {
+   "x": 470,
+   "y": 39550,
+   "w": 390,
+   "h": 1500,
+   "title": "Mobile, Administration",
+   "expand": "fill"
+  },
+  "Mobile-connexion.dc.html": {
+   "x": 940,
+   "y": 39550,
+   "w": 390,
+   "h": 900,
+   "title": "Mobile, Connexion",
+   "expand": "fill"
+  },
+  "Mobile-inscription.dc.html": {
+   "x": 1410,
+   "y": 39550,
+   "w": 390,
+   "h": 900,
+   "title": "Mobile, Inscription",
+   "expand": "fill"
+  },
+  "Mobile-menu-navigation.dc.html": {
+   "x": 1880,
+   "y": 39550,
+   "w": 390,
+   "h": 900,
+   "title": "Mobile, Menu de navigation",
+   "expand": "fill"
+  },
+  "Mobile-menu-ajouter.dc.html": {
+   "x": 2350,
+   "y": 39550,
+   "w": 390,
+   "h": 900,
+   "title": "Mobile, Menu Ajouter",
+   "expand": "fill"
+  },
+  "Mobile-ajout-lien.dc.html": {
+   "x": 2820,
+   "y": 39550,
+   "w": 390,
+   "h": 900,
+   "title": "Mobile, Ajout d'une offre",
+   "expand": "fill"
+  },
+  "Mobile-palette.dc.html": {
+   "x": 3290,
+   "y": 39550,
+   "w": 390,
+   "h": 900,
+   "title": "Mobile, Palette de commandes",
+   "expand": "fill"
+  },
+  "Accueil-debutant.dc.html": {
+   "x": 0,
+   "y": 41470,
+   "w": 1440,
+   "h": 1180,
+   "title": "Accueil, premier jour (rien encore)",
+   "expand": "fill"
+  },
+  "Accueil-menu-reduit.dc.html": {
+   "x": 1520,
+   "y": 41470,
+   "w": 1440,
+   "h": 1180,
+   "title": "Accueil, menu latéral réduit",
+   "expand": "fill"
+  },
+  "Sidebar-reduite.dc.html": {
+   "x": 3040,
+   "y": 41470,
+   "w": 72,
+   "h": 1000,
+   "title": "Barre latérale réduite",
+   "expand": "fill"
+  },
+  "Parcours-inscription.dc.html": {
+   "x": 0,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Inscription",
+   "expand": "fill"
+  },
+  "Bienvenue.dc.html": {
+   "x": 1520,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 1, dépôt du CV (cliquable de bout en bout)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Parcours-cv-analyse.dc.html": {
+   "x": 3040,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 1, analyse en cours",
+   "expand": "fill"
+  },
+  "Parcours-cv-relecture.dc.html": {
+   "x": 4560,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 1, relecture courte",
+   "expand": "fill"
+  },
+  "Parcours-cv-sans-cv.dc.html": {
+   "x": 6080,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 1, sans CV",
+   "expand": "fill"
+  },
+  "Parcours-ia-choix.dc.html": {
+   "x": 7600,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 2, fournisseur recommandé et guide",
+   "expand": "fill"
+  },
+  "Parcours-ia-valide.dc.html": {
+   "x": 9120,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 2, clé valide",
+   "expand": "fill"
+  },
+  "Parcours-ia-invalide.dc.html": {
+   "x": 10640,
+   "y": 43070,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 2, clé refusée",
+   "expand": "fill"
+  },
+  "Parcours-offre-score.dc.html": {
+   "x": 0,
+   "y": 44390,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 3, offre analysée avec son score",
+   "expand": "fill"
+  },
+  "Parcours-generation.dc.html": {
+   "x": 1520,
+   "y": 44390,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 4, génération en cours",
+   "expand": "fill"
+  },
+  "Parcours-reussite.dc.html": {
+   "x": 3040,
+   "y": 44390,
+   "w": 1440,
+   "h": 900,
+   "title": "Étape 4, candidature prête",
+   "expand": "fill"
+  },
+  "Parcours-accueil.dc.html": {
+   "x": 4560,
+   "y": 44390,
+   "w": 1440,
+   "h": 900,
+   "title": "Accueil, parcours en cours (checklist)",
+   "expand": "fill"
+  },
+  "Parcours-mobile-ia.dc.html": {
+   "x": 6080,
+   "y": 44390,
+   "w": 390,
+   "h": 1060,
+   "title": "Mobile, étape 2"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Opportunites.dc.html",
+  "Opportunites-filtre.dc.html",
+  "Opportunites-vide.dc.html",
+  "Sidebar.dc.html",
+  "Topbar.dc.html",
+  "Themes.dc.html",
+  "Opportunite.dc.html",
+  "Opportunite-sans-score.dc.html",
+  "Opportunite-sans-documents.dc.html",
+  "Opportunite-informations.dc.html",
+  "Opportunite-statut.dc.html",
+  "Opportunite-suppression.dc.html",
+  "Calendrier.dc.html",
+  "Calendrier-export.dc.html",
+  "Calendrier-mois-vide.dc.html",
+  "Statistiques.dc.html",
+  "Statistiques-sans-reponse.dc.html",
+  "Statistiques-vide.dc.html",
+  "Pistes.dc.html",
+  "Pistes-spontanees.dc.html",
+  "Pistes-vide.dc.html",
+  "StudioCv.dc.html",
+  "StudioCv-edition.dc.html",
+  "StudioCv-vide.dc.html",
+  "StudioCv-sans-ia.dc.html",
+  "StudioLettre.dc.html",
+  "StudioLettre-vide.dc.html",
+  "StudioLettre-sans-ia.dc.html",
+  "Profil.dc.html",
+  "Profil-parcours.dc.html",
+  "Profil-competences.dc.html",
+  "Profil-recherche.dc.html",
+  "Profil-debutant.dc.html",
+  "Parametres.dc.html",
+  "Parametres-ia-vide.dc.html",
+  "Parametres-ia-erreur.dc.html",
+  "Parametres-apparence.dc.html",
+  "Parametres-donnees.dc.html",
+  "Parametres-donnees-vide.dc.html",
+  "Administration.dc.html",
+  "Administration-suspendus.dc.html",
+  "Administration-corbeille.dc.html",
+  "Administration-menu.dc.html",
+  "Administration-vide.dc.html",
+  "Connexion.dc.html",
+  "Connexion-erreur.dc.html",
+  "Inscription.dc.html",
+  "Inscription-erreur.dc.html",
+  "Dialogues-menu-ajouter.dc.html",
+  "Dialogues.dc.html",
+  "Dialogues-ajout-analyse.dc.html",
+  "Dialogues-ajout-lecture-impossible.dc.html",
+  "Dialogues-ajout-description.dc.html",
+  "Dialogues-ajout-revue.dc.html",
+  "Dialogues-ajout-revue-details.dc.html",
+  "Dialogues-ajout-doublon.dc.html",
+  "Dialogues-ajout-deja-candidate.dc.html",
+  "Dialogues-ajout-spontanee.dc.html",
+  "Dialogues-import-cv.dc.html",
+  "Dialogues-import-cv-vide.dc.html",
+  "Dialogues-palette.dc.html",
+  "Dialogues-palette-recherche.dc.html",
+  "Dialogues-palette-vide.dc.html",
+  "Dialogues-notifications.dc.html",
+  "Dialogues-notifications-vide.dc.html",
+  "Comptes.dc.html",
+  "Comptes-mot-de-passe-oublie-envoye.dc.html",
+  "Comptes-mot-de-passe-oublie-sans-mail.dc.html",
+  "Comptes-nouveau-mot-de-passe.dc.html",
+  "Comptes-nouveau-mot-de-passe-expire.dc.html",
+  "Comptes-lien-incomplet.dc.html",
+  "Comptes-reprendre-compte.dc.html",
+  "Comptes-verifier-email.dc.html",
+  "Comptes-verifier-email-invalide.dc.html",
+  "Mobile.dc.html",
+  "Mobile-opportunites.dc.html",
+  "Mobile-opportunite.dc.html",
+  "Mobile-calendrier.dc.html",
+  "Mobile-statistiques.dc.html",
+  "Mobile-pistes.dc.html",
+  "Mobile-profil.dc.html",
+  "Mobile-studio-cv.dc.html",
+  "Mobile-studio-lettre.dc.html",
+  "Mobile-parametres.dc.html",
+  "Mobile-administration.dc.html",
+  "Mobile-connexion.dc.html",
+  "Mobile-inscription.dc.html",
+  "Mobile-menu-navigation.dc.html",
+  "Mobile-menu-ajouter.dc.html",
+  "Mobile-ajout-lien.dc.html",
+  "Mobile-palette.dc.html",
+  "Accueil-debutant.dc.html",
+  "Accueil-menu-reduit.dc.html",
+  "Sidebar-reduite.dc.html",
+  "Parcours-inscription.dc.html",
+  "Bienvenue.dc.html",
+  "Parcours-cv-analyse.dc.html",
+  "Parcours-cv-relecture.dc.html",
+  "Parcours-cv-sans-cv.dc.html",
+  "Parcours-ia-choix.dc.html",
+  "Parcours-ia-valide.dc.html",
+  "Parcours-ia-invalide.dc.html",
+  "Parcours-offre-score.dc.html",
+  "Parcours-generation.dc.html",
+  "Parcours-reussite.dc.html",
+  "Parcours-accueil.dc.html",
+  "Parcours-mobile-ia.dc.html"
+ ],
+ "notes": {
+  "titreAccueil": {
+   "x": 0,
+   "y": -300,
+   "text": "Accueil",
+   "kind": "title1",
+   "maxW": 1440
+  },
+  "titreOpportunites": {
+   "x": 0,
+   "y": 1300,
+   "text": "Opportunités",
+   "kind": "title1",
+   "maxW": 4480
+  },
+  "titreComposants": {
+   "x": 0,
+   "y": 2650,
+   "text": "Composants partagés et thèmes",
+   "kind": "title1",
+   "maxW": 3040
+  },
+  "aVenir": {
+   "x": -600,
+   "y": 0,
+   "w": 440,
+   "size": "m",
+   "fill": "orange",
+   "text": "À venir, une rangée par écran avec ses états, en thème clair (le sombre et les palettes sont sur le plan Thèmes) :\n\n1. Fiche opportunité\n2. Calendrier, Statistiques, Pistes\n3. Studio CV, Studio lettre, Profil\n4. Paramètres, Administration, Connexion, Inscription\n5. Dialogues : ajout d'offre, import de CV, palette de commandes\n6. Versions mobiles (390 px)\n\nDonnées fictives : Claire Dupont, 12 candidatures."
+  },
+  "titreFiche": {
+   "x": 0,
+   "y": 4600,
+   "text": "Fiche opportunité",
+   "kind": "title1",
+   "maxW": 9040
+  },
+  "titreCalendrier": {
+   "x": 0,
+   "y": 9000,
+   "text": "Calendrier",
+   "kind": "title1",
+   "maxW": 4480
+  },
+  "titreStatistiques": {
+   "x": 0,
+   "y": 10350,
+   "text": "Statistiques",
+   "kind": "title1",
+   "maxW": 4480
+  },
+  "titrePistes": {
+   "x": 0,
+   "y": 11700,
+   "text": "Pistes",
+   "kind": "title1",
+   "maxW": 4480
+  },
+  "titreStudioCv": {
+   "x": 0,
+   "y": 13150,
+   "text": "Studio CV",
+   "kind": "title1",
+   "maxW": 7600
+  },
+  "titreStudioLettre": {
+   "x": 0,
+   "y": 15700,
+   "text": "Studio lettre",
+   "kind": "title1",
+   "maxW": 7600
+  },
+  "titreProfil": {
+   "x": 0,
+   "y": 17350,
+   "text": "Profil",
+   "kind": "title1",
+   "maxW": 7600
+  },
+  "titreParametres": {
+   "x": 0,
+   "y": 20100,
+   "text": "Paramètres",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreAdministration": {
+   "x": 0,
+   "y": 21800,
+   "text": "Administration",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreAuth": {
+   "x": 0,
+   "y": 23750,
+   "text": "Connexion et inscription",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreAjout": {
+   "x": 0,
+   "y": 25100,
+   "text": "Ajout d’une opportunité : menu, lien, analyse, description",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreAjoutRevue": {
+   "x": 0,
+   "y": 26500,
+   "text": "Ajout d’une opportunité : revue, doublon, déjà candidaté, spontanée",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreImportCv": {
+   "x": 0,
+   "y": 29050,
+   "text": "Import de CV",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titrePalette": {
+   "x": 0,
+   "y": 31000,
+   "text": "Palette de commandes",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreAlertes": {
+   "x": 0,
+   "y": 32410,
+   "text": "Alertes",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreComptes1": {
+   "x": 0,
+   "y": 33850,
+   "text": "Mot de passe oublié et nouveau mot de passe",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreComptes2": {
+   "x": 0,
+   "y": 35100,
+   "text": "Lien incomplet, reprise de compte, confirmation d’adresse",
+   "kind": "title1",
+   "maxW": 9000
+  },
+  "titreMobile1": {
+   "x": 0,
+   "y": 36400,
+   "text": "Mobile (390 px) : accueil, suivi, documents et profil",
+   "kind": "title1",
+   "maxW": 4200
+  },
+  "titreMobile2": {
+   "x": 0,
+   "y": 39250,
+   "text": "Mobile (390 px) : réglages, comptes, menus et recherche",
+   "kind": "title1",
+   "maxW": 4200
+  },
+  "titreAccueilEtats": {
+   "x": 0,
+   "y": 41170,
+   "text": "Accueil, états complémentaires",
+   "kind": "title1",
+   "maxW": 3112
+  },
+  "titreParcoursA": {
+   "x": 0,
+   "y": 42770,
+   "text": "Parcours d'arrivée, proposition à valider : le dossier se remplit",
+   "kind": "title1",
+   "maxW": 12080
+  },
+  "titreParcoursB": {
+   "x": 0,
+   "y": 44090,
+   "text": "Parcours d'arrivée : première offre, candidature, accueil, mobile",
+   "kind": "title1",
+   "maxW": 6470
+  },
+  "questionsParcours": {
+   "x": -600,
+   "y": 43070,
+   "w": 440,
+   "size": "m",
+   "fill": "orange",
+   "text": "Parcours d'arrivée, version 2 : à valider avant de coder (phase 3 du plan).\n\nL'idée : un dossier de candidature qui se remplit à vue. Ses 4 intercalaires sont le seul indicateur d'étapes. Plume, l'assistant IA, dort tant qu'il n'y a pas de clé. Le plan « Étape 1 » se joue en entier avec Play.\n\nDécidé :\n2. Pas de quota d'IA offert : on reste en clé personnelle.\n3. Documents en français par défaut, anglais possible. Défaut réglable dans les paramètres, langue modifiable à la création de chaque document.\n4. Tout compte à qui il manque une étape garde le dossier à compléter sur l'accueil.\n\nReste ouverte :\n1. Bouton « Essayer avec une offre d'exemple » à l'étape Offre, pour qui n'a pas encore d'offre en tête ? Il montre le score et la lettre tout de suite, mais laisse une candidature fictive (marquée « exemple ») dans la liste."
+  }
+ },
+ "designSystems": []
+}
