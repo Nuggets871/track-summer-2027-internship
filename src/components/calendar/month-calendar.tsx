@@ -139,8 +139,10 @@ export function MonthCalendar({ events }: { events: CalendarEventDto[] }) {
         <div className="mt-3 sm:mt-4">
           <div className="grid grid-cols-7 pb-1">
             {WEEKDAYS.map((label) => (
-              <div key={label} className="text-center text-[11px] font-medium text-subtle-foreground">
-                {label}
+              // From `sm`, a cell stacks its day number at the top left, so the
+              // label shares that 22px box instead of floating above the middle.
+              <div key={label} className="flex justify-center sm:justify-start sm:px-1.5">
+                <span className="text-center text-[11px] font-medium text-subtle-foreground sm:w-[22px]">{label}</span>
               </div>
             ))}
           </div>
