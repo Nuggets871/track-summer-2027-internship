@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Statistiques</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--border:oklch(0.91 0.018 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t .figure{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.t .figure-icon{display:flex;width:36px;height:36px;flex-shrink:0;align-items:center;justify-content:center;border-radius:12px;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .figure-value{margin:0;font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.t .figure-label{margin:4px 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;color:var(--muted-foreground)}
+.t .figure-hint{margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;color:var(--subtle-foreground)}
+.t .section{display:flex;min-width:0;flex-direction:column;gap:8px}
+.t .section-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:0 2px}
+.t .section-title{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.t .section-title svg{color:var(--muted-foreground)}
+.t .section-count{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted-foreground)}
+.t .section-desc{margin:0;font-size:12px;color:var(--muted-foreground)}
+.t .section-box{overflow:hidden;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,0.03)}
+.t .empty-sm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 16px;text-align:center}
+.t .icon-circle{margin-bottom:4px;display:flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:999px;background:var(--surface-muted);color:var(--muted-foreground)}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh; box-sizing: border-box">
+<dc-import name="Sidebar" active="stats" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; flex-direction: column; gap: 20px; padding: 32px; box-sizing: border-box">
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 20px; font-weight: 600">Statistiques</h1>
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed var(--border); border-radius: 16px; padding: 56px 0; text-align: center">
+<div class="icon-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16 M18 17V9 M13 17V5 M8 17v-3"></path></svg></div>
+<p style="margin: 0; font-size: 14px; font-weight: 500">Pas encore de candidature</p>
+<p style="margin: 0; max-width: 384px; font-size: 14px; color: var(--muted-foreground)">Dès que tu ajoutes une opportunité et lui donnes un statut, tes taux de réponse et tes délais apparaissent ici.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{hasData}}" hint-placeholder-val="{{ true }}">
+<div>
+<h1 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--primary)"><path d="M3 3v16a2 2 0 0 0 2 2h16 M18 17V9 M13 17V5 M8 17v-3"></path></svg>Statistiques</h1>
+<p style="margin: 0; font-size: 14px; color: var(--muted-foreground)">Ce qui part, ce qui revient, et par quel canal. Sur tes seules candidatures.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div class="figure">
+<span class="figure-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16 M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"></path></svg></span>
+<div style="min-width: 0"><p class="figure-value">{{s.sent}}</p><p class="figure-label">Envoyées</p><p class="figure-hint">{{s.sentHint}}</p></div>
+</div>
+<div class="figure">
+<span class="figure-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg></span>
+<div style="min-width: 0"><p class="figure-value">{{s.rate}}</p><p class="figure-label">Réponses</p><p class="figure-hint">{{s.rateHint}}</p></div>
+</div>
+<div class="figure">
+<span class="figure-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 6v6l4 2"></path></svg></span>
+<div style="min-width: 0"><p class="figure-value">{{s.delay}}</p><p class="figure-label">Délai de réponse</p><p class="figure-hint">{{s.delayHint}}</p></div>
+</div>
+<div class="figure">
+<span class="figure-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-1.21 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98 1.21 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg></span>
+<div style="min-width: 0"><p class="figure-value">{{s.offers}}</p><p class="figure-label">Offres</p><p class="figure-hint">{{s.offersHint}}</p></div>
+</div>
+</div>
+
+<section class="section">
+<div class="section-head">
+<h2 class="section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Par canal<span class="section-count">{{channelCount}}</span></h2>
+<p class="section-desc">Où tu trouves les offres, et ce que ça donne.</p>
+</div>
+<div class="section-box">
+<sc-if value="{{noChannels}}" hint-placeholder-val="{{ false }}">
+<div class="empty-sm" style="border: 0">
+<div class="icon-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg></div>
+<p style="margin: 0; font-size: 14px; font-weight: 500">Aucune candidature envoyée</p>
+<p style="margin: 0; max-width: 384px; font-size: 14px; color: var(--muted-foreground)">Les canaux apparaissent dès la première candidature au statut « Envoyée ».</p>
+</div>
+</sc-if>
+<sc-if value="{{hasChannels}}" hint-placeholder-val="{{ true }}">
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{channels}}" as="row" hint-placeholder-count="4">
+<li style="display: flex; flex-direction: column; gap: 6px; border-top: {{row.divider}}; padding: 10px 16px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 13px">
+<span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500">{{row.source}}</span>
+<span style="flex-shrink: 0; font-variant-numeric: tabular-nums; color: var(--muted-foreground)">{{row.text}} · <span style="font-weight: 600; color: var(--foreground)">{{row.rate}}</span></span>
+</div>
+<div aria-hidden="true" style="height: 6px; width: 100%; overflow: hidden; border-radius: 999px; background: var(--surface-muted)"><div style="height: 100%; border-radius: 999px; width: {{row.width}}%; background: {{row.color}}"></div></div>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</div>
+</section>
+
+<section class="section">
+<div class="section-head">
+<h2 class="section-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-1.21 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98 1.21 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg>Entreprises qui répondent<span class="section-count">{{companyCount}}</span></h2>
+<p class="section-desc">Là où ton profil est déjà lu.</p>
+</div>
+<div class="section-box">
+<sc-if value="{{noCompanies}}" hint-placeholder-val="{{ false }}">
+<div class="empty-sm">
+<div class="icon-circle"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6 M18 9h1.5a2.5 2.5 0 0 0 0-5H18 M4 22h16 M10 14.66V17c0 .55-.47.98-1.21 1.21C7.85 18.75 7 20.24 7 22 M14 14.66V17c0 .55.47.98 1.21 1.21C16.15 18.75 17 20.24 17 22 M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg></div>
+<p style="margin: 0; font-size: 14px; font-weight: 500">Pas encore de réponse</p>
+<p style="margin: 0; max-width: 384px; font-size: 14px; color: var(--muted-foreground)">Quand une candidature passe à Entretien, Offre ou Refus, l'entreprise apparaît ici.</p>
+</div>
+</sc-if>
+<sc-if value="{{hasCompanies}}" hint-placeholder-val="{{ true }}">
+<ul style="margin: 0; padding: 0; list-style: none">
+<sc-for list="{{companies}}" as="row" hint-placeholder-count="4">
+<li style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: {{row.divider}}; padding: 10px 16px; font-size: 13px">
+<span style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 500">{{row.company}}</span>
+<span style="flex-shrink: 0; font-variant-numeric: tabular-nums; color: var(--muted-foreground)">{{row.text}}</span>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</div>
+</section>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["complet","vide","sans-reponse"],"default":"complet"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'complet';
+    const isEmpty = variant === 'vide';
+    const noReply = variant === 'sans-reponse';
+    // Complet : les 12 candidatures de Claire Dupont, dont 7 envoyées et 4 réponses.
+    const s = noReply
+      ? { sent: '3', sentHint: '5 suivies au total', rate: '0 %', rateHint: '0 sur 3 envoyées', delay: '·', delayHint: 'Pas encore de recul', offers: '0', offersHint: '0 refus' }
+      : { sent: '7', sentHint: '12 suivies au total', rate: '57 %', rateHint: '4 sur 7 envoyées', delay: '9 j', delayHint: '3 sur 4 sous 2 semaines', offers: '1', offersHint: '1 refus' };
+    const rows = noReply ? [] : [
+      ['LinkedIn', 3, 2, 67], ['Site entreprise', 2, 1, 50], ['Candidature spontanée', 1, 1, 100], ['Non renseignée', 1, 0, 0],
+    ];
+    const noChannelRows = noReply ? [['Non renseignée', 3, 0, 0]] : rows;
+    const channels = noChannelRows.map(([source, sent, responses, rate], index) => ({
+      source, rate: rate + ' %', width: rate, color: rate >= 25 ? 'var(--success)' : 'var(--primary)',
+      text: sent + ' envoyée' + (sent > 1 ? 's' : '') + ' · ' + responses + ' réponse' + (responses > 1 ? 's' : ''),
+      divider: index ? '1px solid var(--border)' : '0',
+    }));
+    const companies = noReply ? [] : [['Helio Énergie', 1, 1], ['Fintech Azur', 1, 1], ['Datacraft', 1, 1], ['Studio Pixelle', 1, 1]].map(([company, responses, sent], index) => ({
+      company, text: responses + ' réponse' + (responses > 1 ? 's' : '') + ' sur ' + sent, divider: index ? '1px solid var(--border)' : '0',
+    }));
+    return {
+      isEmpty, hasData: !isEmpty, s,
+      channels, hasChannels: channels.length > 0, noChannels: channels.length === 0, channelCount: channels.length,
+      companies, hasCompanies: companies.length > 0, noCompanies: companies.length === 0, companyCount: companies.length,
+    };
+  }
+}
+</script>
+</body>
+</html>
