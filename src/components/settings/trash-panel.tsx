@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { RotateCcw, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { restoreApplication, purgeApplication, purgeTrash } from "@/lib/actions/applications";
 
 export type TrashedApplication = {
@@ -18,6 +19,7 @@ export type TrashedApplication = {
 export function TrashPanel({ items }: { items: TrashedApplication[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const { confirm, confirmDialog } = useConfirm();
 
   if (items.length === 0) return null;
 
@@ -49,8 +51,8 @@ export function TrashPanel({ items }: { items: TrashedApplication[] }) {
             size="sm"
             variant="destructive"
             disabled={pending}
-            onClick={() => {
-              if (!confirm("Vider la corbeille ? Cette action est irréversible.")) return;
+            onClick={async () => {
+              if (!(await confirm({ message: "Vider la corbeille ? Cette action est irréversible.", confirmLabel: "Vider la corbeille" }))) return;
               startTransition(async () => {
                 await purgeTrash();
                 toast.success("Corbeille vidée");
@@ -62,6 +64,7 @@ export function TrashPanel({ items }: { items: TrashedApplication[] }) {
           </Button>
         </div>
       </CardContent>
+      {confirmDialog}
     </Card>
   );
 }
