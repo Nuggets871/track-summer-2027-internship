@@ -2,19 +2,11 @@ import type { AppProfile } from "@/lib/data/profile";
 import type { CvContent, CvEntry, CvSection } from "@/lib/cv-content";
 import { LANGUAGE_LEVELS, labelFor } from "@/lib/constants";
 import { emptyCvContent } from "@/lib/cv-content";
+import { languageCertificationsText } from "@/lib/language-certifications";
 
 // Deterministic fallback used when no AI key is configured: it turns the
 // structured profile into a plain, correct CV - never a blank page. It is also
 // the safety net if the AI call fails (see generateCvForApplication).
-
-function toBullets(description: string | null): string[] {
-  if (!description) return [];
-  return description
-    .replace(/\r\n/g, "\n")
-    .split(/\n+/)
-    .map((line) => line.replace(/^[-•\s]+/, "").trim())
-    .filter(Boolean);
-}
 
 function dateRange(startDate: string | null, endDate: string | null, isCurrentLabel: string): string | null {
   const start = startDate?.trim() || null;
@@ -36,7 +28,7 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
       id: `s${sections.length}e${index}`,
       heading: [experience.title, experience.company].filter(Boolean).join(" - "),
       meta: dateRange(experience.startDate, experience.endDate, en ? "Present" : "Aujourd'hui"),
-      bullets: toBullets(experience.description),
+      bullets: experience.missions,
       tags: [],
     }));
     sections.push({ id: `s${sections.length}`, title: en ? "Professional experience" : "Expérience professionnelle", entries });
@@ -48,7 +40,7 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
       id: `s${sectionIndex}e${index}`,
       heading: [education.degree, education.institution].filter(Boolean).join(" - "),
       meta: dateRange(education.startDate, education.endDate, en ? "Present" : "Aujourd'hui"),
-      bullets: toBullets(education.description),
+      bullets: education.highlights,
       tags: [],
     }));
     sections.push({ id: `s${sectionIndex}`, title: en ? "Education" : "Formation", entries });
@@ -58,12 +50,12 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
     const sectionIndex = sections.length;
     const entries: CvEntry[] = profile.projects.map((project, index) => ({
       id: `s${sectionIndex}e${index}`,
-      heading: project.name,
-      meta: project.url ?? project.repositoryUrl ?? null,
-      bullets: toBullets(project.description),
+      heading: [project.name, project.organization].filter(Boolean).join(" - "),
+      meta: dateRange(project.startDate, project.endDate, en ? "Present" : "Aujourd'hui") ?? project.url ?? project.repositoryUrl ?? null,
+      bullets: project.highlights,
       tags: project.technologies,
     }));
-    sections.push({ id: `s${sectionIndex}`, title: en ? "Projects" : "Projets", entries });
+    sections.push({ id: `s${sectionIndex}`, title: en ? "Projects and activities" : "Projets et engagements", entries });
   }
 
   if (profile.skills.length > 0) {
@@ -85,7 +77,10 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
           id: `s${sectionIndex}e0`,
           heading: "",
           meta: null,
-          bullets: profile.languages.map((language) => `${language.language} · ${labelFor(LANGUAGE_LEVELS, language.level)}`),
+          bullets: profile.languages.map((language) => {
+            const certifications = languageCertificationsText(language);
+            return `${language.language} · ${labelFor(LANGUAGE_LEVELS, language.level)}${certifications ? ` (${certifications})` : ""}`;
+          }),
           tags: [],
         },
       ],

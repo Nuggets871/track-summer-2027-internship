@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { safeJsonParse } from "@/lib/utils";
 import type { ProfileForMatching, ProfileLanguage } from "@/lib/job-matching";
+import { readEducations, readExperiences, readProjects, type ProfileEducation, type ProfileExperience, type ProfileProject } from "@/lib/profile-entries";
 import { requireUser } from "@/lib/auth/dal";
 
 /**
@@ -13,29 +14,7 @@ export async function getCurrentUserRow() {
   return prisma.user.findUniqueOrThrow({ where: { id } });
 }
 
-export type ProfileExperience = {
-  title: string;
-  company: string;
-  startDate: string | null;
-  endDate: string | null;
-  description: string | null;
-};
-
-export type ProfileEducation = {
-  institution: string;
-  degree: string;
-  startDate: string | null;
-  endDate: string | null;
-  description: string | null;
-};
-
-export type ProfileProject = {
-  name: string;
-  description: string;
-  technologies: string[];
-  url: string | null;
-  repositoryUrl: string | null;
-};
+export type { ProfileEducation, ProfileExperience, ProfileProject } from "@/lib/profile-entries";
 
 export type AppProfile = ProfileForMatching & {
   id: string;
@@ -96,9 +75,9 @@ export async function getProfile(): Promise<AppProfile> {
     fieldOfStudy: row.fieldOfStudy,
     graduationYear: row.graduationYear,
     yearsOfExperience: row.yearsOfExperience,
-    experiences: safeJsonParse<ProfileExperience[]>(row.experiences, []),
-    educationHistory: safeJsonParse<ProfileEducation[]>(row.educationHistory, []),
-    projects: safeJsonParse<ProfileProject[]>(row.projects, []),
+    experiences: readExperiences(row.experiences),
+    educationHistory: readEducations(row.educationHistory),
+    projects: readProjects(row.projects),
     skills: safeJsonParse<string[]>(row.skills, []),
     languages: safeJsonParse<ProfileLanguage[]>(row.languages, []),
     workAuthorization: row.workAuthorization,

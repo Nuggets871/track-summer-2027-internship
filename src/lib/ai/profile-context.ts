@@ -1,4 +1,5 @@
 import type { AppProfile } from "@/lib/data/profile";
+import { languageCertificationsText } from "@/lib/language-certifications";
 
 type ContextOptions = { includeContact?: boolean; includeCv?: boolean };
 
@@ -13,7 +14,7 @@ export function buildProfileContext(profile: AppProfile, options: ContextOptions
     `Formation principale : ${profile.educationLevel ?? "non renseignée"}${profile.fieldOfStudy ? ` · ${profile.fieldOfStudy}` : ""}${profile.graduationYear ? ` · diplôme prévu en ${profile.graduationYear}` : ""}`,
     `Expérience professionnelle déclarée : ${profile.yearsOfExperience} an(s)`,
     `Compétences : ${profile.skills.join(", ") || "non renseignées"}`,
-    `Langues : ${profile.languages.map((language) => `${language.language} (${language.level}${"detail" in language && language.detail ? `, ${language.detail}` : ""})`).join(", ") || "non renseignées"}`,
+    `Langues : ${profile.languages.map((language) => `${language.language} (${[language.level, language.detail, languageCertificationsText(language)].filter(Boolean).join(", ")})`).join(", ") || "non renseignées"}`,
     `Disponibilité stricte : ${profile.availabilityStart?.toISOString().slice(0, 10) ?? "début non renseigné"} → ${profile.availabilityEnd?.toISOString().slice(0, 10) ?? "fin non renseignée"}; durée ${profile.minDurationWeeks ?? "min non renseigné"}${profile.maxDurationWeeks ? ` à ${profile.maxDurationWeeks}` : "+"} semaines.`,
     `Notes de disponibilité : ${profile.availabilityNote ?? "aucune"}`,
     `Droit au travail / visa : ${profile.workAuthorization ?? "non renseigné"}`,
@@ -31,12 +32,16 @@ export function buildProfileContext(profile: AppProfile, options: ContextOptions
     `Portfolio : ${profile.portfolioUrl ?? "non renseigné"}`,
   );
 
+  // Each entry lists every mission the person wrote, one per line: it is a
+  // catalogue to choose from for the offer, not a text to copy whole.
+  const items = (list: string[], none: string) => (list.length ? list.map((item) => `  • ${item}`) : [`  ${none}`]);
+
   lines.push("", "EXPÉRIENCES PROFESSIONNELLES");
   if (profile.experiences.length === 0) lines.push("Aucune expérience renseignée.");
   for (const experience of profile.experiences) {
     lines.push(
       `- ${experience.title} · ${experience.company} (${experience.startDate ?? "date inconnue"} → ${experience.endDate ?? "présent"})`,
-      `  ${experience.description ?? "Description non renseignée."}`,
+      ...items(experience.missions, "Missions non renseignées."),
     );
   }
 
@@ -45,16 +50,17 @@ export function buildProfileContext(profile: AppProfile, options: ContextOptions
   for (const education of profile.educationHistory) {
     lines.push(
       `- ${education.degree} · ${education.institution} (${education.startDate ?? "date inconnue"} → ${education.endDate ?? "date inconnue"})`,
-      `  ${education.description ?? "Description non renseignée."}`,
+      ...items(education.highlights, "Détails non renseignés."),
     );
   }
 
-  lines.push("", "PROJETS");
-  if (profile.projects.length === 0) lines.push("Aucun projet renseigné.");
+  lines.push("", "EXPÉRIENCES PERSONNELLES (projets, associatif, bénévolat)");
+  if (profile.projects.length === 0) lines.push("Aucune expérience personnelle renseignée.");
   for (const project of profile.projects) {
+    const dates = project.startDate || project.endDate ? ` (${project.startDate ?? "date inconnue"} → ${project.endDate ?? "présent"})` : "";
     lines.push(
-      `- ${project.name} · technologies : ${project.technologies.join(", ") || "non renseignées"}`,
-      `  ${project.description}`,
+      `- ${project.name}${project.organization ? ` · ${project.organization}` : ""}${dates} · technologies : ${project.technologies.join(", ") || "non renseignées"}`,
+      ...items(project.highlights, "Détails non renseignés."),
       ...(project.url ? [`  Démo : ${project.url}`] : []),
       ...(project.repositoryUrl ? [`  Dépôt : ${project.repositoryUrl}`] : []),
     );
