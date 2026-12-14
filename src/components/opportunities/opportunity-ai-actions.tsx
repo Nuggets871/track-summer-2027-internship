@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody } from "@/
 import { Badge } from "@/components/ui/badge";
 import { improveCvForApplication, generateInterviewPrepForApplication } from "@/lib/actions/ai-actions";
 import type { CvOptimizationResult } from "@/lib/ai/prompts/cv-optimization";
+import { Hint } from "@/components/ui/tooltip";
 
 export function OpportunityAiActions({
   applicationId,
@@ -48,11 +49,13 @@ export function OpportunityAiActions({
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex flex-wrap gap-2">
+          <Hint label={!hasCv && "Ajoute un CV dans ton profil d'abord"}>
+          {/* A disabled button gets no pointer events: the span carries the hover. */}
+          <span className="inline-flex">
           <Button
             size="sm"
             variant="outline"
             disabled={pending || !hasCv}
-            title={!hasCv ? "Ajoute un CV dans ton profil d'abord" : undefined}
             onClick={() =>
               requireAi(() =>
                 startTransition(async () => {
@@ -69,6 +72,8 @@ export function OpportunityAiActions({
           >
             <FileSearch className="size-3.5" /> Améliorer mon CV pour ce poste
           </Button>
+          </span>
+          </Hint>
           {statusKey === "INTERVIEW" && <Button
             size="sm"
             variant="outline"

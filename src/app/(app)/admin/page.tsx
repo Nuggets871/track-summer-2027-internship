@@ -18,6 +18,7 @@ import { SectionList } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AccountRow } from "@/components/admin/account-row";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 export const metadata = { title: "Administration · Stage Copilot" };
 
@@ -168,13 +169,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
             <div className="flex min-w-0 flex-1 basis-[420px] items-end gap-x-2">
               {signals.weeks.map((week) => (
-                <div key={week.label} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${week.accounts} inscription(s), ${week.applications} candidature(s)`}>
+                <Hint key={week.label} label={`${week.accounts} inscription(s), ${week.applications} candidature(s)`}>
+                <div className="flex min-w-0 flex-1 flex-col items-center gap-1">
                   <div className="flex h-16 w-full items-end justify-center gap-[3px]">
                     <span className="w-2 max-w-2.5 flex-1 rounded-t-sm bg-primary" style={{ height: `${Math.max(2, (week.accounts / maxWeek) * 100)}%` }} />
                     <span className="w-2 max-w-2.5 flex-1 rounded-t-sm bg-accent" style={{ height: `${Math.max(2, (week.applications / maxWeek) * 100)}%` }} />
                   </div>
                   <span className="text-[10px] tabular-nums text-subtle-foreground">{week.label}</span>
                 </div>
+                </Hint>
               ))}
             </div>
             <p className="ml-auto text-[12px] text-muted-foreground sm:max-w-[220px] sm:text-right">

@@ -43,6 +43,7 @@ import {
   verifyAccountEmail,
 } from "@/lib/actions/admin";
 import type { AdminAccount } from "@/lib/data/admin";
+import { Hint } from "@/components/ui/tooltip";
 
 /**
  * The buttons on one account row.
@@ -97,11 +98,13 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
         <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => restoreAccount(account.id))}>
           <RotateCcw className="size-3.5" /> Restaurer
         </Button>
+        <Hint label={title}>
+        {/* A disabled button gets no pointer events: the span carries the hover. */}
+        <span className="inline-flex">
         <Button
           size="sm"
           variant="destructive"
           disabled={pending || !canPurge}
-          title={title}
           onClick={() =>
             run(() => purgeBinAccount(account.id), {
               message: `Effacer définitivement ${account.email} et toutes ses données ?`,
@@ -111,6 +114,8 @@ export function AdminAccountActions({ account, isSelf }: { account: AdminAccount
         >
           <Trash2 className="size-3.5" /> Effacer
         </Button>
+        </span>
+        </Hint>
         {confirmDialog}
       </div>
     );
@@ -310,9 +315,9 @@ export function AccountStateBadge({ state, purgeAt, now }: { state: AdminAccount
   if (state === "bin") {
     const daysLeft = purgeAt ? Math.max(0, Math.ceil((purgeAt.getTime() - now.getTime()) / (24 * 60 * 60 * 1000))) : null;
     return (
-      <Badge variant="warning" title={purgeAt ? `Effacement le ${purgeAt.toLocaleDateString("fr-FR")}` : undefined}>
-        Corbeille{daysLeft !== null ? ` · ${daysLeft} j` : ""}
-      </Badge>
+      <Hint label={purgeAt && `Effacement le ${purgeAt.toLocaleDateString("fr-FR")}`}>
+        <Badge variant="warning">Corbeille{daysLeft !== null ? ` · ${daysLeft} j` : ""}</Badge>
+      </Hint>
     );
   }
   if (state === "suspended") return <Badge variant="danger">Suspendu</Badge>;

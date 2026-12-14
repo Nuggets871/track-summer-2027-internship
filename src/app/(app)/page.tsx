@@ -21,6 +21,7 @@ import { QuickAddButton } from "@/components/home/quick-add-button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionList } from "@/components/ui/page";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 export const metadata = { title: "Accueil" };
 
@@ -139,9 +140,8 @@ export default async function HomePage() {
             />
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
               {progress.streak.week.map((day) => (
+                <Hint key={day.day} label={day.day}>
                 <span
-                  key={day.day}
-                  title={day.day}
                   className={cn(
                     "flex size-6 items-center justify-center rounded-full text-[10px] font-bold",
                     day.active
@@ -153,6 +153,7 @@ export default async function HomePage() {
                 >
                   {day.active ? "✓" : ""}
                 </span>
+                </Hint>
               ))}
               <span className="ml-1 text-[11px] text-muted-foreground">
                 {progress.streak.doneToday ? "Série tenue aujourd'hui" : "Une action aujourd'hui garde la série"}
