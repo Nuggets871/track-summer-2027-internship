@@ -72,6 +72,27 @@ describe("selectRelevantCvContent", () => {
     expect(JSON.stringify(content)).toBe(before);
   });
 
+  it("keeps the missions that name the offer's skills, in the order they were written", () => {
+    const missions = normalizeCvContent({
+      headline: null,
+      summary: null,
+      sections: [
+        {
+          title: "Expérience professionnelle",
+          entries: [
+            {
+              heading: "Stagiaire - Nova",
+              bullets: ["Accueillir les clients", "Automatiser un rapport en Python", "Ranger le stock", "Déployer l'outil avec Docker", "Animer une réunion"],
+              tags: [],
+            },
+          ],
+        },
+      ],
+    });
+    const out = selectRelevantCvContent(missions, { requiredSkills: ["Python", "Docker"] });
+    expect(out.sections[0].entries[0].bullets).toEqual(["Accueillir les clients", "Automatiser un rapport en Python", "Déployer l'outil avec Docker"]);
+  });
+
   it("keeps every skill when the offer has no extracted skills", () => {
     const skills = selectRelevantCvContent(content, { requiredSkills: [] }).sections.find((section) => section.title === "Compétences")!;
     expect(skills.entries.flatMap((entry) => entry.tags)).toHaveLength(9);

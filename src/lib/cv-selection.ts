@@ -108,10 +108,29 @@ function selectEntries(section: CvSection, terms: string[]): CvEntry[] {
     .map(({ entry }) => entry);
 }
 
-function trimEntry(entry: CvEntry): CvEntry {
+/**
+ * Keeps the bullets that name the most offer skills, in their original order.
+ * A profile can list many missions for one job; this is where the ones that do
+ * not serve the offer are left out. With no skill to match, or a tie, the
+ * first ones win, the order the person wrote them in.
+ */
+function selectBullets(bullets: string[], terms: string[]): string[] {
+  if (bullets.length <= MAX_BULLETS_PER_ENTRY) return bullets;
+  return bullets
+    .map((bullet, index) => {
+      const text = normalize(bullet);
+      return { bullet, index, score: terms.filter((term) => containsTerm(text, term)).length };
+    })
+    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .slice(0, MAX_BULLETS_PER_ENTRY)
+    .sort((a, b) => a.index - b.index)
+    .map(({ bullet }) => bullet);
+}
+
+function trimEntry(entry: CvEntry, terms: string[]): CvEntry {
   return {
     ...entry,
-    bullets: entry.bullets.slice(0, MAX_BULLETS_PER_ENTRY),
+    bullets: selectBullets(entry.bullets, terms),
     tags: entry.tags.slice(0, MAX_TAGS_PER_ENTRY),
   };
 }
@@ -137,7 +156,7 @@ export function selectRelevantCvContent(content: CvContent, ctx: CvSelectionCont
   const sections: CvSection[] = [];
   for (const section of content.sections) {
     if (sections.length >= MAX_SECTIONS) break;
-    const capped = selectEntries(section, terms).map(trimEntry);
+    const capped = selectEntries(section, terms).map((entry) => trimEntry(entry, terms));
     const entries = isSkillSection(section.title) ? filterTags(capped, requiredKeys) : capped;
     if (entries.length === 0) continue;
     sections.push({ ...section, entries });
