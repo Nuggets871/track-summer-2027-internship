@@ -17,6 +17,7 @@ import { filterApplications, sortApplications, type ApplicationSortKey } from "@
 import type { ApplicationWithRelations } from "@/lib/data/applications";
 import { cn, formatDate } from "@/lib/utils";
 import { matchLabel } from "@/lib/constants";
+import { Hint } from "@/components/ui/tooltip";
 
 const QUICK_FILTERS = [
   { key: "all", label: "Toutes" },
@@ -295,35 +296,33 @@ export function OpportunitiesTable({
               {filtered.map((o) => (
                 <TableRow key={o.id} className="group">
                   <TableCell>
-                    <Link
-                      href={`/opportunities/${o.id}`}
-                      title={o.company.name}
-                      className="block truncate font-medium text-foreground hover:underline"
-                    >
-                      {o.company.name}
-                    </Link>
+                    <Hint label={o.company.name}>
+                      <Link href={`/opportunities/${o.id}`} className="block truncate font-medium text-foreground hover:underline">
+                        {o.company.name}
+                      </Link>
+                    </Hint>
                   </TableCell>
                   <TableCell>
-                    <Link
-                      href={`/opportunities/${o.id}`}
-                      title={o.title}
-                      className="block truncate text-muted-foreground group-hover:text-foreground"
-                    >
-                      {o.title}
-                    </Link>
+                    <Hint label={o.title}>
+                      <Link href={`/opportunities/${o.id}`} className="block truncate text-muted-foreground group-hover:text-foreground">
+                        {o.title}
+                      </Link>
+                    </Hint>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    <span className="block truncate" title={locationLabel(o) || undefined}>
-                      {locationLabel(o) || "·"}
-                    </span>
+                    <Hint label={locationLabel(o)}>
+                      <span className="block truncate">{locationLabel(o) || "·"}</span>
+                    </Hint>
                   </TableCell>
                   <TableCell>
                     {o.jobAnalysis?.matchScore != null ? (
-                      <span className={`font-semibold tabular-nums ${matchColor(o.jobAnalysis.matchScore)}`} title={matchLabel(o.jobAnalysis.matchScore)}>
-                        {o.jobAnalysis.matchScore}%
-                      </span>
+                      <Hint label={matchLabel(o.jobAnalysis.matchScore)}>
+                        <span className={`font-semibold tabular-nums ${matchColor(o.jobAnalysis.matchScore)}`}>{o.jobAnalysis.matchScore}%</span>
+                      </Hint>
                     ) : (
-                      <span className="text-muted-foreground" title="Non analysée">·</span>
+                      <Hint label="Non analysée">
+                        <span className="text-muted-foreground">·</span>
+                      </Hint>
                     )}
                   </TableCell>
                   <TableCell>
@@ -331,7 +330,7 @@ export function OpportunitiesTable({
                       value={o.statusId}
                       onValueChange={(next) => startTransition(() => updateApplicationStatus(o.id, next))}
                     >
-                      <SelectTrigger className="h-7 w-full min-w-0 px-2 text-xs" title={o.status.label}>
+                      <SelectTrigger className="h-7 w-full min-w-0 px-2 text-xs">
                         <SelectValue className="truncate">
                           <Badge dotColor={o.status.color} variant="outline" className="border-0 p-0">
                             {o.status.label}
@@ -349,13 +348,15 @@ export function OpportunitiesTable({
                       </SelectContent>
                     </Select>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground" title={o.deadline ? formatDate(o.deadline) : undefined}>
-                    {shortDate(o.deadline)}
+                  <TableCell className="whitespace-nowrap text-muted-foreground">
+                    <Hint label={o.deadline && formatDate(o.deadline)}>
+                      <span>{shortDate(o.deadline)}</span>
+                    </Hint>
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    <span className="block truncate" title={o.nextAction || undefined}>
-                      {o.nextAction || "·"}
-                    </span>
+                    <Hint label={o.nextAction}>
+                      <span className="block truncate">{o.nextAction || "·"}</span>
+                    </Hint>
                   </TableCell>
                   <TableCell>
                     <OpportunityDocumentViewer

@@ -7,6 +7,7 @@ import { resolveMode, resolvePalette, THEME_MODES, THEME_PALETTES, DEFAULT_PALET
 import { saveAccountTheme } from "@/lib/actions/theme";
 import { iconColor } from "@/lib/theme-icon";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 /**
  * Pushes a palette onto <html> as `data-theme`, next to the `.dark` class that
@@ -96,12 +97,11 @@ export function ThemePicker({ className }: { className?: string }) {
           {THEME_PALETTES.map((p) => {
             const active = mounted && p.id === palette;
             return (
+              <Hint key={p.id} label={p.mood}>
               <button
-                key={p.id}
                 type="button"
                 onClick={() => choose(p.id)}
                 aria-pressed={active}
-                title={p.mood}
                 className={cn(
                   "group relative flex flex-col items-center gap-1.5 rounded-xl border px-1 py-2 transition-colors",
                   active
@@ -121,6 +121,7 @@ export function ThemePicker({ className }: { className?: string }) {
                 </span>
                 <span className="text-[11px] font-medium leading-none">{p.label}</span>
               </button>
+              </Hint>
             );
           })}
         </div>

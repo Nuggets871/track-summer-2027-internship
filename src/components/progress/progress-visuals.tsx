@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 /**
  * Progress visuals.
@@ -55,12 +56,12 @@ export function GoalRing({
 
 export function StreakFlame({ days, doneToday }: { days: number; doneToday: boolean }) {
   return (
+    <Hint label={doneToday ? "Série tenue aujourd'hui" : "Une action utile aujourd'hui maintient la série"}>
     <div
       className={cn(
         "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-bold tabular-nums",
         days > 0 ? "bg-accent-soft text-accent-foreground" : "bg-surface-muted text-muted-foreground",
       )}
-      title={doneToday ? "Série tenue aujourd'hui" : "Une action utile aujourd'hui maintient la série"}
     >
       <svg viewBox="0 0 24 24" className={cn("size-4", days > 0 && "text-accent")} aria-hidden>
         <path
@@ -71,6 +72,7 @@ export function StreakFlame({ days, doneToday }: { days: number; doneToday: bool
       </svg>
       {days}
     </div>
+    </Hint>
   );
 }
 
@@ -125,7 +127,6 @@ export function BadgeTile({
         earned ? "border-accent/40 bg-accent-soft/40" : "border-border bg-surface-muted/40",
         className,
       )}
-      title={description}
     >
       <div
         className={cn(

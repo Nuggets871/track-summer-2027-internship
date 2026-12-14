@@ -13,6 +13,7 @@ import { updateApplication } from "@/lib/actions/applications";
 import { generateSpontaneousMessage, saveSpontaneousMessage } from "@/lib/actions/ai-actions";
 import type { AppProfile } from "@/lib/data/profile";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 type ApplicationDetail = Application & { company: Company; coverLetter: CoverLetter | null; generatedCv: GeneratedCv | null };
 
@@ -55,9 +56,11 @@ function LinkChip({ label, url, color }: { label: string; url: string; color: Li
 
   return (
     <div className={cn("flex min-w-44 items-center justify-between rounded-lg border p-2 transition-colors", LINK_COLOR_STYLES[color])}>
-      <button type="button" onClick={copy} title={`Copier le lien ${label}`} className="flex flex-1 items-center gap-2 px-1.5 py-1 text-sm font-semibold">
-        {copied ? <Check className="size-5" /> : <LinkBrandIcon brand={color} />} {copied ? "Copié" : label}
-      </button>
+      <Hint label={`Copier le lien ${label}`}>
+        <button type="button" onClick={copy} className="flex flex-1 items-center gap-2 px-1.5 py-1 text-sm font-semibold">
+          {copied ? <Check className="size-5" /> : <LinkBrandIcon brand={color} />} {copied ? "Copié" : label}
+        </button>
+      </Hint>
       <a href={url} target="_blank" rel="noreferrer" aria-label={`Ouvrir ${label}`} className="rounded-md p-1.5 hover:bg-background/40">
         <ExternalLink className="size-4" />
       </a>

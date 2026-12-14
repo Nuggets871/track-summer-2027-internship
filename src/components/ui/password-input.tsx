@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Hint } from "@/components/ui/tooltip";
 
 type PasswordInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, "type"> & {
   /**
@@ -34,12 +35,12 @@ export function PasswordInput({ id, className, withLabel = false, ...props }: Pa
         className={cn(withLabel ? "pr-20" : "pr-10", className)}
         {...props}
       />
+      <Hint label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}>
       <button
         type="button"
         aria-controls={id}
         aria-pressed={visible}
         aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-        title={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
         onClick={() => setVisible((current) => !current)}
         className={cn(
           "absolute top-1/2 flex -translate-y-1/2 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-ring",
@@ -51,6 +52,7 @@ export function PasswordInput({ id, className, withLabel = false, ...props }: Pa
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         {withLabel && <span aria-hidden>{label}</span>}
       </button>
+      </Hint>
     </div>
   );
 }
