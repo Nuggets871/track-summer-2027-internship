@@ -21,9 +21,9 @@ describe("AI profile context harness", () => {
       fieldOfStudy: "Computer Science",
       graduationYear: 2028,
       yearsOfExperience: 2,
-      experiences: [{ title: "Developer", company: "Example", startDate: "2024-08", endDate: null, description: "Built and maintained a SaaS product." }],
-      educationHistory: [{ institution: "Engineering School", degree: "Engineering degree", startDate: "2025-09", endDate: "2028-08", description: "Computer science and networks." }],
-      projects: [{ name: "Grade dashboard", description: "Automates report collection and grade simulation.", technologies: ["Angular", "Node.js", "PostgreSQL"], url: "https://notes.example.com", repositoryUrl: null }],
+      experiences: [{ title: "Developer", company: "Example", startDate: "2024-08", endDate: null, missions: ["Built and maintained a SaaS product.", "Set up the CI pipeline."] }],
+      educationHistory: [{ institution: "Engineering School", degree: "Engineering degree", startDate: "2025-09", endDate: "2028-08", highlights: ["Computer science and networks."] }],
+      projects: [{ name: "Grade dashboard", organization: "Student union", startDate: null, endDate: null, highlights: ["Automates report collection and grade simulation."], technologies: ["Angular", "Node.js", "PostgreSQL"], url: "https://notes.example.com", repositoryUrl: null }],
       skills: ["Angular", "Node.js", "PostgreSQL"],
       languages: [{ language: "English", level: "ADVANCED", detail: "C1 — TOEIC 950/990" }],
       workAuthorization: null,
@@ -38,7 +38,7 @@ describe("AI profile context harness", () => {
     } satisfies AppProfile;
 
     const context = buildProfileContext(profile, { includeContact: true, includeCv: true });
-    for (const expected of ["candidate@example.com", "Computer engineering student", "Built and maintained", "Engineering degree", "Grade dashboard", "TOEIC 950/990", "CV source text"]) {
+    for (const expected of ["candidate@example.com", "Computer engineering student", "  • Built and maintained", "  • Set up the CI pipeline.", "Engineering degree", "Student union", "Grade dashboard", "TOEIC 950/990", "CV source text"]) {
       expect(context).toContain(expected);
     }
   });

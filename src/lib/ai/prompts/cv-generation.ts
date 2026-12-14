@@ -28,6 +28,7 @@ RÈGLES DE CONTENU :
 - "summary" : 2 à 3 phrases maximum, spécifiques à cette offre, sans formule creuse.
 - "sections" : 4 rubriques maximum parmi les classiques (expérience professionnelle, formation, projets, compétences, langues, centres d'intérêt si présents). Ordonne-les par pertinence pour l'offre.
 - Dans chaque section, "entries" : "heading" = intitulé (poste et entreprise séparés par un tiret simple " - ", diplôme et établissement, nom de projet...), "meta" = période et lieu (« Juin 2025 · Paris »), "bullets" = réalisations concrètes, "tags" = technologies/compétences associées (facultatif, tableau vide sinon).
+- Sous chaque expérience, formation ou expérience personnelle, le dossier candidat liste toutes les missions que le candidat a écrites. C'est un catalogue : choisis celles qui servent cette offre et laisse les autres de côté. Préfère ces missions au texte brut du CV quand les deux décrivent la même expérience.
 - Mets en avant les expériences, projets et mots-clés de l'offre RÉELLEMENT présents dans les sources. Reprends les termes de l'offre quand le candidat possède la compétence correspondante.
 
 RÈGLES DE STYLE :

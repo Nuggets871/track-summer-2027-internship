@@ -84,7 +84,7 @@ describe("buildCvFromProfile", () => {
     headline: "Élève ingénieur",
     summary: "Résumé",
     experiences: [
-      { title: "Stagiaire", company: "Acme", startDate: "2025-06", endDate: "2025-08", description: "Ligne une\nLigne deux" },
+      { title: "Stagiaire", company: "Acme", startDate: "2025-06", endDate: "2025-08", missions: ["Ligne une", "Ligne deux"] },
     ],
     educationHistory: [],
     projects: [],

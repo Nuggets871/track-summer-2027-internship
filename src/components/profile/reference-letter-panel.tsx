@@ -101,10 +101,6 @@ export function ReferenceLetterPanel({ hasLetter }: { hasLetter: boolean }) {
       >
         <FileSignature className="size-4 text-primary" />
         Lettre de référence
-        <span
-          className={cn("size-1.5 rounded-full", hasLetter ? "bg-success" : "bg-border-strong")}
-          aria-label={hasLetter ? "Lettre enregistrée" : "Aucune lettre"}
-        />
       </button>
 
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>

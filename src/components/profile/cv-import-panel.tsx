@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, type LucideIcon, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody, DialogFooter } from "@/components/ui/dialog";
+import { Hint } from "@/components/ui/tooltip";
 import { applyCvToProfile, enrichCvWithAI, uploadAndParseCv, type CvParsePreview } from "@/lib/actions/profile";
 import { mergeParsedCvData } from "@/lib/cv-parsed-data";
 
@@ -169,11 +170,11 @@ export function CvButton({
   return (
     <>
       <CvFileInput inputRef={cv.inputRef} onFile={cv.read} />
+      <Hint label={title}>
       <button
         type="button"
         onClick={cv.openFilePicker}
         disabled={cv.pending}
-        title={title}
         className={
           variant === "soft"
             ? "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-soft px-3.5 py-2 text-[12.5px] font-semibold text-primary-soft-foreground transition-colors hover:bg-primary-soft/70 disabled:pointer-events-none disabled:opacity-50"
@@ -183,6 +184,7 @@ export function CvButton({
         {cv.readingName ? <Loader2 className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
         {cv.readingName ? "Lecture..." : label}
       </button>
+      </Hint>
       <CvImportDialog cv={cv} />
     </>
   );

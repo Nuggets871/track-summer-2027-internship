@@ -37,12 +37,7 @@ export default async function ProfilePage({
     // than squeezing the form to nothing.
     <div className="flex h-full min-h-[calc(100dvh-8.5rem)] flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-[28px] font-semibold tracking-tight">Mon profil</h1>
-          <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
-            Ces informations servent au Match Score, aux lettres de motivation et au CV sur mesure. Rien n&apos;est publié.
-          </p>
-        </div>
+        <h1 className="min-w-0 text-[28px] font-semibold tracking-tight">Mon profil</h1>
         <div className="flex flex-wrap items-center gap-2">
           <CvEntryButton hasCv={hasCv(profile)} parsedAt={profile.cvParsedAt} />
           <ReferenceLetterPanel hasLetter={Boolean(profile.coverLetterReference)} />

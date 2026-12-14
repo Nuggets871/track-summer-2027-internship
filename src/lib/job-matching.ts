@@ -28,7 +28,16 @@ export type ScoreResult = {
   factors: ScoreFactor[];
 };
 
-export type ProfileLanguage = { language: string; level: string; detail?: string | null };
+/** A language certificate as the person typed it: "TOEIC" and "945". The
+ * score stays text, since some are levels ("C1", "N2") rather than numbers. */
+export type LanguageCertification = { name: string; score: string };
+
+export type ProfileLanguage = {
+  language: string;
+  level: string;
+  detail?: string | null;
+  certifications?: LanguageCertification[];
+};
 
 export type ProfileForMatching = {
   educationLevel: string | null;

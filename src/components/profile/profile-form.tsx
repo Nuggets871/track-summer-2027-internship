@@ -2,24 +2,30 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CircleCheck, Plus, Trash2, WandSparkles, X } from "lucide-react";
+import { BadgeCheck, CircleCheck, Plus, Trash2, WandSparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Hint } from "@/components/ui/tooltip";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
-import { EDUCATION_LEVELS, LANGUAGE_LEVELS } from "@/lib/constants";
+import { COMMON_LANGUAGES, LANGUAGE_LEVELS } from "@/lib/constants";
 import { saveProfileDraft } from "@/lib/actions/profile";
 import type { ProfileDraft } from "@/lib/profile-draft";
+import type { LanguageCertification, ProfileLanguage } from "@/lib/job-matching";
+import { certificationKind, certificationsFor } from "@/lib/language-certifications";
 import { AutoTextarea } from "@/components/profile/auto-textarea";
+import { ChipsInput } from "@/components/profile/chips-input";
 import { CvEntryButton } from "@/components/profile/cv-entry-button";
+import { InfoDot, PathTimeline } from "@/components/profile/path-timeline";
 import {
-  emptyEducation,
-  emptyExperience,
-  emptyProject,
-  formatEntryDate,
+  experienceYears,
+  highestEducationFields,
   keptEducations,
   keptExperiences,
   keptProjects,
+  markDeclaredHighest,
   monthsToWeeks,
   PROFILE_SECTIONS,
   sectionProgress,
@@ -27,9 +33,8 @@ import {
   toExperienceEntry,
   toProjectEntry,
   weeksToMonths,
-  type DatedEntry,
+  type PathEntry,
   type ProfileSection,
-  type ProjectEntry,
 } from "@/lib/profile-form";
 
 /**
@@ -75,6 +80,9 @@ export function ProfileForm({
   const [section, setSection] = useState<ProfileSection>(initialSection);
   const [showCvBanner, setShowCvBanner] = useState(fromCv);
   const [pending, startTransition] = useTransition();
+  // Bumped by "Annuler": the parts keep their own copy of the lists being
+  // typed, so they remount from the restored draft.
+  const [resets, setResets] = useState(0);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const dirty = JSON.stringify(draft) !== saved;
@@ -141,7 +149,7 @@ export function ProfileForm({
           </div>
 
           <div className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible" role="tablist" aria-label="Parties du profil">
-            {PROFILE_SECTIONS.map(({ key, label, hint }, index) => {
+            {PROFILE_SECTIONS.map(({ key, label }, index) => {
               const { done, total } = progress[key];
               const complete = done === total;
               const active = section === key;
@@ -153,13 +161,13 @@ export function ProfileForm({
                   aria-selected={active}
                   onClick={() => openSection(key)}
                   className={cn(
-                    "group flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors md:items-start md:gap-3",
+                    "group flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors md:gap-3",
                     active ? "bg-primary-soft" : "hover:bg-surface-hover",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors md:mt-0.5",
+                      "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors",
                       complete
                         ? "bg-success-soft text-success-foreground"
                         : active
@@ -183,9 +191,6 @@ export function ProfileForm({
                         {done}/{total}
                       </span>
                     </span>
-                    <span className="mt-0.5 hidden text-[11.5px] leading-snug text-muted-foreground md:block">
-                      {active ? hint : `${done}/${total} renseigné${done > 1 ? "s" : ""}`}
-                    </span>
                   </span>
                 </button>
               );
@@ -196,21 +201,13 @@ export function ProfileForm({
         <div className="order-1 flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-border bg-surface md:overflow-hidden">
           {/* The part's title sits on the border of the panel, so it is always
               visible, whatever the length of the part below. */}
-          <header className="relative flex flex-wrap items-start justify-between gap-3 px-5 pt-5 pb-4 sm:px-7">
-            <div className="min-w-0">
-              <h2 className="text-[22px] font-semibold tracking-tight text-foreground sm:text-[24px]">{current.label}</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{current.hint}</p>
-            </div>
-            <div className="flex items-center gap-2 rounded-full bg-surface-muted px-3 py-1">
-              <span className="text-[11.5px] font-medium tabular-nums text-muted-foreground">
-                {progress[section].done}/{progress[section].total} renseigné{progress[section].done > 1 ? "s" : ""}
-              </span>
-            </div>
+          <header className="relative px-5 pt-5 pb-4 sm:px-7">
+            <h2 className="text-[22px] font-semibold tracking-tight text-foreground sm:text-[24px]">{current.label}</h2>
             <span className="pointer-events-none absolute -top-px left-5 h-[3px] w-12 rounded-b-full bg-primary sm:left-7" aria-hidden />
           </header>
 
           <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-border pb-8">
-            <div key={section} className="animate-fade-in px-5 pt-5 sm:px-7">
+            <div key={`${section}-${resets}`} className="animate-fade-in px-5 pt-5 sm:px-7">
               {showCvBanner && <CvFilledBanner onDismiss={() => setShowCvBanner(false)} />}
               {section === "profil" && <IdentityCard draft={draft} email={email} set={set} />}
               {section === "parcours" && <PathCard draft={draft} set={set} />}
@@ -230,7 +227,10 @@ export function ProfileForm({
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setDraft(JSON.parse(saved) as ProfileDraft)}
+                onClick={() => {
+                  setDraft(JSON.parse(saved) as ProfileDraft);
+                  setResets((count) => count + 1);
+                }}
                 disabled={!dirty || pending}
               >
                 Annuler
@@ -249,13 +249,11 @@ export function ProfileForm({
 
 type Setter = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => void;
 
+/** Said only when there is something to save: the disabled buttons already
+ * say the rest. */
 function SaveState({ dirty }: { dirty: boolean }) {
-  return (
-    <p className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
-      <span className={cn("size-1.5 rounded-full", dirty ? "bg-warning" : "bg-success")} aria-hidden />
-      {dirty ? "Modifications non enregistrées" : "Tout est enregistré"}
-    </p>
-  );
+  if (!dirty) return null;
+  return <p className="animate-fade-in text-[12px] font-medium text-warning-foreground">Modifications non enregistrées</p>;
 }
 
 /** The CV import, as one quiet button in the form's bar rather than a banner
@@ -265,15 +263,22 @@ function SaveState({ dirty }: { dirty: boolean }) {
  * Importing while the form holds unsaved edits would lose them (the import
  * reloads the form from the server), so it is disabled and the bar says why:
  * one button, no dialog asking which to keep.
- */function CvAction({ hasCv, parsedAt, disabled }: { hasCv: boolean; parsedAt: Date | null; disabled: boolean }) {
+ */
+function CvAction({ hasCv, parsedAt, disabled }: { hasCv: boolean; parsedAt: Date | null; disabled: boolean }) {
   if (disabled) {
-    // A plain span, not a disabled button: a button would still hover, and
-    // the reason sits in the native tooltip of the row.
+    // A focusable span rather than a disabled button, so the tooltip that
+    // says why still opens.
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-subtle-foreground">
-        <WandSparkles className="size-3.5" aria-hidden />
-        CV (enregistre d&apos;abord)
-      </span>
+      <Hint label="Enregistre tes modifications avant d'importer un CV : l'import recharge le formulaire.">
+        <span
+          tabIndex={0}
+          aria-disabled="true"
+          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-subtle-foreground"
+        >
+          <WandSparkles className="size-3.5" aria-hidden />
+          CV
+        </span>
+      </Hint>
     );
   }
   return (
@@ -303,32 +308,18 @@ function CvFilledBanner({ onDismiss }: { onDismiss: () => void }) {
   );
 }
 
-/** A block of the form, with its title, and the explanation next to the
- * fields it explains rather than in a paragraph at the top.
+/** A block of the form: a title, an optional action, its fields.
  *
  * suppressHydrationWarning: password managers such as Proton Pass add a
  * `data-protonpass-form` attribute to form containers before React hydrates,
  * the same kind of extension noise as the <body> attributes handled in the app
  * layout. Without it, every dev reload of the profile page logs a hydration
  * error for an attribute the app never rendered. */
-function Block({
-  title,
-  subtitle,
-  action,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function Block({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section suppressHydrationWarning className="flex flex-col gap-4">
-      <header className="flex items-start justify-between gap-3 border-b border-border pb-2.5">
-        <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[12px] leading-relaxed text-muted-foreground">{subtitle}</p>}
-        </div>
+      <header className="flex min-h-8 items-center justify-between gap-3 border-b border-border pb-2.5">
+        <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
         {action}
       </header>
       {children}
@@ -336,70 +327,84 @@ function Block({
   );
 }
 
-function Field({ label, hint, children, className }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+function Field({ label, info, children, className }: { label: string; info?: string; children: React.ReactNode; className?: string }) {
   return (
-    <label className={cn("flex flex-col gap-1.5", className)}>
-      <span className="text-[12px] font-medium text-foreground">{label}</span>
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <span className="flex items-center gap-1 text-[12px] font-medium text-foreground">
+        {label}
+        {info && <InfoDot text={info} />}
+      </span>
       {children}
-      {hint && <span className="text-[11px] leading-relaxed text-muted-foreground">{hint}</span>}
-    </label>
+    </div>
   );
 }
 
 function IdentityCard({ draft, email, set }: { draft: ProfileDraft; email: string; set: Setter }) {
   return (
     <div className="flex flex-col gap-7">
-      <Block title="Qui tu es" subtitle="Ce que voit la première personne qui ouvre ton profil.">
-        <Field
-          label="Titre"
-          hint="Une ligne, comme sur un CV : « Élève-ingénieure · données et Python ». Elle apparaît en grand sur ton profil."
-        >
+      <Block title="Qui tu es">
+        <Field label="Titre">
           <Input
             className="h-11 text-[15px] font-medium"
             value={draft.headline}
             onChange={(e) => set("headline", e.target.value)}
-            placeholder="Élève-ingénieur · développeur web"
+            placeholder="Étudiante en école de commerce · marketing digital"
+            aria-label="Titre"
           />
         </Field>
-        <Field label="Présentation" hint="Deux ou trois phrases : ce que tu cherches et ce que tu sais déjà faire. Le champ s'agrandit avec ton texte.">
+        <Field label="Présentation">
           <AutoTextarea
             value={draft.summary}
             onChange={(e) => set("summary", e.target.value)}
-            placeholder="Je cherche un stage de six mois en data engineering…"
+            placeholder="Je cherche un stage de six mois en…"
+            aria-label="Présentation"
           />
         </Field>
       </Block>
 
-      <Block title="Comment te joindre" subtitle="Tes candidatures et tes lettres signées prennent ces coordonnées.">
+      <Block title="Comment te joindre">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Field label="Prénom">
-            <Input value={draft.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" />
+            <Input value={draft.firstName} onChange={(e) => set("firstName", e.target.value)} autoComplete="given-name" aria-label="Prénom" />
           </Field>
           <Field label="Nom">
-            <Input value={draft.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="family-name" />
+            <Input value={draft.lastName} onChange={(e) => set("lastName", e.target.value)} autoComplete="family-name" aria-label="Nom" />
           </Field>
-          <Field label="Email" hint="C'est ton adresse de connexion, elle ne change pas ici.">
-            <Input value={email} readOnly disabled className="opacity-70" />
+          <Field label="Email" info="C'est ton adresse de connexion : elle se change dans les paramètres du compte.">
+            <Input value={email} readOnly disabled className="opacity-70" aria-label="Email" />
           </Field>
           <Field label="Téléphone">
-            <Input value={draft.phone} onChange={(e) => set("phone", e.target.value)} autoComplete="tel" placeholder="06 12 34 56 78" />
+            <Input
+              type="tel"
+              value={draft.phone}
+              onChange={(e) => set("phone", e.target.value)}
+              autoComplete="tel"
+              placeholder="06 12 34 56 78"
+              aria-label="Téléphone"
+            />
           </Field>
           <Field label="Ville" className="sm:col-span-2">
-            <Input value={draft.location} onChange={(e) => set("location", e.target.value)} autoComplete="address-level2" placeholder="Lyon, France" />
+            <Input
+              value={draft.location}
+              onChange={(e) => set("location", e.target.value)}
+              autoComplete="address-level2"
+              placeholder="Lyon, France"
+              aria-label="Ville"
+            />
           </Field>
         </div>
       </Block>
 
-      <Block title="Tes liens" subtitle="Les recruteurs les ouvrent souvent avant le CV.">
+      <Block title="Tes liens">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Field label="LinkedIn">
-            <Input value={draft.linkedinUrl} onChange={(e) => set("linkedinUrl", e.target.value)} placeholder="linkedin.com/in/…" inputMode="url" />
+            <Input type="url" value={draft.linkedinUrl} onChange={(e) => set("linkedinUrl", e.target.value)} placeholder="linkedin.com/in/…" inputMode="url" aria-label="LinkedIn" />
           </Field>
           <Field label="GitHub">
-            <Input value={draft.githubUrl} onChange={(e) => set("githubUrl", e.target.value)} placeholder="github.com/…" inputMode="url" />
+            <Input type="url" value={draft.githubUrl} onChange={(e) => set("githubUrl", e.target.value)} placeholder="github.com/…" inputMode="url" aria-label="GitHub" />
           </Field>
           <Field label="Portfolio">
-            <Input value={draft.portfolioUrl} onChange={(e) => set("portfolioUrl", e.target.value)} placeholder="ton-site.fr" inputMode="url" />
+            <Input type="url" value={draft.portfolioUrl} onChange={(e) => set("portfolioUrl", e.target.value)} placeholder="ton-site.fr" inputMode="url" aria-label="Portfolio" />
           </Field>
         </div>
       </Block>
@@ -407,397 +412,360 @@ function IdentityCard({ draft, email, set }: { draft: ProfileDraft; email: strin
   );
 }
 
+/**
+ * The path: jobs, studies and personal experiences as three timelines. Each
+ * list keeps its entries as typed (an entry being written stays on screen) and
+ * writes the cleaned list back into the draft at every change, so "non
+ * enregistré" and the sidebar count stay honest.
+ *
+ * The summary fields the matching reads are not asked for here: the level,
+ * name and year of the highest degree come from the study marked as such, and
+ * the years of experience are counted from the dated jobs.
+ */
 function PathCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
-  // The cards keep what is typed as typed (an empty card stays on screen while
-  // it is being filled), and each keystroke writes the cleaned list back into
-  // the draft, so "non enregistré" and the sidebar count stay honest.
-  const [experiences, setExperiences] = useState<DatedEntry[]>(() => draft.experiences.map(toExperienceEntry));
-  const [educations, setEducations] = useState<DatedEntry[]>(() => draft.educationHistory.map(toEducationEntry));
-  const [projects, setProjects] = useState<ProjectEntry[]>(() => draft.projects.map(toProjectEntry));
+  const [experiences, setExperiences] = useState<PathEntry[]>(() => draft.experiences.map(toExperienceEntry));
+  const [educations, setEducations] = useState<PathEntry[]>(() =>
+    markDeclaredHighest(draft.educationHistory.map(toEducationEntry), draft.educationLevel),
+  );
+  const [projects, setProjects] = useState<PathEntry[]>(() => draft.projects.map(toProjectEntry));
 
-  const updateExperiences = (entries: DatedEntry[]) => {
-    setExperiences(entries);
-    set("experiences", keptExperiences(entries));
-  };
-  const updateEducations = (entries: DatedEntry[]) => {
-    setEducations(entries);
-    set("educationHistory", keptEducations(entries));
-  };
-  const updateProjects = (entries: ProjectEntry[]) => {
-    setProjects(entries);
-    set("projects", keptProjects(entries));
+  return (
+    <div className="flex flex-col gap-10">
+      <PathTimeline
+        kind="experience"
+        entries={experiences}
+        onChange={(entries) => {
+          setExperiences(entries);
+          set("experiences", keptExperiences(entries));
+          const years = experienceYears(entries);
+          if (years !== null) set("yearsOfExperience", years);
+        }}
+      />
+
+      <PathTimeline
+        kind="education"
+        entries={educations}
+        onChange={(entries) => {
+          const hadHighest = educations.some((entry) => entry.highest);
+          setEducations(entries);
+          set("educationHistory", keptEducations(entries));
+          const highest = highestEducationFields(entries);
+          if (highest) {
+            set("educationLevel", highest.educationLevel);
+            set("fieldOfStudy", highest.fieldOfStudy);
+            set("graduationYear", highest.graduationYear);
+          } else if (hadHighest) {
+            // Unmarked or deleted: the profile no longer claims a degree.
+            set("educationLevel", "");
+            set("fieldOfStudy", "");
+            set("graduationYear", null);
+          }
+        }}
+      />
+
+      <PathTimeline
+        kind="personal"
+        entries={projects}
+        onChange={(entries) => {
+          setProjects(entries);
+          set("projects", keptProjects(entries));
+        }}
+      />
+    </div>
+  );
+}
+
+const emptyLanguage = (): ProfileLanguage => ({ language: "", level: "INTERMEDIATE", detail: "", certifications: [] });
+
+function SkillsCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
+  const { confirm, confirmDialog } = useConfirm();
+  const setLanguage = (index: number, next: ProfileLanguage) =>
+    set(
+      "languages",
+      draft.languages.map((item, i) => (i === index ? next : item)),
+    );
+
+  const removeLanguage = async (index: number) => {
+    const language = draft.languages[index];
+    if (language.language.trim()) {
+      const accepted = await confirm({
+        title: "Supprimer cette langue ?",
+        message: `${language.language} et ses certifications disparaîtront de ton profil.`,
+        confirmLabel: "Supprimer",
+      });
+      if (!accepted) return;
+    }
+    set(
+      "languages",
+      draft.languages.filter((_, i) => i !== index),
+    );
   };
 
   return (
     <div className="flex flex-col gap-8">
-      <Block
-        title="Expériences"
-        subtitle="Stages, alternances, petits boulots : du plus récent au plus ancien."
-        action={
-          <AddButton label="Ajouter" onClick={() => updateExperiences([emptyExperience(), ...experiences])} />
-        }
-      >
-        {experiences.length === 0 ? (
-          <EmptyLine action="Ajouter une expérience" onClick={() => updateExperiences([emptyExperience()])}>
-            Rien encore. Un stage d&apos;été compte.
-          </EmptyLine>
-        ) : (
-          experiences.map((entry, index) => (
-            <EntryCard
-              key={index}
-              kind="experience"
-              titlePlaceholder="Intitulé du poste"
-              placePlaceholder="Entreprise"
-              entry={entry}
-              onChange={(next) => updateExperiences(experiences.map((item, i) => (i === index ? next : item)))}
-              onRemove={() => updateExperiences(experiences.filter((_, i) => i !== index))}
-            />
-          ))
-        )}
+      <Block title="Compétences">
+        <ChipsInput
+          values={draft.skills}
+          onChange={(skills) => set("skills", skills)}
+          placeholder="Tape une compétence puis Entrée"
+          aria-label="Ajouter une compétence"
+        />
       </Block>
 
       <Block
-        title="Formation"
-        subtitle="Ton diplôme principal, puis les formations qui l'ont précédé."
-        action={<AddButton label="Ajouter" onClick={() => updateEducations([...educations, emptyEducation()])} />}
+        title="Langues"
+        action={draft.languages.length > 0 && <AddButton label="Ajouter" onClick={() => set("languages", [...draft.languages, emptyLanguage()])} />}
       >
+        {draft.languages.length === 0 ? (
+          <EmptyLine action="Ajouter une langue" onClick={() => set("languages", [emptyLanguage()])}>
+            Aucune langue encore.
+          </EmptyLine>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {draft.languages.map((language, index) => (
+              <LanguageRow
+                key={index}
+                language={language}
+                onChange={(next) => setLanguage(index, next)}
+                onRemove={() => removeLanguage(index)}
+              />
+            ))}
+          </div>
+        )}
+      </Block>
+      <datalist id="profile-common-languages">
+        {COMMON_LANGUAGES.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+      {confirmDialog}
+    </div>
+  );
+}
+
+/** A language, its level, and the certificates that prove it (TOEIC 945/990).
+ * The certificates of that language come first in the list. */
+function LanguageRow({
+  language,
+  onChange,
+  onRemove,
+}: {
+  language: ProfileLanguage;
+  onChange: (language: ProfileLanguage) => void;
+  onRemove: () => void;
+}) {
+  const certifications = language.certifications ?? [];
+  const { suggested, others } = certificationsFor(language.language);
+  const setCertification = (index: number, next: LanguageCertification) =>
+    onChange({ ...language, certifications: certifications.map((item, i) => (i === index ? next : item)) });
+
+  return (
+    <div className="rounded-2xl border border-border p-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_9rem_auto] items-center gap-2">
+        <Input
+          value={language.language}
+          onChange={(e) => onChange({ ...language, language: e.target.value })}
+          placeholder="Anglais"
+          aria-label="Langue"
+          list="profile-common-languages"
+          className="font-medium"
+        />
+        <Select value={language.level} onValueChange={(level) => onChange({ ...language, level })}>
+          <SelectTrigger aria-label="Niveau">
+            <SelectValue>{LANGUAGE_LEVELS.find((level) => level.value === language.level)?.label}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {LANGUAGE_LEVELS.map((level) => (
+              <SelectItem key={level.value} value={level.value}>
+                {level.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <RemoveButton onClick={onRemove} label="Supprimer cette langue" />
+      </div>
+
+      {certifications.length > 0 && (
+        <ul className="mt-2.5 flex flex-col gap-2 border-t border-border pt-2.5">
+          {certifications.map((certification, index) => {
+            const kind = certificationKind(certification.name);
+            const custom = !kind && certification.name !== "";
+            return (
+              <li key={index} className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <BadgeCheck className="size-4 shrink-0 text-primary" aria-hidden />
+                  {custom ? (
+                    <Input
+                      autoFocus
+                      value={certification.name === OTHER_CERTIFICATION ? "" : certification.name}
+                      onChange={(e) => setCertification(index, { ...certification, name: e.target.value || OTHER_CERTIFICATION })}
+                      placeholder="Nom de la certification"
+                      aria-label="Nom de la certification"
+                    />
+                  ) : (
+                    <Select
+                      value={kind?.name}
+                      onValueChange={(name) => setCertification(index, { ...certification, name })}
+                    >
+                      <SelectTrigger aria-label="Certification">
+                        <SelectValue placeholder="Certification" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {suggested.map((item) => (
+                          <SelectItem key={item.name} value={item.name}>
+                            {item.name}
+                          </SelectItem>
+                        ))}
+                        {suggested.length > 0 && <SelectSeparator />}
+                        {others.map((item) => (
+                          <SelectItem key={item.name} value={item.name}>
+                            {item.name}
+                          </SelectItem>
+                        ))}
+                        <SelectSeparator />
+                        <SelectItem value={OTHER_CERTIFICATION}>Autre</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+                <div className="relative">
+                  <Input
+                    value={certification.score}
+                    onChange={(e) => setCertification(index, { ...certification, score: e.target.value })}
+                    placeholder={kind?.example ?? "Score"}
+                    aria-label="Score"
+                    inputMode={kind?.max ? "decimal" : "text"}
+                    className={cn("tabular-nums", kind?.max && "pr-12")}
+                  />
+                  {kind?.max && (
+                    <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[12px] text-subtle-foreground tabular-nums">
+                      /{kind.max}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onChange({ ...language, certifications: certifications.filter((_, i) => i !== index) })}
+                  aria-label="Retirer cette certification"
+                  className="flex size-8 items-center justify-center rounded-md text-subtle-foreground transition-colors hover:bg-danger-soft hover:text-danger-foreground"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <button
+        type="button"
+        onClick={() =>
+          onChange({ ...language, certifications: [...certifications, { name: suggested[0]?.name ?? "", score: "" }] })
+        }
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-[12px] font-semibold text-primary-soft-foreground hover:bg-primary-soft/40"
+      >
+        <Plus className="size-3.5" /> Certification
+      </button>
+    </div>
+  );
+}
+
+/** Stands in for a custom certificate's name while it is still empty. */
+const OTHER_CERTIFICATION = "Autre";
+
+const MONTH_CHOICES = Array.from({ length: 12 }, (_, index) => index + 1);
+
+function SearchCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
+  const today = new Date();
+  const ymd = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const nextMonth = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const minMonths = weeksToMonths(draft.minDurationWeeks);
+
+  // The end that follows from the start and the wished duration, offered as
+  // a one-click answer: "Fin après 6 mois".
+  const start = draft.availabilityStart ? new Date(`${draft.availabilityStart}T00:00:00`) : null;
+  const endShortcuts = [
+    ...(start && minMonths
+      ? [{ label: `Après ${minMonths} mois`, value: ymd(new Date(start.getFullYear(), start.getMonth() + minMonths, start.getDate() - 1)) }]
+      : []),
+    ...(draft.availabilityEnd ? [{ label: "Pas de date de fin", value: null }] : []),
+  ];
+
+  return (
+    <div className="flex flex-col gap-8">
+      <Block title="Disponibilité">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Niveau le plus élevé">
-            <Select value={draft.educationLevel || undefined} onValueChange={(value) => set("educationLevel", value)}>
-              <SelectTrigger aria-label="Niveau le plus élevé">
-                <SelectValue placeholder="Choisir">
-                  {EDUCATION_LEVELS.find((level) => level.value === draft.educationLevel)?.label}
-                </SelectValue>
+          <Field label="Disponible à partir du">
+            <DatePicker
+              value={draft.availabilityStart}
+              onChange={(value) => set("availabilityStart", value)}
+              placeholder="Choisir une date"
+              aria-label="Disponible à partir du"
+              shortcuts={[
+                { label: "Aujourd'hui", value: ymd(today) },
+                { label: "1er du mois prochain", value: ymd(nextMonth) },
+                ...(draft.availabilityStart ? [{ label: "Effacer", value: null }] : []),
+              ]}
+            />
+          </Field>
+          <Field label="Jusqu'au">
+            <DatePicker
+              value={draft.availabilityEnd}
+              onChange={(value) => set("availabilityEnd", value)}
+              placeholder="Pas de date de fin"
+              aria-label="Jusqu'au"
+              min={draft.availabilityStart}
+              shortcuts={endShortcuts}
+            />
+          </Field>
+          <Field label="Durée souhaitée">
+            <Select
+              value={minMonths ? String(minMonths) : undefined}
+              onValueChange={(value) => set("minDurationWeeks", monthsToWeeks(Number(value)))}
+            >
+              <SelectTrigger aria-label="Durée souhaitée">
+                <SelectValue placeholder="Choisir" />
               </SelectTrigger>
               <SelectContent>
-                {EDUCATION_LEVELS.map((level) => (
-                  <SelectItem key={level.value} value={level.value}>
-                    {level.label}
+                {MONTH_CHOICES.map((months) => (
+                  <SelectItem key={months} value={String(months)}>
+                    {months} mois
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          <Field label="Domaine">
-            <Input value={draft.fieldOfStudy} onChange={(e) => set("fieldOfStudy", e.target.value)} placeholder="Informatique" />
-          </Field>
-          <Field label="Année de diplôme" hint="Prévue si le diplôme est encore à venir.">
-            <Input
-              type="number"
-              inputMode="numeric"
-              value={draft.graduationYear ?? ""}
-              onChange={(e) => set("graduationYear", e.target.value ? Number(e.target.value) : null)}
-              placeholder="2027"
-            />
-          </Field>
-          <Field label="Années d'expérience" hint="Au total, sans compter deux fois les périodes qui se chevauchent. Laisse à 0 si tu débutes.">
-            <Input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              value={draft.yearsOfExperience ?? ""}
-              onChange={(e) => set("yearsOfExperience", e.target.value ? Number(e.target.value) : null)}
-              placeholder="0"
-            />
-          </Field>
-        </div>
-
-        {educations.length === 0 ? (
-          <EmptyLine action="Ajouter une formation" onClick={() => updateEducations([emptyEducation()])}>
-            Ton diplôme actuel, et ceux d&apos;avant.
-          </EmptyLine>
-        ) : (
-          educations.map((entry, index) => (
-            <EntryCard
-              key={index}
-              kind="formation"
-              titlePlaceholder="Diplôme ou formation"
-              placePlaceholder="Établissement"
-              entry={entry}
-              onChange={(next) => updateEducations(educations.map((item, i) => (i === index ? next : item)))}
-              onRemove={() => updateEducations(educations.filter((_, i) => i !== index))}
-            />
-          ))
-        )}
-      </Block>
-
-      <Block
-        title="Projets"
-        subtitle="Ce que tu as construit, même pour un cours : c'est souvent la preuve la plus concrète."
-        action={<AddButton label="Ajouter" onClick={() => updateProjects([emptyProject(), ...projects])} />}
-      >
-        {projects.length === 0 ? (
-          <EmptyLine action="Ajouter un projet" onClick={() => updateProjects([emptyProject()])}>
-            Aucun projet affiché pour l&apos;instant.
-          </EmptyLine>
-        ) : (
-          projects.map((entry, index) => (
-            <div key={index} className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/40 p-3.5">
-              <div className="flex items-center gap-2">
-                <Input
-                  className="flex-1 font-medium"
-                  value={entry.name}
-                  onChange={(e) => updateProjects(projects.map((item, i) => (i === index ? { ...item, name: e.target.value } : item)))}
-                  placeholder="Nom du projet"
-                  aria-label="Nom du projet"
-                />
-                <RemoveButton onClick={() => updateProjects(projects.filter((_, i) => i !== index))} label="Retirer ce projet" />
-              </div>
-              <AutoTextarea
-                minRows={2}
-                value={entry.description}
-                onChange={(e) => updateProjects(projects.map((item, i) => (i === index ? { ...item, description: e.target.value } : item)))}
-                placeholder="Objectif, ce que tu as fait, ce que ça a donné"
-                aria-label="Description du projet"
-              />
-              <Input
-                value={entry.technologies}
-                onChange={(e) => updateProjects(projects.map((item, i) => (i === index ? { ...item, technologies: e.target.value } : item)))}
-                placeholder="Technologies, séparées par des virgules"
-                aria-label="Technologies du projet"
-              />
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Input
-                  value={entry.url}
-                  onChange={(e) => updateProjects(projects.map((item, i) => (i === index ? { ...item, url: e.target.value } : item)))}
-                  placeholder="Lien vers le projet"
-                  aria-label="Lien vers le projet"
-                  inputMode="url"
-                />
-                <Input
-                  value={entry.repositoryUrl}
-                  onChange={(e) => updateProjects(projects.map((item, i) => (i === index ? { ...item, repositoryUrl: e.target.value } : item)))}
-                  placeholder="Dépôt (GitHub…)"
-                  aria-label="Dépôt du projet"
-                  inputMode="url"
-                />
-              </div>
-            </div>
-          ))
-        )}
-      </Block>
-    </div>
-  );
-}
-
-/** A job or a study: the same four fields, so one card serves both. */
-function EntryCard({
-  kind,
-  entry,
-  titlePlaceholder,
-  placePlaceholder,
-  onChange,
-  onRemove,
-}: {
-  kind: "experience" | "formation";
-  entry: DatedEntry;
-  titlePlaceholder: string;
-  placePlaceholder: string;
-  onChange: (entry: DatedEntry) => void;
-  onRemove: () => void;
-}) {
-  const start = formatEntryDate(entry.start);
-  const end = formatEntryDate(entry.end);
-  return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/40 p-3.5">
-      <div className="flex items-center gap-2">
-        <Input
-          className="flex-1 font-medium"
-          value={entry.title}
-          onChange={(e) => onChange({ ...entry, title: e.target.value })}
-          placeholder={titlePlaceholder}
-          aria-label={titlePlaceholder}
-        />
-        <Input
-          className="flex-1"
-          value={entry.place}
-          onChange={(e) => onChange({ ...entry, place: e.target.value })}
-          placeholder={placePlaceholder}
-          aria-label={placePlaceholder}
-        />
-        <RemoveButton onClick={onRemove} label={kind === "experience" ? "Retirer cette expérience" : "Retirer cette formation"} />
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <Input
-          value={entry.start}
-          onChange={(e) => onChange({ ...entry, start: e.target.value })}
-          placeholder="Début (09/2024)"
-          aria-label="Début"
-        />
-        <Input
-          value={entry.end}
-          onChange={(e) => onChange({ ...entry, end: e.target.value })}
-          placeholder="Fin (06/2025)"
-          aria-label="Fin"
-        />
-      </div>
-      <AutoTextarea
-        minRows={2}
-        value={entry.description}
-        onChange={(e) => onChange({ ...entry, description: e.target.value })}
-        placeholder="Ce que tu as fait, et ce que ça a changé"
-        aria-label="Description"
-      />
-      {(entry.start || entry.end) && (
-        <p className="text-[11px] text-subtle-foreground">
-          Enregistré comme : {start ?? "début non renseigné"} → {end ?? "aujourd'hui"}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** Skills as chips: typed then Enter, or backspace on the last one to undo. A
- * comma-separated field asked people to get separators right; nobody does. */
-function SkillsCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
-  const [typing, setTyping] = useState("");
-  const addSkill = (value: string) => {
-    const parts = value
-      .split(",")
-      .map((part) => part.trim())
-      .filter(Boolean);
-    if (parts.length === 0) return;
-    set("skills", [...draft.skills, ...parts.filter((part) => !draft.skills.some((skill) => skill.toLowerCase() === part.toLowerCase()))]);
-    setTyping("");
-  };
-
-  return (
-    <div className="flex flex-col gap-8">
-      <Block title="Compétences" subtitle="Langages, outils, logiciels : ce qui apparaîtra dans tes CV et tes lettres.">
-        <div className="flex flex-wrap gap-1.5">
-          {draft.skills.map((skill) => (
-            <span
-              key={skill}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted py-1 pl-3 pr-1.5 text-[12.5px] font-medium text-foreground"
+          <Field label="Durée maximale">
+            <Select
+              value={draft.maxDurationWeeks ? String(weeksToMonths(draft.maxDurationWeeks)) : "none"}
+              onValueChange={(value) => set("maxDurationWeeks", value === "none" ? null : monthsToWeeks(Number(value)))}
             >
-              {skill}
-              <button
-                type="button"
-                onClick={() => set("skills", draft.skills.filter((item) => item !== skill))}
-                className="flex size-4.5 items-center justify-center rounded-full text-subtle-foreground transition-colors hover:bg-danger-soft hover:text-danger-foreground"
-                aria-label={`Retirer ${skill}`}
-              >
-                <X className="size-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-        <Input
-          value={typing}
-          onChange={(e) => setTyping(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === ",") {
-              e.preventDefault();
-              addSkill(typing);
-            }
-            if (e.key === "Backspace" && !typing && draft.skills.length > 0) {
-              set("skills", draft.skills.slice(0, -1));
-            }
-          }}
-          onBlur={() => typing.trim() && addSkill(typing)}
-          placeholder="Tape une compétence puis Entrée"
-          aria-label="Ajouter une compétence"
-        />
-        <p className="text-[11px] text-muted-foreground">
-          {draft.skills.length} compétence{draft.skills.length > 1 ? "s" : ""} · les doublons sont retirés à l&apos;enregistrement.
-        </p>
-      </Block>
-
-      <Block
-        title="Langues"
-        subtitle="Avec un niveau, pour les offres qui en exigent une."
-        action={
-          <AddButton
-            label="Ajouter"
-            onClick={() => set("languages", [...draft.languages, { language: "", level: "INTERMEDIATE", detail: "" }])}
-          />
-        }
-      >
-        {draft.languages.length === 0 ? (
-          <EmptyLine
-            action="Ajouter une langue"
-            onClick={() => set("languages", [{ language: "", level: "INTERMEDIATE", detail: "" }])}
-          >
-            Aucune langue encore.
-          </EmptyLine>
-        ) : (
-          draft.languages.map((language, index) => (
-            <div key={index} className="grid grid-cols-[minmax(0,1fr)_8.5rem_auto] items-center gap-2">
-              <Input
-                value={language.language}
-                onChange={(e) => set("languages", draft.languages.map((item, i) => (i === index ? { ...item, language: e.target.value } : item)))}
-                placeholder="Anglais"
-                aria-label="Langue"
-              />
-              <Select
-                value={language.level}
-                onValueChange={(value) => set("languages", draft.languages.map((item, i) => (i === index ? { ...item, level: value } : item)))}
-              >
-                <SelectTrigger aria-label="Niveau">
-                  <SelectValue>{LANGUAGE_LEVELS.find((level) => level.value === language.level)?.label}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  {LANGUAGE_LEVELS.map((level) => (
-                    <SelectItem key={level.value} value={level.value}>
-                      {level.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <RemoveButton onClick={() => set("languages", draft.languages.filter((_, i) => i !== index))} label="Retirer cette langue" />
-            </div>
-          ))
-        )}
-      </Block>
-    </div>
-  );
-}
-
-function SearchCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
-  return (
-    <div className="flex flex-col gap-8">
-      <Block title="Disponibilité" subtitle="Les offres qui ne collent pas avec ces dates sont signalées avant que tu postules.">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Disponible à partir du">
-            <Input type="date" value={draft.availabilityStart ?? ""} onChange={(e) => set("availabilityStart", e.target.value || null)} />
-          </Field>
-          <Field label="Jusqu'au" hint="Laisse vide si tu ne sais pas encore.">
-            <Input type="date" value={draft.availabilityEnd ?? ""} onChange={(e) => set("availabilityEnd", e.target.value || null)} />
-          </Field>
-        </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="Durée souhaitée (mois)">
-            <Input
-              type="number"
-              min={1}
-              max={12}
-              inputMode="numeric"
-              value={weeksToMonths(draft.minDurationWeeks) ?? ""}
-              onChange={(e) => set("minDurationWeeks", monthsToWeeks(e.target.value ? Number(e.target.value) : null))}
-              placeholder="6"
-            />
-          </Field>
-          <Field label="Durée maximale (mois, facultatif)">
-            <Input
-              type="number"
-              min={1}
-              max={12}
-              inputMode="numeric"
-              value={weeksToMonths(draft.maxDurationWeeks) ?? ""}
-              onChange={(e) => set("maxDurationWeeks", monthsToWeeks(e.target.value ? Number(e.target.value) : null))}
-              placeholder="Facultatif"
-            />
+              <SelectTrigger aria-label="Durée maximale">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Pas de maximum</SelectItem>
+                <SelectSeparator />
+                {MONTH_CHOICES.filter((months) => !minMonths || months >= minMonths).map((months) => (
+                  <SelectItem key={months} value={String(months)}>
+                    {months} mois
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </Field>
         </div>
       </Block>
 
-      <Block title="Droit au travail et notes" subtitle="Pas un conseil juridique : dis simplement ce qui est vrai pour toi.">
+      <Block title="Droit au travail et notes">
         <Field label="Droit au travail / visa">
           <AutoTextarea
             minRows={2}
             value={draft.workAuthorization}
             onChange={(e) => set("workAuthorization", e.target.value)}
             placeholder="Ex : étudiante française, stage conventionné possible 6 mois."
+            aria-label="Droit au travail / visa"
           />
         </Field>
         <Field label="Autre chose à dire ?">
@@ -806,6 +774,7 @@ function SearchCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
             value={draft.availabilityNote}
             onChange={(e) => set("availabilityNote", e.target.value)}
             placeholder="Mobilité, contraintes de l'école, alternance…"
+            aria-label="Autre chose à dire"
           />
         </Field>
       </Block>
@@ -823,15 +792,16 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
 
 function RemoveButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={label}
-      className="flex size-8 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition-colors hover:bg-danger-soft hover:text-danger-foreground"
-    >
-      <Trash2 className="size-3.5" />
-    </button>
+    <Hint label={label}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        className="flex size-8 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition-colors hover:bg-danger-soft hover:text-danger-foreground"
+      >
+        <Trash2 className="size-3.5" />
+      </button>
+    </Hint>
   );
 }
 

@@ -10,6 +10,7 @@ import { extractTextFromCvFile } from "@/lib/cv-file-text";
 import { parseCvWithRules } from "@/lib/cv-local-parser";
 import type { CvParserSource, ParsedCvData } from "@/lib/cv-parsed-data";
 import { normalizeSkillList } from "@/lib/skill-normalization";
+import { MAX_ENTRY_ITEM_LENGTH, MAX_ENTRY_ITEMS, toEducation, toExperience, toProject } from "@/lib/profile-entries";
 
 const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 
@@ -34,29 +35,62 @@ const normalizeUrl = (v: unknown) => {
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
 };
 
-const experienceSchema = z.object({
-  title: z.string(),
-  company: z.string(),
-  startDate: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  endDate: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  description: z.preprocess(emptyToNull, z.string().nullable().optional()),
+// Entries arrive in two shapes: the form's, with a list of missions or
+// highlights, and the CV readers', with one `description` paragraph. Both go
+// through the converters of profile-entries first, so what is stored is
+// always the list.
+const entryItems = z.array(z.string().max(MAX_ENTRY_ITEM_LENGTH)).max(MAX_ENTRY_ITEMS);
+
+const experienceSchema = z.preprocess(
+  (raw) => toExperience(raw) ?? raw,
+  z.object({
+    title: z.string(),
+    company: z.string(),
+    startDate: z.string().nullable(),
+    endDate: z.string().nullable(),
+    missions: entryItems,
+  }),
+);
+
+const educationSchema = z.preprocess(
+  (raw) => toEducation(raw) ?? raw,
+  z.object({
+    institution: z.string(),
+    degree: z.string(),
+    startDate: z.string().nullable(),
+    endDate: z.string().nullable(),
+    highlights: entryItems,
+    level: z.string().nullable().optional(),
+    highest: z.boolean().optional(),
+  }),
+);
+
+const certificationSchema = z.object({ name: z.string().trim().max(80), score: z.string().trim().max(40) });
+
+const languageSchema = z.object({
+  language: z.string().trim(),
+  level: z.string(),
+  detail: z.preprocess(emptyToNull, z.string().nullable().optional()),
+  certifications: z
+    .array(certificationSchema)
+    .max(10)
+    .transform((list) => list.filter((certification) => certification.name))
+    .optional(),
 });
 
-const educationSchema = z.object({
-  institution: z.string(),
-  degree: z.string(),
-  startDate: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  endDate: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  description: z.preprocess(emptyToNull, z.string().nullable().optional()),
-});
-
-const projectSchema = z.object({
-  name: z.string(),
-  description: z.string(),
-  technologies: z.array(z.string()).default([]),
-  url: z.preprocess(normalizeUrl, z.string().nullable().optional()),
-  repositoryUrl: z.preprocess(normalizeUrl, z.string().nullable().optional()),
-});
+const projectSchema = z.preprocess(
+  (raw) => toProject(raw) ?? raw,
+  z.object({
+    name: z.string(),
+    organization: z.string().nullable(),
+    startDate: z.string().nullable(),
+    endDate: z.string().nullable(),
+    highlights: entryItems,
+    technologies: z.array(z.string()),
+    url: z.preprocess(normalizeUrl, z.string().nullable()),
+    repositoryUrl: z.preprocess(normalizeUrl, z.string().nullable()),
+  }),
+);
 
 const profileSchema = z.object({
   firstName: z.preprocess(emptyToNull, z.string().nullable().optional()),
@@ -77,7 +111,7 @@ const profileSchema = z.object({
   educationHistory: z.array(educationSchema).default([]),
   projects: z.array(projectSchema).default([]),
   skills: z.array(z.string()).default([]),
-  languages: z.array(z.object({ language: z.string(), level: z.string(), detail: z.preprocess(emptyToNull, z.string().nullable().optional()) })).default([]),
+  languages: z.array(languageSchema).default([]),
   workAuthorization: z.preprocess(emptyToNull, z.string().nullable().optional()),
   availabilityNote: z.preprocess(emptyToNull, z.string().nullable().optional()),
   availabilityStart: z.preprocess(emptyToNull, z.coerce.date().nullable().optional()),
@@ -163,9 +197,7 @@ const draftSchema = z.object({
   educationHistory: z.array(educationSchema).default([]),
   projects: z.array(projectSchema).default([]),
   skills: z.array(z.string()).default([]),
-  languages: z
-    .array(z.object({ language: z.string().trim(), level: z.string(), detail: z.preprocess(emptyToNull, z.string().nullable().optional()) }))
-    .default([]),
+  languages: z.array(languageSchema).default([]),
   workAuthorization: z.preprocess(emptyToNull, z.string().trim().nullable()),
   availabilityNote: z.preprocess(emptyToNull, z.string().trim().nullable()),
   availabilityStart: z.preprocess(emptyToNull, z.string().nullable()),
@@ -364,7 +396,7 @@ const applyCvSchema = z.object({
   graduationYear: z.preprocess(emptyToNull, z.coerce.number().int().nullable().optional()),
   yearsOfExperience: z.preprocess((v) => emptyToNull(wholeYears(v)), z.coerce.number().int().nullable().optional()),
   skills: z.array(z.string()).default([]),
-  languages: z.array(z.object({ language: z.string(), level: z.string(), detail: z.preprocess(emptyToNull, z.string().nullable().optional()) })).default([]),
+  languages: z.array(languageSchema).default([]),
   experiences: z.array(experienceSchema).default([]),
   educationHistory: z.array(educationSchema).default([]),
   projects: z.array(projectSchema).default([]),
@@ -375,7 +407,7 @@ const applyCvSchema = z.object({
  * normal form, where each value can then be corrected or cleared by hand.
  * Existing profile values are only replaced where the CV found a value.
  */
-export async function applyCvToProfile(raw: z.infer<typeof applyCvSchema>) {
+export async function applyCvToProfile(raw: z.input<typeof applyCvSchema>) {
   const data = applyCvSchema.parse(raw);
   const { id: userId } = await requireUser();
 

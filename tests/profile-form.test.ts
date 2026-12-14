@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
-  emptyExperience,
+  displayEntryDate,
+  emptyPathEntry,
+  entryDuration,
+  experienceYears,
   formatEntryDate,
+  highestEducationFields,
+  inferEducationLevel,
+  markDeclaredHighest,
+  pickerMonth,
+  toggleHighest,
+  sortByRecency,
   keptEducations,
   keptExperiences,
   keptProjects,
@@ -81,37 +90,88 @@ describe("formatEntryDate", () => {
 
 describe("keptExperiences", () => {
   it("drops an entry added and left blank", () => {
-    expect(keptExperiences([emptyExperience()])).toEqual([]);
+    expect(keptExperiences([emptyPathEntry()])).toEqual([]);
   });
 
   it("keeps a real entry and trims it", () => {
     const [entry] = keptExperiences([
-      { ...emptyExperience(), title: " Stagiaire ", place: " Atos ", start: "06/2025", end: "2025-8" },
+      { ...emptyPathEntry(), title: " Stagiaire ", place: " Atos ", start: "06/2025", end: "2025-8" },
     ]);
     expect(entry).toEqual({
       title: "Stagiaire",
       company: "Atos",
       startDate: "2025-06",
       endDate: "2025-08",
-      description: null,
+      missions: [],
     });
   });
 
   it("keeps an entry that has only its company", () => {
-    expect(keptExperiences([{ ...emptyExperience(), place: "Atos" }])).toHaveLength(1);
+    expect(keptExperiences([{ ...emptyPathEntry(), place: "Atos" }])).toHaveLength(1);
+  });
+});
+
+describe("missions", () => {
+  it("cleans the missions on the way out: blanks, bullet marks and repeats go", () => {
+    const [entry] = keptExperiences([
+      { ...emptyPathEntry(), title: "Stagiaire", items: ["- Automatiser le reporting", "", "  ", "automatiser le reporting", "Former l'équipe"] },
+    ]);
+    expect(entry.missions).toEqual(["Automatiser le reporting", "Former l'équipe"]);
+  });
+});
+
+describe("displayEntryDate", () => {
+  it("shows a stored month the way it is typed, and leaves the rest alone", () => {
+    expect(displayEntryDate("2024-09")).toBe("09/2024");
+    expect(normalizeEntryDate(displayEntryDate("2024-09"))).toBe("2024-09");
+    expect(displayEntryDate("2024")).toBe("2024");
+    expect(displayEntryDate(null)).toBe("");
+  });
+});
+
+describe("entryDuration", () => {
+  const today = new Date(2026, 11, 8);
+
+  it("counts both ends, the way a CV says it", () => {
+    expect(entryDuration("2025-03", "2025-08", today)).toBe("6 mois");
+    expect(entryDuration("09/2023", "11/2024", today)).toBe("1 an et 3 mois");
+    expect(entryDuration("2024-01", "2025-12", today)).toBe("2 ans");
+  });
+
+  it("runs until today when the end is empty", () => {
+    expect(entryDuration("2026-09", "", today)).toBe("4 mois");
+  });
+
+  it("says nothing when a month is missing", () => {
+    expect(entryDuration("2024", "2025", today)).toBeNull();
+    expect(entryDuration("", "2025-06", today)).toBeNull();
+  });
+});
+
+describe("sortByRecency", () => {
+  const entry = (title: string, start: string, end: string) => ({ ...emptyPathEntry(), title, start, end });
+
+  it("puts what is going on first, then the latest end", () => {
+    const sorted = sortByRecency([
+      entry("ancien", "2022-06", "2022-08"),
+      entry("sans date", "", ""),
+      entry("en cours", "2026-09", ""),
+      entry("récent", "2025-03", "2025-08"),
+    ]);
+    expect(sorted.map((item) => item.title)).toEqual(["en cours", "récent", "ancien", "sans date"]);
   });
 });
 
 describe("keptEducations and keptProjects", () => {
   it("maps a study to the institution first, as the profile stores it", () => {
-    const [study] = keptEducations([{ ...emptyExperience(), title: "Master informatique", place: "INSA Lyon" }]);
+    const [study] = keptEducations([{ ...emptyPathEntry(), title: "Master informatique", place: "INSA Lyon" }]);
     expect(study.institution).toBe("INSA Lyon");
     expect(study.degree).toBe("Master informatique");
   });
 
   it("splits the stack on commas and drops the blank ones", () => {
     const [project] = keptProjects([
-      { name: "Carte", description: "", technologies: " Next.js ,, PostGIS ", url: "", repositoryUrl: "github.com/x" },
+      { ...emptyPathEntry(), title: "Carte", technologies: " Next.js ,, PostGIS ", repositoryUrl: "github.com/x" },
     ]);
     expect(project.technologies).toEqual(["Next.js", "PostGIS"]);
     expect(project.url).toBeNull();
@@ -119,7 +179,7 @@ describe("keptEducations and keptProjects", () => {
   });
 
   it("drops a project with no name", () => {
-    expect(keptProjects([{ name: " ", description: "x", technologies: "", url: "", repositoryUrl: "" }])).toEqual([]);
+    expect(keptProjects([{ ...emptyPathEntry(), title: " ", items: ["x"] }])).toEqual([]);
   });
 });
 
@@ -142,9 +202,10 @@ describe("sectionProgress", () => {
   it("treats a list with one entry as filled", () => {
     const progress = sectionProgress({
       ...draft,
-      experiences: [{ title: "Stagiaire", company: "Atos", startDate: null, endDate: null, description: null }],
+      experiences: [{ title: "Stagiaire", company: "Atos", startDate: null, endDate: null, missions: [] }],
     });
-    expect(progress.parcours.done).toBe(3);
+    // The list itself, plus the degree level the draft already declares.
+    expect(progress.parcours.done).toBe(2);
   });
 });
 
@@ -158,7 +219,7 @@ describe("sectionToReviewAfterCv", () => {
       sectionToReviewAfterCv({
         ...draft,
         graduationYear: null,
-        educationHistory: [{ institution: "INSA", degree: "Master", startDate: null, endDate: null, description: null }],
+        educationHistory: [{ institution: "INSA", degree: "Master", startDate: null, endDate: null, highlights: [] }],
       }),
     ).toBe("parcours");
   });
@@ -167,7 +228,7 @@ describe("sectionToReviewAfterCv", () => {
     expect(
       sectionToReviewAfterCv({
         ...draft,
-        experiences: [{ title: "Stagiaire", company: "Atos", startDate: null, endDate: null, description: null }],
+        experiences: [{ title: "Stagiaire", company: "Atos", startDate: null, endDate: null, missions: [] }],
       }),
     ).toBe("recherche");
   });
@@ -208,5 +269,84 @@ describe("profileDraft", () => {
     expect(form.availabilityStart).toBe("2027-03-01");
     expect(form.availabilityEnd).toBeNull();
     expect(form.minDurationWeeks).toBe(26);
+  });
+});
+
+describe("inferEducationLevel", () => {
+  it("reads the level from the diploma's name", () => {
+    expect(inferEducationLevel("Master Marketing digital")).toBe("MASTER");
+    expect(inferEducationLevel("Diplôme d'ingénieur")).toBe("MASTER");
+    expect(inferEducationLevel("BTS SIO")).toBe("ASSOCIATE");
+    expect(inferEducationLevel("Licence d'économie")).toBe("BACHELOR");
+    expect(inferEducationLevel("Baccalauréat général")).toBe("HIGH_SCHOOL");
+    expect(inferEducationLevel("Doctorat en biologie")).toBe("PHD");
+    expect(inferEducationLevel("Formation Excel")).toBe("");
+  });
+});
+
+describe("highest degree", () => {
+  const study = (title: string, end: string, extra: Partial<ReturnType<typeof emptyPathEntry>> = {}) => ({
+    ...emptyPathEntry(),
+    title,
+    place: "École",
+    end,
+    ...extra,
+  });
+
+  it("gives the summary fields of the study marked as highest", () => {
+    const entries = [study("Licence Info", "06/2025"), study("Master Info", "09/2027", { highest: true })];
+    expect(highestEducationFields(entries)).toEqual({ educationLevel: "MASTER", fieldOfStudy: "Master Info", graduationYear: 2027 });
+  });
+
+  it("prefers the level picked by hand over the one read from the name", () => {
+    expect(highestEducationFields([study("Grande école", "2026", { highest: true, level: "BACHELOR" })])?.educationLevel).toBe("BACHELOR");
+  });
+
+  it("is null when no study is marked", () => {
+    expect(highestEducationFields([study("Master Info", "2027")])).toBeNull();
+  });
+
+  it("keeps one mark at a time, and a second click removes it", () => {
+    const entries = [study("Licence", ""), study("Master", "")];
+    const marked = toggleHighest(entries, entries[1].key);
+    expect(marked.map((entry) => entry.highest)).toEqual([false, true]);
+    expect(toggleHighest(marked, entries[0].key).map((entry) => entry.highest)).toEqual([true, false]);
+    expect(toggleHighest(marked, entries[1].key).every((entry) => !entry.highest)).toBe(true);
+  });
+
+  it("marks the study matching an older profile's declared level", () => {
+    const entries = [study("Licence Info", ""), study("Master Info", "")];
+    expect(markDeclaredHighest(entries, "MASTER").map((entry) => entry.highest)).toEqual([false, true]);
+    expect(markDeclaredHighest(entries, "PHD").some((entry) => entry.highest)).toBe(false);
+  });
+
+  it("saves the level and the mark with the study", () => {
+    const [saved] = keptEducations([study("Master Info", "09/2027", { highest: true })]);
+    expect(saved).toMatchObject({ level: "MASTER", highest: true, endDate: "2027-09" });
+  });
+});
+
+describe("experienceYears", () => {
+  const job = (start: string, end: string) => ({ ...emptyPathEntry(), title: "Job", start, end });
+  const today = new Date(2026, 11, 14);
+
+  it("counts overlapping periods once", () => {
+    expect(experienceYears([job("01/2022", "12/2023"), job("06/2023", "12/2024")], today)).toBe(3);
+  });
+
+  it("counts an ongoing job until today", () => {
+    expect(experienceYears([job("12/2024", "")], today)).toBe(2);
+  });
+
+  it("is null when no job is dated to the month", () => {
+    expect(experienceYears([job("2022", "2023")], today)).toBeNull();
+  });
+});
+
+describe("pickerMonth", () => {
+  it("reads the form's notations and leaves free text alone", () => {
+    expect(pickerMonth("09/2024")).toEqual({ year: 2024, month: 9 });
+    expect(pickerMonth("2024")).toEqual({ year: 2024, month: null });
+    expect(pickerMonth("été 2024")).toBeNull();
   });
 });
