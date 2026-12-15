@@ -1,6 +1,11 @@
 import { MASTER_SKILLS } from "@/lib/constants";
 import { aliasesForSkill, normalizeSkillList } from "@/lib/skill-normalization";
 import type { ParsedCvData, ParsedCvEducation, ParsedCvExperience, ParsedCvLanguage, ParsedCvProject } from "@/lib/cv-parsed-data";
+import { cleanItems } from "@/lib/profile-entries";
+import { inferEducationLevel } from "@/lib/profile-form";
+import { certificationsIn, profileLinksIn } from "@/lib/cv-extras";
+import { canonicalLanguage, LANGUAGE_ALIASES } from "@/lib/language-names";
+import { deducedSkills } from "@/lib/cv-deduced-skills";
 
 /**
  * A fast local pass over a CV's extracted text.
@@ -20,12 +25,12 @@ import type { ParsedCvData, ParsedCvEducation, ParsedCvExperience, ParsedCvLangu
 const MAX_PARSE_CHARS = 100_000;
 const MAX_LINES = 3_000;
 const MAX_SUMMARY_CHARS = 1_200;
-const MAX_DESCRIPTION_CHARS = 1_200;
 
 type Section =
   | "summary"
   | "experience"
   | "volunteering"
+  | "associative"
   | "education"
   | "skills"
   | "languages"
@@ -39,6 +44,7 @@ const emptySections = (): Record<Section, string[]> => ({
   summary: [],
   experience: [],
   volunteering: [],
+  associative: [],
   education: [],
   skills: [],
   languages: [],
@@ -76,7 +82,11 @@ function respace(value: string) {
   return value.replace(/\S+/gu, (token) => {
     const key = fold(token).replace(/[^\p{L}\p{N}#+]/gu, "");
     if (SKILL_ALIAS_KEY_SET.has(key)) return token;
-    return token.replace(/(?<=\p{Ll})(?=\p{Lu}(?:\p{Ll}){2,})/gu, WORD_GAP);
+    // "DocuSign", "WebCenter", "JeSignExpert": a capital inside a short word
+    // is a brand. Only a word in lower case glued to the next one, or a run
+    // too long to be one word, lost its space.
+    return token.replace(/[\p{L}]+/gu, (word) =>
+      /^\p{Ll}{4,}/u.test(word) || word.length > 20 ? word.replace(/(?<=\p{Ll})(?=\p{Lu}(?:\p{Ll}){2,})/gu, WORD_GAP) : word);
   });
 }
 
@@ -106,7 +116,8 @@ function collapseLettering(value: string) {
 const SECTION_RULES: { section: Section; pattern: RegExp }[] = [
   { section: "summary", pattern: /^(?:a propos(?: de moi| du profil)?|about(?: me)?|profile|profil|summary|professional summary|resume|accroche|objectif(?: professionnel)?|presentation|intro(?:duction)?)$/ },
   { section: "experience", pattern: /^(?:experiences?(?: professionnelles?| de travail| personnelles?)?|professional experience|work experience|professional|work history|employment(?: history)?|career history|stages?|internships?|alternances?)$/ },
-  { section: "volunteering", pattern: /^(?:benevolat|volunteering|volunteer(?: work| experience)?|engagement associatif)$/ },
+  { section: "volunteering", pattern: /^(?:benevolat|volunteering|volunteer(?: work| experience)?)$/ },
+  { section: "associative", pattern: /^(?:engagements?(?: associatifs?| etudiants?)?|vie associative|activites associatives|associatif|associations?|extra[- ]?curricular(?: activities)?|leadership(?: & activities| and activities)?)$/ },
   { section: "education", pattern: /^(?:formations?(?: academiques?| scolaires?)?|education|academic background|parcours(?: academique| scolaire)?|etudes?|scolarite|diplomes?|degrees?)$/ },
   { section: "skills", pattern: /^(?:competences?(?: techniques?| organisationnelles?| informatiques?| applicatives?)?|skills?|hard skills|technical skills|expertises?|technologies|outils|logiciels|software|savoir[- ]faire)$/ },
   { section: "other", pattern: /^(?:soft skills|savoir[- ]etre)$/ },
@@ -156,26 +167,6 @@ const DATE_LINE_RE = new RegExp(String.raw`^(?:from\s+|since\s+|de\s+|du\s+|depu
 const SEASON_DATE_LINE_RE = /^(?:[eé]t[eé]|summer|winter|hiver|printemps|spring|automne|autumn|fall)\s+((?:19|20|21)\d{2})\s*:?\s*/i;
 const MONTH_RANGE_LINE_RE = new RegExp(String.raw`^(${MONTH_ALTERNATION})\s+(?:à|a|to|until)\s+(${MONTH_ALTERNATION})\s+((?:19|20|21)\d{2})\s*:?\s*`, "iu");
 
-const LANGUAGE_ALIASES: { canonical: string; aliases: string[] }[] = [
-  { canonical: "Français", aliases: ["français", "francais", "french", "francais"] },
-  { canonical: "Anglais", aliases: ["anglais", "english"] },
-  { canonical: "Allemand", aliases: ["allemand", "german", "deutsch"] },
-  { canonical: "Espagnol", aliases: ["espagnol", "spanish", "espanol"] },
-  { canonical: "Italien", aliases: ["italien", "italian", "italiano"] },
-  { canonical: "Mandarin", aliases: ["mandarin", "chinois", "chinese"] },
-  { canonical: "Cantonais", aliases: ["cantonais", "cantonese"] },
-  { canonical: "Arabe", aliases: ["arabe", "arabic"] },
-  { canonical: "Portugais", aliases: ["portugais", "portuguese", "portugues"] },
-  { canonical: "Néerlandais", aliases: ["néerlandais", "neerlandais", "dutch", "nederlands"] },
-  { canonical: "Japonais", aliases: ["japonais", "japanese"] },
-  { canonical: "Coréen", aliases: ["coreen", "korean"] },
-  { canonical: "Russe", aliases: ["russe", "russian"] },
-  { canonical: "Turc", aliases: ["turc", "turkish"] },
-  { canonical: "Catalan", aliases: ["catalan"] },
-  { canonical: "Gujarati", aliases: ["gujarati"] },
-  { canonical: "Hindi", aliases: ["hindi"] },
-  { canonical: "Polonais", aliases: ["polonais", "polish"] },
-];
 
 const LANGUAGE_PATTERNS = LANGUAGE_ALIASES.flatMap(({ canonical, aliases }) =>
   aliases.map((alias) => ({
@@ -201,6 +192,9 @@ const CURATED_SKILLS: string[] = [
   "Unreal Engine", ".NET", "Helm", "Pack Office", "Office 365", "Teams", "Zoom", "Esko WebCenter", "Jupyter",
   "scikit-learn", "SPSS", "STATA", "SAS", "REDCap", "QGIS", "Revit", "FreeRTOS", "KiCad", "Wireshark", "Bash",
   "FigJam", "Notion", "Latte", "Sketch", "Framer", "Miro", "Arduino", "Solidity", "Docker Compose", "Vitest",
+  "GitHub Actions", "GitLab CI", "Fastify", "OAuth2", "Prisma", "Sequelize", "Chart.js", "Tesseract.js", "MapLibre GL JS", "Leaflet",
+  "Socket.IO", "Supabase", "Vite", "Electron", "Tailwind CSS", "Canva",
+  "Service à la clientèle", "Gestion de caisse", "Relation client",
 ];
 
 /**
@@ -210,7 +204,7 @@ const CURATED_SKILLS: string[] = [
 const AMBIGUOUS_SKILLS = new Set([
   "java", "c", "r", "go", "rust", "swift", "word", "teams", "zoom", "excel", "angular", "react", "notion", "express",
   "spring boot", "sas", "rstudio", "graph theory", "sorting", "complexity analysis", "accounting", "comptabilite", "agile", "clean code",
-  "gestion de projet", "valorisation", "tableau",
+  "gestion de projet", "valorisation", "tableau", "service a la clientele", "gestion de caisse", "relation client",
 ]);
 
 const SKILL_ALIAS_INDEX = (() => {
@@ -235,18 +229,24 @@ const SKILL_ALIAS_KEY_SET = new Set(SKILL_ALIAS_INDEX.map(({ key }) => key.repla
 
 function knownSkills(text: string, options: { includeAmbiguous?: boolean } = {}) {
   const corpus = fold(text);
-  const found: { skill: string; index: number }[] = [];
+  const found: { skill: string; index: number; length: number }[] = [];
   for (const { skill, key, pattern } of SKILL_ALIAS_INDEX) {
-    if (!options.includeAmbiguous && AMBIGUOUS_SKILLS.has(fold(skill)) && key === fold(skill)) continue;
+    // An everyday word, in any of its spellings ("accounting" in "accounting
+    // firms"), is not a skill in prose; a technical form ("reactjs") still is.
+    if (!options.includeAmbiguous && AMBIGUOUS_SKILLS.has(key)) continue;
     const match = pattern.exec(corpus);
     if (!match) continue;
     // "C++" is not "C".
     if (key === "c" && /c\+\+/.test(corpus)) continue;
     if (skill === "JavaScript" && key === "js" && /[\p{L}\p{N}]+\.$/u.test(corpus.slice(0, match.index))) continue;
-    found.push({ skill, index: match.index });
+    found.push({ skill, index: match.index, length: match[0].length });
   }
-  found.sort((left, right) => left.index - right.index);
-  return [...new Set(found.map(({ skill }) => skill))];
+  // "GitHub Actions" is one tool, not GitHub as well: a match inside a
+  // longer one is dropped.
+  const kept = found.filter((inner) => !found.some((outer) => outer !== inner && outer.length > inner.length
+    && outer.index <= inner.index && inner.index + inner.length <= outer.index + outer.length));
+  kept.sort((left, right) => left.index - right.index);
+  return [...new Set(kept.map(({ skill }) => skill))];
 }
 
 function cleanLine(line: string) {
@@ -346,6 +346,9 @@ function scanSections(text: string): ParsedSections {
       skipNext = isLabelLine(line);
       continue;
     }
+    // The first word of a heading set on two lines, "SELECTED" above
+    // "PROJECTS", belongs to the heading.
+    if (/^(?:selected|key|main|relevant|other|additional|academic|personal|professional|technical|soft|principaux|principales|autres)$/.test(plainHeading(line)) && lines[lineIndex + 1] && sectionWithRemainder(lines[lineIndex + 1])) continue;
     if (skipNext) {
       skipNext = false;
       continue;
@@ -364,7 +367,7 @@ function scanSections(text: string): ParsedSections {
       const nextLines = lines.slice(lineIndex + 1, lineIndex + 3).join(" ");
       const educationCuePattern = /\b(?:baccalaur[eé]at|bachelor|licence|master|mba|msc|meng|bsc|phd|doctorat|dut|but\b|bts|deug|degree|dipl[oô]me|formation|first year|premi[eè]re ann[eé]e)\b/i;
       const educationCueInLine = educationCuePattern.test(remainder);
-      const needsFallback: boolean = !current || !["experience", "education", "volunteering"].includes(current);
+      const needsFallback: boolean = !current || !["experience", "education", "volunteering", "associative"].includes(current);
       const educationCue: boolean = educationCueInLine || (needsFallback && educationCuePattern.test(nextLines));
       const destination: Section = educationCue ? "education" : "experience";
       const educationRescue = current === "experience" && educationCueInLine;
@@ -472,7 +475,10 @@ const STREET_RE = /\b(?:rue|avenue|av\.|boulevard|bd|route|chemin|impasse|place|
 
 function cityFromSegment(segment: string) {
   const value = cleanContactLine(segment).replace(/^[,;.\s]+|[,;.\s]+$/g, "");
-  if (!value || value.length > 60) return null;
+  if (!value || value.length > 80) return null;
+  // A full postal address ends on its town: "12 rue X, 42260 Bussy-Albieux".
+  const town = value.match(/\b\d{5}\s+(\p{Lu}[\p{L}'’ -]{1,40})$/u);
+  if (town) return cleanCityName(town[1]);
   if (STREET_RE.test(value)) return null;
   const withPostal = value.match(/^(.+?)\s*\((\d{2,5})\)$/);
   if (withPostal) return cleanCityName(withPostal[1]);
@@ -630,6 +636,8 @@ type DraftEntry = {
   bullets: string[];
   date: { startDate: string | null; endDate: string | null } | null;
   headerLineCount: number;
+  /** The lines the CV marked with a bullet, as opposed to plain lines. */
+  marked: Set<string>;
 };
 
 /**
@@ -645,7 +653,7 @@ function splitEntries(lines: string[]): DraftEntry[] {
   let current: DraftEntry | null = null;
   let pendingContext: string | null = null;
   const start = (): DraftEntry => {
-    const entry: DraftEntry = { lines: [], bullets: [], date: null, headerLineCount: 0 };
+    const entry: DraftEntry = { lines: [], bullets: [], date: null, headerLineCount: 0, marked: new Set() };
     entries.push(entry);
     return entry;
   };
@@ -688,7 +696,10 @@ function splitEntries(lines: string[]): DraftEntry[] {
       const rest = cleanLine(line.slice(dateLine[0].length)).replace(/^[:|,;\-–—·]+/, "").trim();
       if (rest.length > 2 && !looksLikeLocation(rest)) {
         const titleAndDetail = !isDegreeText(rest) ? rest.match(/^(.{2,90}?)(?:,\s+|\s+[—–]\s+)(.{3,})$/u) : null;
-        if (titleAndDetail) {
+        // A long sentence going on in lower case after its comma is one line,
+        // not a title and its detail.
+        const oneSentence = titleAndDetail && titleAndDetail[1].length > 40 && /^\p{Ll}/u.test(titleAndDetail[2]);
+        if (titleAndDetail && !oneSentence) {
           current.lines.push(titleAndDetail[1]);
           current.headerLineCount += 1;
           current.bullets.push(titleAndDetail[2]);
@@ -703,6 +714,7 @@ function splitEntries(lines: string[]): DraftEntry[] {
     if (bullet) {
       if (!current) current = start();
       current.bullets.push(line);
+      current.marked.add(line);
       continue;
     }
 
@@ -756,29 +768,50 @@ function isLocationOnly(line: string | null) {
   return looksLikeLocation(line) || /^[\p{L}'’.\- ]+,\s*[\p{L}'’.\- ]+$/u.test(line);
 }
 
-function descriptionFrom(entry: DraftEntry) {
+/**
+ * The lines under an entry's header, as items: one per bullet or line. A line
+ * that starts in lower case goes on with the one before it, the way a long
+ * bullet wraps in a PDF.
+ */
+function itemsFrom(entry: DraftEntry): string[] {
   const timeHeader = entry.lines[0]?.match(TIME_PREFIX_RE);
-  const lines = [...entry.lines.slice(Math.max(entry.headerLineCount, timeHeader ? 1 : 0)).filter((line) => !isLocationOnly(line)), ...entry.bullets]
-    .map(cleanLine)
-    .filter(Boolean);
-  const text = lines.join(" ").replace(/\s+/g, " ").trim();
-  if (!text) return null;
-  return text.length > MAX_DESCRIPTION_CHARS ? `${text.slice(0, MAX_DESCRIPTION_CHARS - 1).trimEnd()}…` : text;
+  let lines = [...entry.lines.slice(Math.max(entry.headerLineCount, timeHeader ? 1 : 0)).filter((line) => !isLocationOnly(line)), ...entry.bullets];
+  // When the CV lists the missions with bullets, the plain lines before them
+  // are the frame, not missions: "Job d'été", "Missions principales :" or a
+  // sentence on the company.
+  const firstMarked = lines.findIndex((line) => entry.marked.has(line));
+  if (firstMarked > 0) lines = lines.slice(firstMarked);
+  return joinWrapped(lines.map(cleanLine).filter((line) => line && !isLanguageLine(line)));
 }
 
-function educationDescriptionFrom(entry: DraftEntry, institution: string) {
-  const description = descriptionFrom(entry);
-  if (!description || !institution) return description;
+/** Items from lines, a wrapped one put back on the line it continues: it
+ * starts in lower case, or the line before ends on a comma or a connector
+ * ("with", "pour"), the way a long bullet wraps in a PDF. */
+function joinWrapped(lines: string[]): string[] {
+  const items: string[] = [];
+  for (const line of lines) {
+    const previous = items.at(-1);
+    if (previous && (/^[\p{Ll}(&]/u.test(line) || /(?:,|\b(?:et|and|de|des|du|of|the|with|avec|pour|for))$/iu.test(previous))) {
+      items[items.length - 1] = `${previous} ${line}`;
+    } else items.push(line);
+  }
+  return cleanItems(items);
+}
+
+function educationItemsFrom(entry: DraftEntry, institution: string): string[] {
+  const items = itemsFrom(entry);
+  if (!items.length || !institution) return items;
   const genericInstitution = /^(?:(?:the\s+)?university|universit[eé]|college|institute|institut|school|lyc[eé]e|[ée]cole|cpe|iut|insa)\s+/iu;
   const prefixes = [institution, institution.replace(genericInstitution, "")].filter(Boolean).sort((left, right) => right.length - left.length);
+  const [first, ...rest] = items;
   for (const prefix of prefixes) {
-    const match = description.match(new RegExp(`^${escapeRegex(prefix)}(?=$|[,\\s])`, "iu"));
+    const match = first.match(new RegExp(`^${escapeRegex(prefix)}(?=$|[,\\s])`, "iu"));
     if (!match) continue;
-    let remaining = description.slice(match[0].length).trimStart();
+    let remaining = first.slice(match[0].length).trimStart();
     remaining = remaining.replace(/^,\s*[^,]+,\s*(?:france|united states|usa|uk|united kingdom|canada|germany|spain|italy|switzerland|belgium|netherlands)\s*/i, "");
-    return remaining || null;
+    return remaining ? [remaining, ...rest] : rest;
   }
-  return description;
+  return items;
 }
 
 function experiencePlacement(lines: string[], headerLineCount: number) {
@@ -934,7 +967,10 @@ function skillTokens(line: string) {
     .flatMap((token) => {
       if (fold(token) === "c") return ["C"];
       const matches = knownSkills(token, { includeAmbiguous: true });
-      return matches.length ? matches : categoryLine ? [] : [token];
+      if (matches.length) return matches;
+      // Under a category ("Backend: Node.js, Fastify"), an unknown name is a
+      // skill all the same, unless it is a spoken language or its level.
+      return categoryLine && LANGUAGE_PATTERNS.some(({ pattern }) => pattern.test(fold(token))) ? [] : [token.replace(/^\p{Ll}(?=\p{Ll})/u, (first) => first.toUpperCase())];
     });
 }
 
@@ -962,7 +998,15 @@ function extractSkills(lines: string[], skillsSection: string[], contextText: st
     if (!labelled) continue;
     for (const token of skillTokens(labelled[1])) found.push(token);
   }
+  // A skills line that wraps ("transactions &" then "concurrency") is read
+  // whole.
+  const skillLines: string[] = [];
   for (const line of skillsSection) {
+    const previous = skillLines.at(-1);
+    if (previous && /(?:[,&/+]|\b(?:and|et))\s*$/i.test(previous) && !BULLET_RE.test(line)) skillLines[skillLines.length - 1] = `${previous} ${line.trim()}`;
+    else skillLines.push(line);
+  }
+  for (const line of skillLines) {
     for (const token of skillTokens(line)) found.push(token);
     // A line that wraps its technologies in prose still names known skills.
     for (const skill of knownSkills(line, { includeAmbiguous: true })) found.push(skill);
@@ -991,23 +1035,16 @@ function languageLevel(line: string): string | null {
   return null;
 }
 
-/** The word a CV uses for its language, kept for the profile. */
-function languageLabel(line: string, canonical: string, preferFrench: boolean) {
-  if (preferFrench) return canonical;
-  // A CV written in English lists "English", one written in French lists
-  // "Anglais": the word stays as the person wrote it.
-  const aliases = LANGUAGE_ALIASES.find((entry) => entry.canonical === canonical)?.aliases ?? [];
-  const foldAll = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("fr-FR").replace(/[’']/g, "'");
-  const words = line.split(/[\s:|,;/]+/).filter(Boolean);
-  for (const word of words) {
-    if (aliases.includes(foldAll(word))) {
-      return word.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, "").replace(/^\p{Ll}/u, (first) => first.toUpperCase());
-    }
-  }
-  return canonical;
+
+/** A line that only states languages, "Français : langue maternelle |
+ * Anglais : B2", wherever a two-column layout dropped it. */
+function isLanguageLine(line: string) {
+  if (line.length > 160) return false;
+  const normalized = fold(line);
+  return LANGUAGE_PATTERNS.some(({ pattern }) => pattern.exec(normalized)?.index === 0) && parseLanguages([], [line]).length > 0;
 }
 
-function parseLanguages(lines: string[], loneLines: string[], preferFrench: boolean) {
+function parseLanguages(lines: string[], loneLines: string[]) {
   const found = new Map<string, ParsedCvLanguage>();
   // Outside the languages section, a line counts only when it pairs a
   // language with a level ("Anglais : courant").
@@ -1034,13 +1071,23 @@ function parseLanguages(lines: string[], loneLines: string[], preferFrench: bool
       // With no stated level, leave the entry to the person instead of
       // calling a language "intermediate" on their behalf.
       if (!level || (loose && !/[:|]/.test(segment) && !/[A-C][12]\b/i.test(segment) && !/\b(?:native|maternelle|mother tongue|bilingual|bilingue|fluent|courant|advanced|proficient|intermediate|basique|basic)\b/i.test(segment))) continue;
-      found.set(canonical, { language: languageLabel(line, canonical, preferFrench), level });
+      found.set(canonical, { language: canonical, level });
     }
   }
   return [...found.values()];
 }
 
 // --- Projects ----------------------------------------------------------------
+
+/** The setting a project heading names, in the profile's words. */
+const PROJECT_SETTINGS: { value: string; pattern: RegExp }[] = [
+  { value: "Projet personnel", pattern: /\s*[-–—(]?\s*\b(?:personal project|side project|projet personnel)\b\)?/i },
+  { value: "Projet d'études", pattern: /\s*[-–—(]?\s*\b(?:academic project|school project|university project|student project|projet (?:d['’][ée]tudes?|acad[ée]mique|scolaire|universitaire|de groupe))\b\)?/i },
+];
+const PROJECT_SETTING_WORD_RE = /^(?:academic|school|university|student|universitaire|scolaire)\b/i;
+
+/** A web address written without its scheme: "notes.example.com". */
+const BARE_ADDRESS_RE = /\b(?:[\w-]+\.)+(?:com|fr|io|dev|app|net|org|me|eu|co|tech|site)\b(?:\/[^\s,;)]*)?/i;
 
 function parseProjects(lines: string[]) {
   const result: ParsedCvProject[] = [];
@@ -1055,7 +1102,14 @@ function parseProjects(lines: string[]) {
     const prefix = name.match(/^([^,:]{2,60}),\s+(.+)$/);
     const prefixTech = prefix && !/[.]/.test(prefix[1]) ? prefix[1] : null;
     const head = cleanLine(prefixTech && prefix ? prefix[2] : name);
-    const [inlineName, ...rest] = head.split(/\s*:\s+/);
+    const [headName, ...rest] = head.split(/\s*:\s+/);
+    // "CPE Notes - notes.example.com Personal Project": the address and the
+    // setting are read, then left out of the name.
+    const setting = PROJECT_SETTINGS.find(({ pattern }) => pattern.test(headName))
+      // "Academic ERP Project" keeps its name and says where it was done.
+      ?? (PROJECT_SETTING_WORD_RE.test(headName) ? { value: "Projet d'études", pattern: /$^/ } : undefined);
+    const address = headName.match(BARE_ADDRESS_RE)?.[0] ?? null;
+    const inlineName = cleanLine(headName.replace(setting?.pattern ?? /$^/, "").replace(address ?? /$^/, "")).replace(/\s+[-–—]\s*$/, "");
     const trailingStack = inlineName.includes(" - ") ? inlineName.split(/\s+-\s+/).slice(1).join(" - ") : "";
     const title = cleanLine(inlineName.split(/\s+-\s+/)[0]).replace(/[,;.\s]+$/, "");
     const inlineDescription = rest.join(": ");
@@ -1063,21 +1117,25 @@ function parseProjects(lines: string[]) {
     const technologies = normalizeSkillList([
       ...(prefixTech ? knownSkills(prefixTech, { includeAmbiguous: true }) : []),
       ...(trailingStack ? knownSkills(trailingStack, { includeAmbiguous: true }) : []),
-      ...stack.flatMap((line) => line.startsWith("\u0002")
-        ? knownSkills(line.slice(1))
-        : [...skillTokens(line), ...knownSkills(line, { includeAmbiguous: true })]),
+      // A stack line closing a project names its technologies, known or not:
+      // "Angular · MapLibre GL JS · Tesseract.js".
+      ...stack.flatMap((line) => [...skillTokens(line.replace(/^\u0002/, "")), ...knownSkills(line, { includeAmbiguous: true })]),
       ...(!hasExplicitStack ? knownSkills(inlineDescription, { includeAmbiguous: true }) : []),
       ...(!hasExplicitStack ? knownSkills(bullets.join(" ")) : []),
     ]);
-    const description = cleanLine([inlineDescription, ...bullets].filter(Boolean).join(" "));
+    const highlights = joinWrapped([inlineDescription, ...bullets].map(cleanLine).filter(Boolean));
     if (!title) return;
-    const text = `${name} ${description}`;
+    const text = `${name} ${highlights.join(" ")}`;
+    const link = inferredUrl(text) ?? (address ? `https://${address}` : null);
     result.push({
       name: title,
-      description,
+      organization: setting?.value ?? null,
+      startDate: null,
+      endDate: null,
+      highlights,
       technologies,
-      url: inferredUrl(text),
-      repositoryUrl: /github\.com\//i.test(text) ? inferredUrl(text) : null,
+      url: link && !/github\.com\//i.test(link) ? link : null,
+      repositoryUrl: link && /github\.com\//i.test(link) ? link : null,
     });
   };
 
@@ -1101,7 +1159,7 @@ function parseProjects(lines: string[]) {
       continue;
     }
     // "Java · Algorithms · Data Structures" closes a project with its stack.
-    if (current && SEPARATOR_RE.test(line) && !/[.:]/.test(line) && line.length <= 120) {
+    if (current && SEPARATOR_RE.test(line) && line.length <= 120 && !/[.!?:]$|:\s/.test(line) && (!/\./.test(line) || knownSkills(line).length >= 2)) {
       current.stack.push(`\u0002${line}`);
       continue;
     }
@@ -1165,7 +1223,7 @@ function educationLevelFrom(text: string) {
 function fieldOfStudyFrom(lines: string[]) {
   const packagingIndex = lines.findIndex((line) => /\b(?:bachelor\s+universitaire\s+de\s+technologie|but)\s+/i.test(line));
   const packagingDegree = packagingIndex >= 0
-    ? lines[packagingIndex].match(/\b(?:bachelor\s+universitaire\s+de\s+technologie|but)\s+(.+?)(?=\s*\(but\b|[|;. ]?\s*$)/i)
+    ? lines[packagingIndex].match(/\b(?:bachelor\s+universitaire\s+de\s+technologie|but)\s+(?:(?:in|en|of)\s+)?(.+?)(?=\s*\(but\b|\s+[-–—]\s+|[|;. ]?\s*$)/i)
     : null;
   if (packagingDegree) {
     const subject = cleanLine(packagingDegree[1]).replace(LEVEL_NOTE_RE, "").trim();
@@ -1223,7 +1281,7 @@ function educationYears(education: ParsedCvEducation[]) {
 }
 
 /** A title line under the name, or the line that says what the person seeks. */
-function headlineFrom(header: string[], nameLine: string | null, summary: string | null, education: ParsedCvEducation[]) {
+function headlineFrom(header: string[], nameLine: string | null) {
   const explicit = header.map((line) => line.match(/^(?:titre|headline|profession|poste recherche|desired role)\s*[:|]\s*(.{3,130})$/i)?.[1] ?? null).find(Boolean);
   if (explicit) return cleanLine(explicit);
   const index = nameLine ? header.findIndex((line) => cleanLine(line) === nameLine) : -1;
@@ -1232,14 +1290,58 @@ function headlineFrom(header: string[], nameLine: string | null, summary: string
     const line = cleanContactLine(raw);
     if (!line || line.length < 3 || line.length > 130) continue;
     if (/^\+?[\d\s()./-]{8,}$/.test(line) || EMAIL_RE.test(raw) || URL_RE.test(raw)) continue;
+    // A contact line: a phone number or a bare address among other details.
+    if (/(?:\+?\d[\s.-]?){9,}/.test(raw) || /\b[\w-]+\.(?:com|fr|io|dev|net|org|me|eu|app)\b/i.test(raw)) continue;
     if (isNameLine(line) || rangeIn(line) || isCategoryLine(raw) || isLabelLine(line) || /^(?:pr[eê]t\(?e?\)? [aà] d[eé]m[eé]nager|willing to relocate)\b/i.test(line)) continue;
     if (line.split(/\s+/).length > 12) continue;
     return cleanLine(line);
   }
-  const firstSentence = summary?.split(/(?<=\.)\s/)[0]?.replace(/\.$/, "") ?? null;
-  if (firstSentence && firstSentence.length <= 120) return firstSentence;
-  const degree = education[0]?.degree;
-  return degree && degree.length <= 120 ? degree : null;
+  // No title line: the field stays empty rather than borrowing a degree or
+  // a sentence the person did not write as their title.
+  return null;
+}
+
+const ASSOCIATION_RE = /\b(?:association|asso|bde|bds|bda|bureau des (?:[ée]l[eè]ves|[ée]tudiants|sports|arts)|student (?:union|association|council|society)|junior[- ]entreprise|club)\b/i;
+const ROLE_ONLY_RE = /^(?:b[ée]n[ée]vol(?:at|e)|volunteer(?:ing)?)$/i;
+
+/** "Festival X - Lyon" without its town. */
+const withoutPlace = (value: string) => value.split(/\s+[-–—]\s+/)[0].trim();
+
+const capitalized = (value: string) => value.replace(/^\p{Ll}/u, (first) => first.toUpperCase());
+
+/**
+ * The roles held in one association, as one personal experience: the
+ * association names it, it spans every role, and each role is one of its
+ * points, with its own years when they differ ("Membre du conseil
+ * d'administration (2020-2022)").
+ */
+function associationProjects(entries: ParsedCvExperience[]): ParsedCvProject[] {
+  const groups = new Map<string, ParsedCvExperience[]>();
+  for (const entry of entries) {
+    const key = fold(withoutPlace(entry.company || entry.title)).replace(/['’]/g, "'");
+    groups.set(key, [...(groups.get(key) ?? []), entry]);
+  }
+  return [...groups.values()].map((roles) => {
+    const starts = roles.map((role) => role.startDate).filter((value): value is string => Boolean(value)).sort();
+    const ends = roles.map((role) => role.endDate);
+    const startDate = starts[0] ?? null;
+    const endDate = ends.some((value) => value === null || value === "Aujourd'hui") ? null : (ends.filter(Boolean).sort().at(-1) ?? null);
+    const span = (role: ParsedCvExperience) => {
+      if (roles.length < 2 || (role.startDate === startDate && role.endDate === endDate)) return "";
+      const years = [role.startDate, role.endDate].map((value) => value?.slice(0, 4)).filter(Boolean);
+      return years.length ? ` (${[...new Set(years)].join("-")})` : "";
+    };
+    return {
+      name: withoutPlace(roles[0].company || roles[0].title),
+      organization: "Association",
+      startDate,
+      endDate,
+      highlights: joinWrapped(roles.flatMap((role) => [role.company ? `${role.title}${span(role)}` : "", ...role.missions]).filter(Boolean)).map(capitalized),
+      technologies: [],
+      url: null,
+      repositoryUrl: null,
+    };
+  });
 }
 
 /** Parse common CV structure locally, without network, model setup or retries. */
@@ -1253,8 +1355,14 @@ export function parseCvWithRules(rawText: string): ParsedCvData {
   const phone = firstPhone(header);
   const location = firstLocation(header);
 
-  const experienceEntries = splitEntries([...sections.experience, ...sections.volunteering]);
-  for (const entry of experienceEntries) {
+  const experienceEntries = splitEntries(sections.experience);
+  // Volunteering and student life are personal experiences, in the profile's
+  // third list, with their setting.
+  const engagementEntries = [
+    ...splitEntries(sections.volunteering).map((entry) => ({ entry, setting: "Bénévolat" })),
+    ...splitEntries(sections.associative).map((entry) => ({ entry, setting: "Association" })),
+  ];
+  for (const entry of [...experienceEntries, ...engagementEntries.map(({ entry }) => entry)]) {
     if (!entry.headerLineCount) continue;
     const next = entry.lines[entry.headerLineCount] ?? entry.bullets[0];
     if (next && next.length <= 120 && /^[\p{Lu}][\p{L}\d'’&.-]{1,40},\s*\S/u.test(next)) {
@@ -1302,14 +1410,43 @@ export function parseCvWithRules(rawText: string): ParsedCvData {
     }
   }
 
-  const experiences: ParsedCvExperience[] = experienceEntries
+  const readEntries = experienceEntries
     .filter((entry) => entry.date || entry.bullets.length)
     .map((entry) => {
       const { title, place } = experiencePlacement(entry.lines, entry.headerLineCount);
-      return { title, company: place, startDate: entry.date?.startDate ?? null, endDate: entry.date?.endDate ?? null, description: descriptionFrom(entry) };
+      return { title, company: place, startDate: entry.date?.startDate ?? null, endDate: entry.date?.endDate ?? null, missions: itemsFrom(entry) };
     })
-    .filter((entry) => !/^(?:participation|contribution)\b/i.test(entry.title))
     .filter((entry) => entry.title || entry.company);
+  const isVolunteering = (title: string) => /(?:b[eé]n[eé]vol|volunteer)/i.test(title);
+  // A role in an association or a student club, listed among the jobs by a
+  // CV that has no section for it, is a personal experience too.
+  const isAssociation = (entry: ParsedCvExperience) => ASSOCIATION_RE.test(`${entry.title} ${entry.company}`);
+  const experiences: ParsedCvExperience[] = readEntries
+    .filter((entry) => !isVolunteering(entry.title) && !isAssociation(entry))
+    .filter((entry) => !/^(?:participation|contribution)\b/i.test(entry.title));
+  const engagements: ParsedCvProject[] = [
+    ...readEntries.filter((entry) => isVolunteering(entry.title)).map((entry) => ({ entry, setting: "Bénévolat" })),
+    ...engagementEntries
+      .filter(({ entry }) => entry.date || entry.bullets.length || entry.lines.length)
+      .map(({ entry, setting }) => {
+        const { title, place } = experiencePlacement(entry.lines, entry.headerLineCount);
+        return { entry: { title, company: place, startDate: entry.date?.startDate ?? null, endDate: entry.date?.endDate ?? null, missions: itemsFrom(entry) }, setting };
+      }),
+  ]
+    .filter(({ entry }) => entry.title || entry.company)
+    .map(({ entry, setting }) => ({
+      // "Bénévolat" alone is the setting, not a name: the event or the
+      // association names the experience.
+      name: ROLE_ONLY_RE.test(entry.title) && entry.company ? withoutPlace(entry.company) : [entry.title, entry.company].filter(Boolean).join(" - "),
+      organization: setting,
+      startDate: entry.startDate,
+      endDate: entry.endDate,
+      highlights: entry.missions.map(capitalized),
+      technologies: [],
+      url: null,
+      repositoryUrl: null,
+    }));
+  engagements.unshift(...associationProjects(readEntries.filter((entry) => !isVolunteering(entry.title) && isAssociation(entry))));
   const latestProfessionalStart = experiences
     .filter((entry) => !/(?:b[eé]n[eé]vol|volunteer)/i.test(entry.title))
     .map((entry) => entry.startDate)
@@ -1329,32 +1466,56 @@ export function parseCvWithRules(rawText: string): ParsedCvData {
       const institution = placement.institution;
       const programmeNote = entry.lines.slice(0, entry.headerLineCount).find((line) => /^\([\p{Lu}\d-]{2,}\)$/u.test(line));
       if (programmeNote && degree && !degree.includes(programmeNote)) degree = `${degree} ${programmeNote}`;
-      return { degree, institution, startDate: entry.date?.startDate ?? null, endDate: entry.date?.endDate ?? null, description: educationDescriptionFrom(entry, institution) };
+      return {
+        degree,
+        institution,
+        startDate: entry.date?.startDate ?? null,
+        endDate: entry.date?.endDate ?? null,
+        highlights: educationItemsFrom(entry, institution),
+        level: inferEducationLevel(degree) || null,
+      };
     })
     .filter((entry) => entry.degree || entry.institution)
     .sort((left, right) => (right.startDate ?? "").localeCompare(left.startDate ?? ""));
 
   const educationText = sections.education.join(" ");
+  // A programme left after its first semester is not the degree the person
+  // holds or prepares.
+  const leftEarly = (entry: ParsedCvEducation) => /(?:semestre|semester).*(?:1|premier|first|uniquement|only)/i.test(`${entry.degree} ${entry.highlights.join(" ")}`);
+  const levelRank = (entry: ParsedCvEducation) => ["HIGH_SCHOOL", "ASSOCIATE", "BACHELOR", "MASTER", "PHD"].indexOf(entry.level ?? "");
+  const mainDegree = educationHistory
+    .filter((entry) => !leftEarly(entry) && entry.degree)
+    .reduce<ParsedCvEducation | null>((best, entry) => (!best || levelRank(entry) > levelRank(best) ? entry : best), null);
   const graduationYear =
     educationHistory
-      .filter((entry) => !/(?:semestre|semester).*(?:1|premier|first|uniquement|only)/i.test(`${entry.degree} ${entry.description ?? ""}`))
+      .filter((entry) => !leftEarly(entry))
       .map((entry) => Number(entry.endDate?.slice(0, 4) ?? entry.startDate?.slice(0, 4) ?? NaN))
       .filter((year) => Number.isFinite(year) && year <= 2150)
       .sort((left, right) => right - left)[0] ?? null;
   const yearsMatch = boundedText.match(/\b(\d{1,2})\s*\+?\s*(?:ans?|years?)\s+(?:d['’]experience|of experience|experience professionnelle)/i);
 
-  const projects = parseProjects(sections.projects);
-  const explicitHeadline = headlineFrom(header, name.line, null, educationHistory);
+  const projects = [...parseProjects(sections.projects), ...engagements];
+  const headline = headlineFrom(header, name.line);
   const summary = summaryFrom(sections.summary) ?? summaryFrom(header.filter((line) => {
     const value = cleanLine(line);
-    return value.length >= 24 && value !== explicitHeadline && !EMAIL_RE.test(value) && !URL_RE.test(value) && !STREET_RE.test(value) && !/\b\d{5}\b/.test(value) && !/^\+?[\d\s()./-]{8,}$/.test(value) && !isLabelLine(value) && !isCategoryLine(value) && !/^(?:pr[eê]t\(?e?\)? [aà] d[eé]m[eé]nager|willing to relocate)\b/i.test(value);
+    return value.length >= 24 && value !== headline && !EMAIL_RE.test(value) && !URL_RE.test(value) && !STREET_RE.test(value) && !/\b\d{5}\b/.test(value) && !/^\+?[\d\s()./-]{8,}$/.test(value) && !isLabelLine(value) && !isCategoryLine(value) && !/^(?:pr[eê]t\(?e?\)? [aà] d[eé]m[eé]nager|willing to relocate)\b/i.test(value);
   }));
-  const headline = headlineFrom(header, name.line, summary, educationHistory);
   const yearsOfExperience = yearsMatch
     ? Number(yearsMatch[1])
     : experiences.length
       ? experienceYears(experiences)
       : null;
+
+  const languages = withCertifications(
+    parseLanguages(
+      sections.languages,
+      [...header, summary ?? "", ...sections.experience, ...sections.education],
+    ),
+    certificationsIn([...sections.languages, ...sections.certifications, ...sections.skills, ...sections.other, summary ?? ""].join("\n")),
+  );
+  // Inside this module "Aujourd'hui" marks an entry still going on; the
+  // profile says it with an empty end.
+  const ongoing = (value: string | null) => (value === "Aujourd'hui" ? null : value);
 
   return {
     firstName: name.firstName,
@@ -1364,20 +1525,39 @@ export function parseCvWithRules(rawText: string): ParsedCvData {
     location,
     headline,
     summary,
+    ...profileLinksIn(boundedText, header),
     educationLevel: educationLevelFrom(educationText) ?? (educationYears(educationHistory) >= 5 ? "MASTER" : null),
-    fieldOfStudy: fieldOfStudyFrom(sections.education),
+    fieldOfStudy: (mainDegree && fieldOfStudyFrom([mainDegree.degree])) || fieldOfStudyFrom(sections.education),
     graduationYear,
     yearsOfExperience,
-    skills: extractSkills(allLines, sections.skills, [summary ?? "", ...sections.experience, ...sections.volunteering, ...experiences.map((entry) => entry.description ?? ""), ...projects.map((project) => project.description)].filter(Boolean).join(" \n"), projects.flatMap((project) => project.technologies)),
-    languages: parseLanguages(
-      sections.languages,
-      [...header, summary ?? "", ...sections.experience, ...sections.education],
-      /\b(?:france|fran[cç]ais|fran[cç]aise|langues?|expérience|expériences)\b/i.test(boundedText),
-    ),
-    experiences,
-    educationHistory,
-    projects,
+    skills: normalizeSkillList([
+      ...extractSkills(allLines, sections.skills, [summary ?? "", ...sections.experience, ...sections.volunteering, ...sections.associative, ...experiences.flatMap((entry) => entry.missions), ...projects.flatMap((project) => project.highlights)].filter(Boolean).join(" \n"), projects.flatMap((project) => project.technologies)),
+      // Then what the path shows without naming it, after the skills written.
+      ...deducedSkills([
+        summary ?? "",
+        ...experiences.flatMap((entry) => [entry.title, ...entry.missions]),
+        ...projects.flatMap((project) => [project.name, ...project.highlights]),
+        ...educationHistory.flatMap((entry) => entry.highlights),
+      ].join("\n")),
+    ]),
+    languages,
+    experiences: experiences.map((entry) => ({ ...entry, endDate: ongoing(entry.endDate) })),
+    educationHistory: educationHistory.map((entry) => ({ ...entry, endDate: ongoing(entry.endDate) })),
+    projects: projects.map((entry) => ({ ...entry, endDate: ongoing(entry.endDate) })),
   };
+}
+
+/** Puts each certificate on the language it proves, when the CV lists that
+ * language: a level is not invented for a language named nowhere else. */
+function withCertifications(languages: ParsedCvLanguage[], found: ReturnType<typeof certificationsIn>): ParsedCvLanguage[] {
+  if (!found.length) return languages;
+  const canonicalOf = canonicalLanguage;
+  return languages.map((language) => {
+    const certifications = found
+      .filter((certification) => canonicalOf(certification.language) === canonicalOf(language.language))
+      .map(({ name, score }) => ({ name, score }));
+    return certifications.length ? { ...language, certifications } : language;
+  });
 }
 
 /** Professional experience spans the period covered by its entries. */

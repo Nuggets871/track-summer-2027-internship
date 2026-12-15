@@ -230,7 +230,11 @@ const LEVEL_RULES: { level: string; pattern: RegExp }[] = [
  * "Master Data Science" is a master, "BTS SIO" a bac+2. Empty when unsure. */
 export function inferEducationLevel(title: string): string {
   const value = fold(title);
-  return LEVEL_RULES.find(({ pattern }) => pattern.test(value))?.level ?? "";
+  // A level the title states, "(Niveau Licence)" or "(level: bac+3)", beats
+  // the words of the diploma: a school can be left after its first year.
+  const stated = value.match(/\((?:niveau|level)\s*:?\s*([^)]+)\)/)?.[1];
+  const statedLevel = stated ? LEVEL_RULES.find(({ pattern }) => pattern.test(stated))?.level : undefined;
+  return statedLevel ?? LEVEL_RULES.find(({ pattern }) => pattern.test(value))?.level ?? "";
 }
 
 /** What the profile's summary fields say about studies, read from the entry

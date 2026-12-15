@@ -3,27 +3,63 @@ import { resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseCvWithRules } from "../../src/lib/cv-local-parser";
 import type { ParsedCvData } from "../../src/lib/cv-parsed-data";
+import { isOngoingEnd } from "../../src/lib/entry-dates";
+import { canonicalLanguage } from "../../src/lib/language-names";
+import { normalizeSkillList } from "../../src/lib/skill-normalization";
+import { toEducation, toExperience, toProject } from "../../src/lib/profile-entries";
 
 type Entry = Record<string, unknown>;
 type ResultRow = { field: string; expected: unknown; actual: unknown; status: string; correct: boolean };
 
 // CV_FIXTURES points at another folder of cases, such as fixtures-private/.
 const root = process.env.CV_FIXTURES ? resolve(process.env.CV_FIXTURES) : fileURLToPath(new URL("./fixtures/", import.meta.url));
+// --reference <dossier> compares with <dossier>/<cas>.json (a model's reading,
+// say) instead of each case's expected.json.
+const referenceFlag = process.argv.indexOf("--reference");
+const referenceDir = referenceFlag > -1 ? resolve(process.argv[referenceFlag + 1]) : null;
+// --actual <dossier> scores the readings saved in <dossier>/<cas>.json (the
+// model's, say) instead of the rules' reading.
+const actualFlag = process.argv.indexOf("--actual");
+const actualDir = actualFlag > -1 ? resolve(process.argv[actualFlag + 1]) : null;
+const optionNames = new Set(["--reference", "--actual"]);
+const caseArguments = process.argv.slice(2).filter((_, index, all) => !optionNames.has(all[index]) && !optionNames.has(all[index - 1]));
 const ignoredWords = new Set([
   "a", "an", "and", "as", "at", "by", "de", "des", "du", "en", "for", "from", "in", "la", "le", "les",
   "of", "on", "or", "par", "pour", "the", "to", "un", "une", "with", "et", "au", "aux", "d", "l",
 ]);
 
 function fold(value: string, accents = true) {
-  const normalized = value.normalize("NFKD");
+  const normalized = value
+    .normalize("NFKD")
+    .replace(/[\u2018\u2019`]/g, "'")
+    // A department number after a place, "Lyon (69)", is a detail of layout.
+    .replace(/\s*\(\d{2,3}\)/g, "")
+    .replace(/\/$/, "");
   return (accents ? normalized.replace(/[\u0300-\u036f]/g, "") : normalized)
     .toLocaleLowerCase("fr-FR")
     .replace(/\s+/g, " ")
     .trim();
 }
 
+/** A French number however it is written: "06 12..." and "+33612...". */
+const phoneDigits = (value: string) => value.replace(/\D/g, "").replace(/^0(?=\d{9}$)/, "33");
+
 function scalarEqual(expected: unknown, actual: unknown, field: string) {
   if (expected == null || actual == null) return { equal: expected == null && actual == null, lenient: false };
+  // A link with or without its scheme or its "www." is the same page.
+  if (/url$/i.test(field) && typeof expected === "string" && typeof actual === "string") {
+    const bare = (value: string) => value.toLowerCase().replace(/^https?:\/\/(?:www\.)?/, "").replace(/\/$/, "");
+    return { equal: bare(expected) === bare(actual), lenient: false };
+  }
+  if (field === "phone" && typeof expected === "string" && typeof actual === "string") {
+    return { equal: phoneDigits(expected) === phoneDigits(actual), lenient: false };
+  }
+  // A town read without its country or street still places the person.
+  if ((field === "location" || field === "fieldOfStudy") && typeof expected === "string" && typeof actual === "string") {
+    const plain = (value: string) => fold(value).replace(/\s*&\s*/g, " and ").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
+    const [left, right] = [plain(expected), plain(actual)];
+    if (left !== right && (left.includes(right) || right.includes(left))) return { equal: true, lenient: true };
+  }
   if (typeof expected === "string" && typeof actual === "string") {
     const mayBeLenient = ["headline", "fieldOfStudy", "summary"].includes(field);
     const whitespaceNormalizedExpected = expected.replace(/\s+/g, " ").trim();
@@ -77,6 +113,42 @@ function descriptionEqual(expected: unknown, actual: unknown) {
   const firstEight = expectedWords.slice(0, 8);
   const containsKeyWords = firstEight.every((word) => actualWords.includes(word));
   return containsKeyWords || dice(expectedWords, actualWords) >= 0.8;
+}
+
+/** How many items of a list (missions, highlights) were read, one by one:
+ * an item counts when its wording matches one of the other side. */
+function itemMetrics(expected: unknown, actual: unknown) {
+  const left = Array.isArray(expected) ? expected.map(String) : [];
+  const right = Array.isArray(actual) ? actual.map(String) : [];
+  const found = left.filter((item) => right.some((other) => descriptionEqual(item, other))).length;
+  const kept = right.filter((item) => left.some((other) => descriptionEqual(other, item))).length;
+  const precision = right.length ? kept / right.length : left.length ? 0 : 1;
+  const recall = left.length ? found / left.length : right.length ? 0 : 1;
+  return { precision, recall, equal: precision === 1 && recall === 1 };
+}
+
+/** Both readings in the profile's shape: a legacy paragraph becomes its list
+ * of items, and an end written as "today" becomes null. */
+function normalized(data: ParsedCvData): ParsedCvData {
+  const end = (value: string | null) => (value && isOngoingEnd(value) ? null : value);
+  const dated = <T extends { endDate: string | null }>(entry: T) => ({ ...entry, endDate: end(entry.endDate) });
+  return {
+    ...data,
+    skills: normalizeSkillList(data.skills),
+    languages: data.languages.map((entry) => ({ ...entry, language: canonicalLanguage(entry.language) })),
+    experiences: data.experiences.map((entry) => toExperience(entry)).filter((entry) => entry !== null).map(dated),
+    educationHistory: data.educationHistory
+      .map((entry) => {
+        const converted = toEducation(entry);
+        // A reference written before levels were read says nothing on them.
+        if (converted && !("level" in entry)) delete (converted as Partial<typeof converted>).level;
+        return converted;
+      })
+      .filter((entry) => entry !== null)
+      .map(dated),
+    projects: data.projects.map((entry) => toProject(entry)).filter((entry) => entry !== null).map(dated)
+      .map((entry) => ({ ...entry, technologies: normalizeSkillList(entry.technologies) })),
+  };
 }
 
 function namesFor(item: Entry, kind: string) {
@@ -142,14 +214,17 @@ function addObjectRows(rows: ResultRow[], field: string, expected: Entry[], actu
   const { pairs, missing, extra } = matchEntries(expected, actual, field);
   for (const [expectedIndex, actualIndex] of pairs) {
     for (const key of keys) {
+      // An older reference without this field says nothing about it.
+      if (!(key in expected[expectedIndex])) continue;
       const left = expected[expectedIndex][key];
       const right = actual[actualIndex][key];
-      const equal = key === "description" ? descriptionEqual(left, right)
+      const listKey = key === "missions" || key === "highlights";
+      const equal = listKey ? itemMetrics(left, right).equal
         : key === "technologies" ? arrayMetrics(left, right).equal
           : key === "language" || key === "institution" || key === "degree" || key === "title" || key === "company" || key === "name"
             ? scalarEqual(left, right, `${field}.${key}`).equal
             : scalarEqual(left, right, key).equal;
-      const metrics = key === "technologies" ? arrayMetrics(left, right) : null;
+      const metrics = key === "technologies" ? arrayMetrics(left, right) : listKey ? itemMetrics(left, right) : null;
       const status = equal
         ? "OK"
         : metrics
@@ -179,6 +254,15 @@ function addSimpleRows(rows: ResultRow[], expected: ParsedCvData, actual: Parsed
   const arrayFields = new Set(["skills"]);
   for (const [field, expectedValue] of Object.entries(expected)) {
     if (objectFields.has(field) || arrayFields.has(field)) continue;
+    // An import counts the years from the dated jobs (profile-from-cv.ts):
+    // the reader's own figure is never used.
+    if (field === "yearsOfExperience") continue;
+    // The summary is free text: its first words decide, like an item's.
+    if (field === "summary") {
+      const equal = descriptionEqual(expectedValue, (actual as unknown as Entry).summary);
+      rows.push({ field, expected: expectedValue, actual: actual.summary, status: equal ? "OK" : "FAUX", correct: equal });
+      continue;
+    }
     const actualValue = (actual as unknown as Entry)[field];
     const comparison = scalarEqual(expectedValue, actualValue, field);
     const missing = expectedValue == null && actualValue != null || expectedValue != null && actualValue == null;
@@ -201,9 +285,9 @@ function addSimpleRows(rows: ResultRow[], expected: ParsedCvData, actual: Parsed
   });
 
   addObjectRows(rows, "languages", expected.languages as unknown as Entry[], actual.languages as unknown as Entry[], ["language", "level"]);
-  addObjectRows(rows, "experiences", expected.experiences as unknown as Entry[], actual.experiences as unknown as Entry[], ["title", "company", "startDate", "endDate", "description"]);
-  addObjectRows(rows, "educationHistory", expected.educationHistory as unknown as Entry[], actual.educationHistory as unknown as Entry[], ["institution", "degree", "startDate", "endDate", "description"]);
-  addObjectRows(rows, "projects", expected.projects as unknown as Entry[], actual.projects as unknown as Entry[], ["name", "description", "technologies", "url", "repositoryUrl"]);
+  addObjectRows(rows, "experiences", expected.experiences as unknown as Entry[], actual.experiences as unknown as Entry[], ["title", "company", "startDate", "endDate", "missions"]);
+  addObjectRows(rows, "educationHistory", expected.educationHistory as unknown as Entry[], actual.educationHistory as unknown as Entry[], ["institution", "degree", "startDate", "endDate", "highlights", "level"]);
+  addObjectRows(rows, "projects", expected.projects as unknown as Entry[], actual.projects as unknown as Entry[], ["name", "organization", "highlights", "technologies", "url", "repositoryUrl"]);
 }
 
 function printTable(rows: ResultRow[]) {
@@ -218,8 +302,9 @@ function printTable(rows: ResultRow[]) {
 
 async function main() {
   const available = (await readdir(root, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  const requested = process.argv.slice(2);
-  const cases = requested.length ? requested : available;
+  const requested = caseArguments;
+  const referenced = referenceDir ? new Set((await readdir(referenceDir)).map((file) => file.replace(/\.json$/, ""))) : null;
+  const cases = requested.length ? requested : available.filter((name) => !referenced || referenced.has(name));
   const invalid = cases.filter((name) => !available.includes(name));
   if (invalid.length) {
     console.error(`Cas inconnu: ${invalid.join(", ")}. Cas disponibles: ${available.join(", ")}`);
@@ -234,10 +319,12 @@ async function main() {
     const folder = join(root, name);
     const [rawText, expectedJson] = await Promise.all([
       readFile(resolve(folder, "cv.txt"), "utf8"),
-      readFile(resolve(folder, "expected.json"), "utf8"),
+      readFile(referenceDir ? join(referenceDir, `${name}.json`) : resolve(folder, "expected.json"), "utf8"),
     ]);
-    const expected = JSON.parse(expectedJson) as ParsedCvData;
-    const actual = parseCvWithRules(rawText);
+    const expected = normalized(JSON.parse(expectedJson) as ParsedCvData);
+    const actual = normalized(actualDir
+      ? JSON.parse(await readFile(join(actualDir, `${name}.json`), "utf8")) as ParsedCvData
+      : parseCvWithRules(rawText));
     const rows: ResultRow[] = [];
     addSimpleRows(rows, expected, actual);
     const correct = rows.filter((row) => row.correct).length;

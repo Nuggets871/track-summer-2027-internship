@@ -83,8 +83,10 @@ export const AI_PROVIDERS: Record<AiProviderId, AiProviderSpec> = {
     // Thinking is left on: turned off, extraction loses the date arithmetic
     // and the skill collection the prompt asks for. The key test is the one
     // call that gets a cap under this floor, and it too was cut at 16 tokens
-    // of reasoning; its own cap lives in MAX_TEST_TOKENS.
-    minMaxTokens: 8_000,
+    // of reasoning; its own cap lives in MAX_TEST_TOKENS. 8 000 still ran
+    // out on a two-column CV, two reads in three, the whole cap spent on
+    // reasoning: only the tokens used are billed, so the floor is generous.
+    minMaxTokens: 16_000,
   },
   "opencode-zen": {
     id: "opencode-zen",

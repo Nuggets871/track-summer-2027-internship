@@ -126,7 +126,24 @@ const SKILL_ALIASES: Record<string, string[]> = {
   "Valorisation": ["valorisation", "valuation"],
   "Comptabilité": ["comptabilité", "accounting"],
   "Audit": ["audit"],
-  "Gestion de projet": ["gestion de projet", "project management"],
+  "Gestion de projet": ["gestion de projet", "gestion de projets", "project management"],
+  // The skills a CV shows without naming them (cv-deduced-skills.ts), under
+  // the spellings the model and the offers use for them.
+  "Amélioration continue": ["amélioration continue", "continuous improvement"],
+  "Contrôle qualité": ["contrôle qualité", "contrôle de la qualité", "quality control"],
+  "Relation client": ["relation client", "relations clients", "relation clientèle", "service à la clientèle", "service client", "customer service"],
+  "Gestion de caisse": ["gestion de caisse", "tenue de caisse"],
+  "Gestion des stocks": ["gestion des stocks", "gestion de stock", "stock management", "inventory management"],
+  "Tests automatisés": ["tests automatisés", "automated testing", "automated tests", "tests automatiques"],
+  "Responsive design": ["responsive design", "design responsive", "responsive web design"],
+  "Tableaux de bord": ["tableaux de bord", "création de tableaux de bord", "dashboards", "dashboarding"],
+  "Data visualisation": ["data visualisation", "data visualization", "dataviz", "visualisation de données"],
+  "Architecture événementielle": ["architecture événementielle", "event-driven architecture"],
+  "Internationalisation": ["internationalisation", "internationalization", "i18n"],
+  "Web scraping": ["web scraping", "scraping"],
+  "Éco-conception": ["éco-conception", "écoconception", "ecodesign", "eco-design"],
+  "Management d'équipe": ["management d'équipe", "team management", "encadrement d'équipe"],
+  "Documentation technique": ["documentation technique", "technical documentation"],
 };
 
 function basicKey(value: string): string {

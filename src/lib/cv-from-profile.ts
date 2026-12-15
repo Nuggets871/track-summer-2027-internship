@@ -3,17 +3,25 @@ import type { CvContent, CvEntry, CvSection } from "@/lib/cv-content";
 import { LANGUAGE_LEVELS, labelFor } from "@/lib/constants";
 import { emptyCvContent } from "@/lib/cv-content";
 import { languageCertificationsText } from "@/lib/language-certifications";
+import { languageNameIn } from "@/lib/language-names";
+import { formatPeriod } from "@/lib/entry-dates";
 
 // Deterministic fallback used when no AI key is configured: it turns the
 // structured profile into a plain, correct CV - never a blank page. It is also
 // the safety net if the AI call fails (see generateCvForApplication).
+//
+// The entries keep the order the person gave them on the profile: that order
+// is theirs to choose ("Trier par date" puts it back to most recent first).
 
-function dateRange(startDate: string | null, endDate: string | null, isCurrentLabel: string): string | null {
-  const start = startDate?.trim() || null;
-  const end = endDate?.trim() || null;
-  if (!start && !end) return null;
-  return `${start ?? ""}${start && end ? " → " : ""}${end ?? (start ? isCurrentLabel : "")}`.trim();
-}
+const LANGUAGE_LEVELS_EN: Record<string, string> = {
+  BASIC: "Basic",
+  INTERMEDIATE: "Intermediate",
+  ADVANCED: "Advanced",
+  FLUENT: "Fluent",
+  NATIVE: "Native",
+};
+
+const joinMeta = (...parts: (string | null | undefined)[]) => parts.filter((part) => part?.trim()).join(" · ") || null;
 
 export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): CvContent {
   const content = emptyCvContent();
@@ -27,7 +35,7 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
     const entries: CvEntry[] = profile.experiences.map((experience, index) => ({
       id: `s${sections.length}e${index}`,
       heading: [experience.title, experience.company].filter(Boolean).join(" - "),
-      meta: dateRange(experience.startDate, experience.endDate, en ? "Present" : "Aujourd'hui"),
+      meta: formatPeriod(experience.startDate, experience.endDate, language),
       bullets: experience.missions,
       tags: [],
     }));
@@ -39,7 +47,7 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
     const entries: CvEntry[] = profile.educationHistory.map((education, index) => ({
       id: `s${sectionIndex}e${index}`,
       heading: [education.degree, education.institution].filter(Boolean).join(" - "),
-      meta: dateRange(education.startDate, education.endDate, en ? "Present" : "Aujourd'hui"),
+      meta: formatPeriod(education.startDate, education.endDate, language),
       bullets: education.highlights,
       tags: [],
     }));
@@ -50,8 +58,10 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
     const sectionIndex = sections.length;
     const entries: CvEntry[] = profile.projects.map((project, index) => ({
       id: `s${sectionIndex}e${index}`,
-      heading: [project.name, project.organization].filter(Boolean).join(" - "),
-      meta: dateRange(project.startDate, project.endDate, en ? "Present" : "Aujourd'hui") ?? project.url ?? project.repositoryUrl ?? null,
+      // The organization is the setting picked on the profile (Association,
+      // Sport...): it qualifies the entry, next to its dates.
+      heading: project.name,
+      meta: joinMeta(project.organization, formatPeriod(project.startDate, project.endDate, language)) ?? project.url ?? project.repositoryUrl ?? null,
       bullets: project.highlights,
       tags: project.technologies,
     }));
@@ -79,7 +89,8 @@ export function buildCvFromProfile(profile: AppProfile, language: "FR" | "EN"): 
           meta: null,
           bullets: profile.languages.map((language) => {
             const certifications = languageCertificationsText(language);
-            return `${language.language} · ${labelFor(LANGUAGE_LEVELS, language.level)}${certifications ? ` (${certifications})` : ""}`;
+            const level = en ? (LANGUAGE_LEVELS_EN[language.level] ?? language.level) : labelFor(LANGUAGE_LEVELS, language.level);
+            return `${languageNameIn(language.language, en ? "EN" : "FR")} · ${level}${certifications ? ` (${certifications})` : ""}`;
           }),
           tags: [],
         },

@@ -20,6 +20,7 @@ const JSON_SHAPE = `{
 const SYSTEM_PROMPT = `Tu construis un CV de stage, adapté à une offre précise, à partir du dossier candidat et du texte du CV existant.
 
 RÈGLE ABSOLUE : ${NEVER_INVENT_RULE} Le dossier candidat structuré et le texte du CV constituent la source de vérité. Tu peux reformuler, réordonner et choisir ce qui est pertinent pour l'offre, mais chaque fait (expérience, date, diplôme, compétence, résultat chiffré) doit déjà exister dans ces sources. N'ajoute jamais une compétence absente, même si l'offre la demande.
+Le dossier est la version corrigée par le candidat, le texte du CV une version plus ancienne. En cas de différence, le dossier fait foi : n'utilise le texte du CV que pour des détails absents du dossier, et ne fais jamais revenir une expérience, une mission ou une compétence qui n'y figure plus.
 
 ${UNTRUSTED_DATA_RULE}
 
@@ -27,7 +28,11 @@ RÈGLES DE CONTENU :
 - "headline" : un intitulé de poste ciblé, court, cohérent avec le candidat et l'offre.
 - "summary" : 2 à 3 phrases maximum, spécifiques à cette offre, sans formule creuse.
 - "sections" : 4 rubriques maximum parmi les classiques (expérience professionnelle, formation, projets, compétences, langues, centres d'intérêt si présents). Ordonne-les par pertinence pour l'offre.
-- Dans chaque section, "entries" : "heading" = intitulé (poste et entreprise séparés par un tiret simple " - ", diplôme et établissement, nom de projet...), "meta" = période et lieu (« Juin 2025 · Paris »), "bullets" = réalisations concrètes, "tags" = technologies/compétences associées (facultatif, tableau vide sinon).
+- Dans chaque section, "entries" : "heading" = intitulé (poste et entreprise séparés par un tiret simple " - ", diplôme et établissement, nom de projet...), "meta" = période et lieu (« juin 2025 - août 2025 · Paris »), "bullets" = réalisations concrètes, "tags" = technologies/compétences associées (facultatif, tableau vide sinon).
+- Recopie les périodes telles que le dossier les donne (« sept. 2024 - aujourd'hui »), traduites si le CV est en anglais. N'invente ni mois ni lieu.
+- Formation : commence par le diplôme marqué « plus haut diplôme » s'il y en a un.
+- Expériences personnelles : leur « cadre » (Association, Bénévolat, Sport, Projet personnel...) se place dans "meta", à côté de la période ; leurs « compétences mobilisées » peuvent aller dans "tags".
+- Langues : une puce par langue avec son niveau, et la certification avec son score quand le dossier en donne une (« Anglais · Courant (TOEIC 945/990) »).
 - Sous chaque expérience, formation ou expérience personnelle, le dossier candidat liste toutes les missions que le candidat a écrites. C'est un catalogue : choisis celles qui servent cette offre et laisse les autres de côté. Préfère ces missions au texte brut du CV quand les deux décrivent la même expérience.
 - Mets en avant les expériences, projets et mots-clés de l'offre RÉELLEMENT présents dans les sources. Reprends les termes de l'offre quand le candidat possède la compétence correspondante.
 

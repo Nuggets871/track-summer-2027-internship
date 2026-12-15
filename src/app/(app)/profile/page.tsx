@@ -16,8 +16,8 @@ export const metadata = { title: "Profil" };
  * It is a single screen tall as the window, not a long page: the form frame
  * fills what is left under the title, and only the open part scrolls inside
  * it. Switching part therefore never moves the rest of the interface. The CV
- * import and the reference letter are secondary tools, opened from the bar
- * above the form rather than stacked before it.
+ * import and the reference letter are secondary tools, next to the title
+ * rather than stacked before the form.
  */
 export default async function ProfilePage({
   searchParams,
@@ -36,8 +36,8 @@ export default async function ProfilePage({
     // on a desktop, and on a short screen it keeps a workable height rather
     // than squeezing the form to nothing.
     <div className="flex h-full min-h-[calc(100dvh-8.5rem)] flex-col gap-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="min-w-0 text-[28px] font-semibold tracking-tight">Mon profil</h1>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">Mon profil</h1>
         <div className="flex flex-wrap items-center gap-2">
           <CvEntryButton hasCv={hasCv(profile)} parsedAt={profile.cvParsedAt} />
           <ReferenceLetterPanel hasLetter={Boolean(profile.coverLetterReference)} />
@@ -55,8 +55,6 @@ export default async function ProfilePage({
           email={profile.email ?? ""}
           initialSection={justImported ? sectionToReviewAfterCv(draft) : "profil"}
           fromCv={justImported}
-          hasCv={hasCv(profile)}
-          parsedAt={profile.cvParsedAt}
         />
       </div>
     </div>

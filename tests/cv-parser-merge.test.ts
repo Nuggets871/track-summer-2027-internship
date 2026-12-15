@@ -9,6 +9,9 @@ const empty: ParsedCvData = {
   location: null,
   headline: null,
   summary: null,
+  linkedinUrl: null,
+  githubUrl: null,
+  portfolioUrl: null,
   educationLevel: null,
   fieldOfStudy: null,
   graduationYear: null,
@@ -55,15 +58,15 @@ describe("mergeParsedCvData", () => {
   });
 
   it("uses local entries when AI returned no structured list", () => {
-    const experience = { title: "Stage", company: "Acme", startDate: "2025", endDate: null, description: null };
+    const experience = { title: "Stage", company: "Acme", startDate: "2025", endDate: null, missions: [] };
     const merged = mergeParsedCvData({ ...empty, experiences: [experience] }, empty);
     expect(merged.experiences).toEqual([experience]);
   });
 
   it("enriches a matching local entry and retains unmatched local entries", () => {
-    const first = { title: "Stagiaire data", company: "Acme", startDate: "2024-06", endDate: "2024-08", description: null };
-    const second = { title: "Développeuse web", company: "Atelier", startDate: "2023", endDate: "2024", description: null };
-    const aiFirst = { ...first, description: "Pipelines d'ingestion sur Airflow." };
+    const first = { title: "Stagiaire data", company: "Acme", startDate: "2024-06", endDate: "2024-08", missions: [] };
+    const second = { title: "Développeuse web", company: "Atelier", startDate: "2023", endDate: "2024", missions: [] };
+    const aiFirst = { ...first, missions: ["Pipelines d'ingestion sur Airflow."] };
     const merged = mergeParsedCvData(
       { ...empty, experiences: [first, second] },
       { ...empty, experiences: [aiFirst] },

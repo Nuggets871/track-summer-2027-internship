@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { FileSignature, Loader2, PencilLine, Trash2, UploadCloud } from "lucide-react";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AutoTextarea } from "@/components/profile/auto-textarea";
 import {
@@ -12,7 +12,6 @@ import {
   importReferenceCoverLetter,
   saveReferenceCoverLetterText,
 } from "@/lib/actions/profile";
-import { cn } from "@/lib/utils";
 
 /**
  * The reference letter, behind one button in the page header.
@@ -92,14 +91,9 @@ export function ReferenceLetterPanel({ hasLetter }: { hasLetter: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={cn(
-          "inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-[12.5px] font-semibold transition-colors",
-          hasLetter
-            ? "border-border bg-surface text-foreground hover:bg-surface-hover"
-            : "border-border-strong bg-surface text-foreground hover:bg-surface-hover",
-        )}
+        className={buttonVariants({ variant: "secondary", size: "sm" })}
       >
-        <FileSignature className="size-4 text-primary" />
+        <FileSignature className="text-primary" />
         Lettre de référence
       </button>
 

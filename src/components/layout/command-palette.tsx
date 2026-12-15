@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { Command } from "cmdk";
 import { useRouter } from "next/navigation";
+import { whenLeaving } from "@/lib/leave-guard";
 import { Briefcase, Search as SearchIcon, Plus } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
@@ -28,7 +29,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
 
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    whenLeaving(() => router.push(href));
   };
 
   return (
@@ -41,7 +42,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
       <div className="flex items-center gap-2 border-b border-border px-3">
         <SearchIcon className="size-4 text-muted-foreground" />
         <Command.Input
-          placeholder="Rechercher une opportunité..."
+          placeholder="Rechercher une candidature..."
           className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-subtle-foreground"
         />
       </div>
@@ -57,7 +58,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
             className="flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-sm data-[selected=true]:bg-surface-hover"
           >
             <Plus className="size-4 text-muted-foreground" />
-            Ajouter une opportunité (coller un lien)
+            Ajouter une candidature (coller un lien)
           </Command.Item>
         </Command.Group>
 
@@ -74,7 +75,7 @@ export function CommandPalette({ items }: { items: SearchItem[] }) {
           ))}
         </Command.Group>
 
-        <Command.Group heading="Opportunités" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
+        <Command.Group heading="Candidatures" className="text-xs text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
           {items.map((item) => (
             <Command.Item
               key={item.id}
