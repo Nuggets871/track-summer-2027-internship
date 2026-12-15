@@ -30,7 +30,7 @@ async function getApplicationContext(applicationId: string) {
     where: { id: applicationId, userId },
     include: { company: true, jobAnalysis: true, coverLetter: true, generatedCv: true },
   });
-  if (!application) throw new Error("Opportunité introuvable dans ce profil.");
+  if (!application) throw new Error("Candidature introuvable dans ce profil.");
   return application;
 }
 
@@ -39,7 +39,7 @@ async function getApplicationContext(applicationId: string) {
 async function assertActiveApplication(applicationId: string) {
   const { id: userId } = await requireUser();
   const found = await prisma.application.findFirst({ where: { id: applicationId, userId }, select: { id: true } });
-  if (!found) throw new Error("Opportunité introuvable dans ce profil.");
+  if (!found) throw new Error("Candidature introuvable dans ce profil.");
 }
 
 function matchedSkillsFor(requiredSkillsJson: string | null | undefined, profileSkills: string[]): string[] {
@@ -162,7 +162,7 @@ export async function askOpportunityAssistantAction(applicationId: string, rawMe
     application.coverLetter?.content ? `BROUILLON ACTUEL :\n${application.coverLetter.content}` : "",
   ].filter(Boolean).join("\n\n");
   const reply = await aiChat([
-    { role: "system", content: `Tu es un coach de candidature attaché à UNE opportunité. Réponds en français, brièvement et concrètement. N'invente aucune information. Si une donnée manque, dis-le. Appuie chaque conseil sur le contexte fourni.\n\n${context}` },
+    { role: "system", content: `Tu es un coach de candidature attaché à UNE candidature. Réponds en français, brièvement et concrètement. N'invente aucune information. Si une donnée manque, dis-le. Appuie chaque conseil sur le contexte fourni.\n\n${context}` },
     ...history,
     { role: "user", content: message },
   ], { temperature: 0.35 });

@@ -39,14 +39,13 @@ export type ApplicationUpdateInput = z.infer<typeof applicationUpdateSchema>;
 async function assertActiveApplication(id: string) {
   const { id: userId } = await requireUser();
   const found = await prisma.application.findFirst({ where: { id, userId }, select: { id: true } });
-  if (!found) throw new Error("Opportunité introuvable dans ce profil.");
+  if (!found) throw new Error("Candidature introuvable dans ce profil.");
   return userId;
 }
 
 function revalidateApplicationPaths(id?: string) {
   revalidatePath("/", "layout");
   revalidatePath("/opportunities");
-  revalidatePath("/calendar");
   if (id) revalidatePath(`/opportunities/${id}`);
 }
 

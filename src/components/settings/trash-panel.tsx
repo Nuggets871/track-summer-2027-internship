@@ -27,7 +27,7 @@ export function TrashPanel({ items }: { items: TrashedApplication[] }) {
     <Card>
       <CardHeader>
         <CardTitle>Corbeille</CardTitle>
-        <CardDescription>Les opportunités supprimées restent récupérables ici tant que tu ne les effaces pas définitivement.</CardDescription>
+        <CardDescription>Les candidatures supprimées restent récupérables ici tant que tu ne les effaces pas définitivement.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         {items.map((item) => (
@@ -37,7 +37,7 @@ export function TrashPanel({ items }: { items: TrashedApplication[] }) {
               {item.deletedAt && <span className="ml-2 text-xs text-muted-foreground">supprimée le {new Date(item.deletedAt).toLocaleDateString("fr-FR")}</span>}
             </span>
             <div className="flex shrink-0 items-center gap-1">
-              <Button size="sm" variant="outline" disabled={pending} onClick={() => startTransition(async () => { await restoreApplication(item.id); toast.success("Opportunité restaurée"); router.refresh(); })}>
+              <Button size="sm" variant="outline" disabled={pending} onClick={() => startTransition(async () => { await restoreApplication(item.id); toast.success("Candidature restaurée"); router.refresh(); })}>
                 <RotateCcw className="size-3.5" /> Restaurer
               </Button>
               <Button size="icon" variant="ghost" disabled={pending} aria-label="Supprimer définitivement" onClick={() => startTransition(async () => { await purgeApplication(item.id); router.refresh(); })}>

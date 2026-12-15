@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
   // Node `require`/`import` against the real node_modules files instead,
   // where the relative path resolves correctly.
   serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+
+  // Former pages, kept reachable for a bookmark or an old link: the leads
+  // moved into Agent IA, the calendar became a view of Candidatures.
+  async redirects() {
+    return [
+      { source: "/inbox", destination: "/agent", permanent: false },
+      { source: "/calendar", destination: "/opportunities?view=calendar", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

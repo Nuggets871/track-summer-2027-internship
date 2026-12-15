@@ -177,7 +177,7 @@ export function CoverLetterStudio({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <Link href={`/opportunities/${applicationId}`} className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-3.5" /> Retour à l&apos;opportunité
+            <ArrowLeft className="size-3.5" /> Retour à la candidature
           </Link>
           <h1 className="truncate text-xl font-semibold text-foreground">Lettre de motivation</h1>
           <p className="text-sm text-muted-foreground">

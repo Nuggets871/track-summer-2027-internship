@@ -150,7 +150,7 @@ export async function buildApplicationPack(applicationId: string) {
     getProfile(),
   ]);
 
-  if (!application) throw new Error(`Opportunité introuvable : ${applicationId}`);
+  if (!application) throw new Error(`Candidature introuvable : ${applicationId}`);
 
   const analysis = application.jobAnalysis;
   const coverLetter = application.coverLetter;

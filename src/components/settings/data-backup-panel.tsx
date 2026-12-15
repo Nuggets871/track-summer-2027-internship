@@ -91,13 +91,13 @@ export function DataBackupPanel() {
       <Card>
         <CardHeader>
           <CardTitle>Export CSV des candidatures</CardTitle>
-          <CardDescription>Disponible directement depuis la page Opportunités.</CardDescription>
+          <CardDescription>Disponible directement depuis la page Candidatures.</CardDescription>
         </CardHeader>
         <CardContent>
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <DatabaseBackup className="size-4" /> Rends-toi sur la page{" "}
             <Link href="/opportunities" className="text-primary hover:underline">
-              Opportunités
+              Candidatures
             </Link>{" "}
             pour l&apos;export/import CSV.
           </p>

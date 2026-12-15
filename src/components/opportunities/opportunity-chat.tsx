@@ -34,7 +34,7 @@ export function OpportunityChat({ applicationId, initialHistory, aiConfigured }:
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base"><Bot className="size-4 text-primary" /> Coach de cette opportunité</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-base"><Bot className="size-4 text-primary" /> Coach de cette candidature</CardTitle>
         <CardDescription>Le contexte, la lettre et l’historique restent attachés à cette candidature.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

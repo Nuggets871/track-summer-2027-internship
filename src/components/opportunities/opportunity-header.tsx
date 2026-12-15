@@ -77,7 +77,7 @@ export function OpportunityHeader({ application, stages }: { application: Applic
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent size="sm">
           <DialogHeader>
-            <DialogTitle>Supprimer cette opportunité ?</DialogTitle>
+            <DialogTitle>Supprimer cette candidature ?</DialogTitle>
           </DialogHeader>
           <DialogBody className="pb-2 text-sm text-muted-foreground">
             Cette action est définitive et supprimera aussi l&apos;analyse et la lettre de motivation associées.
@@ -91,7 +91,7 @@ export function OpportunityHeader({ application, stages }: { application: Applic
               onClick={() =>
                 startTransition(async () => {
                   await deleteApplication(application.id);
-                  toast.success("Opportunité supprimée");
+                  toast.success("Candidature supprimée");
                   router.push("/opportunities");
                 })
               }

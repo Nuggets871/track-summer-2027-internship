@@ -4,7 +4,7 @@ import { buildCvPdf, cvFileName, loadCvExportContext } from "@/lib/cv-export";
 export async function GET(req: Request, { params }: { params: Promise<{ applicationId: string }> }) {
   const { applicationId } = await params;
   const context = await loadCvExportContext(applicationId);
-  if (!context) return NextResponse.json({ error: "Aucun CV enregistré pour cette opportunité" }, { status: 404 });
+  if (!context) return NextResponse.json({ error: "Aucun CV enregistré pour cette candidature" }, { status: 404 });
 
   const bytes = await buildCvPdf(context);
   const name = cvFileName(context, "pdf");

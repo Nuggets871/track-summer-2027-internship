@@ -9,7 +9,7 @@ export function QuickAddDialog() {
   const open = useUIStore((s) => s.addOpportunityOpen);
   const close = useUIStore((s) => s.closeAddOpportunity);
   const mode = useUIStore((s) => s.addOpportunityMode);
-  const title = mode === "spontaneous" ? "Candidature spontanée" : mode === "description" ? "Analyser une description" : "Ajouter une opportunité";
+  const title = mode === "spontaneous" ? "Candidature spontanée" : mode === "description" ? "Analyser une description" : "Ajouter une candidature";
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>

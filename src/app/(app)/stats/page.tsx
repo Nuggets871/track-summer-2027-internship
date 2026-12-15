@@ -5,7 +5,7 @@ import { SectionList } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Statistiques · Stage Copilot" };
+export const metadata = { title: "Bilan" };
 
 export const dynamic = "force-dynamic";
 
@@ -47,11 +47,11 @@ export default async function StatsPage() {
   if (totals.all === 0) {
     return (
       <div className="flex flex-col gap-5">
-        <h1 className="text-xl font-semibold text-foreground">Statistiques</h1>
+        <h1 className="text-xl font-semibold text-foreground">Bilan</h1>
         <EmptyState
           icon={BarChart3}
           title="Pas encore de candidature"
-          description="Dès que tu ajoutes une opportunité et lui donnes un statut, tes taux de réponse et tes délais apparaissent ici."
+          description="Dès que tu ajoutes une candidature et lui donnes un statut, tes taux de réponse et tes délais apparaissent ici."
         />
       </div>
     );
@@ -63,7 +63,7 @@ export default async function StatsPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-          <BarChart3 className="size-5 text-primary" /> Statistiques
+          <BarChart3 className="size-5 text-primary" /> Bilan
         </h1>
         <p className="text-sm text-muted-foreground">Ce qui part, ce qui revient, et par quel canal. Sur tes seules candidatures.</p>
       </div>

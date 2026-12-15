@@ -10,7 +10,11 @@ import { TrashPanel } from "@/components/settings/trash-panel";
 
 export const metadata = { title: "Paramètres" };
 
-export default async function SettingsPage() {
+const TABS = ["ai", "documents", "appearance", "data"];
+
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const { tab } = await searchParams;
+  const openTab = tab && TABS.includes(tab) ? tab : "ai";
   const [aiStatus, trashed, documentLanguage] = await Promise.all([getAiKeyStatus(), getTrashedApplications(), getDocumentLanguage()]);
 
   return (
@@ -20,7 +24,7 @@ export default async function SettingsPage() {
         <p className="text-sm text-muted-foreground">Configure l’IA, l’apparence et la protection de tes données. Ton dossier candidat reste dans Profil.</p>
       </div>
 
-      <Tabs defaultValue="ai">
+      <Tabs defaultValue={openTab}>
         <TabsList className="flex-wrap">
           <TabsTrigger value="ai">IA</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>

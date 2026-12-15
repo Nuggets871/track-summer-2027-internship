@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { convertLead, discardLead, deleteLead } from "@/lib/actions/leads";
 import { outreachChannelLabel } from "@/lib/constants";
 import { LeadRowActions, SourceBadge } from "@/components/inbox/lead-row-actions";
-import { cn } from "@/lib/utils";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 
 /**
  * The inbox is a triage list, not a dashboard: one list, one filter, and the
@@ -30,7 +30,7 @@ export function InboxView({
   const convert = (id: string) => {
     startTransition(async () => {
       const applicationId = await convertLead(id);
-      toast.success("Piste convertie en opportunité");
+      toast.success("Piste convertie en candidature");
       router.push(`/opportunities/${applicationId}`);
     });
   };
@@ -57,33 +57,18 @@ export function InboxView({
   ];
 
   const tabs = [
-    { key: "ALL" as const, label: "Toutes", count: advertisedLeads.length + spontaneousLeads.length },
-    { key: "ADVERTISED" as const, label: "Offres", count: advertisedLeads.length },
-    { key: "SPONTANEOUS" as const, label: "Spontanées", count: spontaneousLeads.length },
+    { value: "ALL" as const, label: "Toutes", count: advertisedLeads.length + spontaneousLeads.length },
+    { value: "ADVERTISED" as const, label: "Offres", count: advertisedLeads.length },
+    { value: "SPONTANEOUS" as const, label: "Spontanées", count: spontaneousLeads.length },
   ];
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="inline-flex w-fit rounded-xl border border-border bg-surface-muted/50 p-1">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            aria-pressed={kind === tab.key}
-            onClick={() => setKind(tab.key)}
-            className={cn(
-              "rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors",
-              kind === tab.key ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {tab.label} <span className="tabular-nums text-subtle-foreground">{tab.count}</span>
-          </button>
-        ))}
-      </div>
+      <SegmentedControl label="Type de piste" options={tabs} value={kind} onChange={setKind} />
 
       {leads.length === 0 ? (
         <p className="rounded-2xl bg-surface-muted/60 px-4 py-8 text-center text-[13px] text-muted-foreground">
-          Rien en attente. Les pistes déposées par ChatGPT apparaissent ici.
+          Rien à trier. Les offres que ton agent trouve arrivent ici.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

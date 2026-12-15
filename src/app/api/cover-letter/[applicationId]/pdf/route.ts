@@ -4,7 +4,7 @@ import { buildCoverLetterPdf, coverLetterFileName, loadCoverLetterExportContext 
 export async function GET(req: Request, { params }: { params: Promise<{ applicationId: string }> }) {
   const { applicationId } = await params;
   const context = await loadCoverLetterExportContext(applicationId);
-  if (!context) return NextResponse.json({ error: "Aucune lettre enregistrée pour cette opportunité" }, { status: 404 });
+  if (!context) return NextResponse.json({ error: "Aucune lettre enregistrée pour cette candidature" }, { status: 404 });
 
   const bytes = await buildCoverLetterPdf(context);
   const name = coverLetterFileName(context, "pdf");

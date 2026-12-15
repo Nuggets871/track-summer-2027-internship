@@ -52,7 +52,7 @@ export function OpportunityOverview({ application }: { application: ApplicationD
         potentialStartDate: fields.potentialStartDate ? new Date(fields.potentialStartDate) : null,
         deadline: fields.deadline ? new Date(fields.deadline) : null,
       });
-      toast.success("Opportunité mise à jour");
+      toast.success("Candidature mise à jour");
     });
   };
 
@@ -63,7 +63,7 @@ export function OpportunityOverview({ application }: { application: ApplicationD
           <div>
             <p className="text-base font-semibold text-foreground">Informations</p>
             <p className="text-sm text-muted-foreground">
-              {[application.city?.name, application.country?.name, application.source].filter(Boolean).join(" · ") || "Informations essentielles de l’opportunité"}
+              {[application.city?.name, application.country?.name, application.source].filter(Boolean).join(" · ") || "Informations essentielles de la candidature"}
             </p>
           </div>
           <span className="text-xs font-medium text-primary group-open:hidden">Modifier</span>

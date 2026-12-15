@@ -26,7 +26,7 @@ export async function uploadApplicationDocument(applicationId: string, formData:
     where: { id: applicationId, userId },
     select: { id: true },
   });
-  if (!application) throw new Error("Opportunité introuvable dans ce profil.");
+  if (!application) throw new Error("Candidature introuvable dans ce profil.");
 
   const buffer = Buffer.from(await file.arrayBuffer());
   const { mkdir, writeFile } = await import("node:fs/promises");
