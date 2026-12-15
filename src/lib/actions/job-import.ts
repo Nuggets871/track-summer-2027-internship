@@ -348,7 +348,7 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
     return created;
   });
 
-  await logActivity(application.id, "CREATED", "Opportunité ajoutée depuis un lien d'offre");
+  await logActivity(application.id, "CREATED", "Candidature ajoutée depuis un lien d'offre");
   await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
   if (data.action === "ALREADY_APPLIED") {
     await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", application.id) });
@@ -361,7 +361,7 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
 export async function recalculateJobMatch(applicationId: string) {
   const { id: userId } = await requireUser();
   const owned = await prisma.application.findFirst({ where: { id: applicationId, userId }, select: { id: true } });
-  if (!owned) throw new Error("Opportunité introuvable dans ce profil.");
+  if (!owned) throw new Error("Candidature introuvable dans ce profil.");
   const analysis = await prisma.jobAnalysis.findUniqueOrThrow({ where: { applicationId } });
 
   const extracted: Pick<
@@ -433,7 +433,7 @@ export async function reanalyzeOpportunity(applicationId: string) {
     where: { id: applicationId, userId },
     include: { jobAnalysis: true, company: true },
   });
-  if (!application) throw new Error("Opportunité introuvable dans ce profil.");
+  if (!application) throw new Error("Candidature introuvable dans ce profil.");
   const existing = application.jobAnalysis;
   const sourceUrl = existing?.sourceUrl ?? application.jobUrl ?? null;
 
@@ -449,7 +449,7 @@ export async function reanalyzeOpportunity(applicationId: string) {
     // content available when the posting can't be scraped.
     extracted = extractJobPostingFromText(application.notes);
   } else {
-    throw new Error("Rien à analyser : cette opportunité n'a ni annonce récupérable ni description.");
+    throw new Error("Rien à analyser : cette candidature n'a ni annonce récupérable ni description.");
   }
 
   if (await isAiConfigured()) {

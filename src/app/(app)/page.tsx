@@ -232,20 +232,30 @@ export default async function HomePage() {
         </SectionList>
 
         <div className="flex flex-col gap-6">
-          <SectionList title="Tes chiffres" icon={Trophy} count={data.counts.active} description="candidatures actives">
-            <ul className="grid grid-cols-2 gap-px bg-border">
-              {[
-                { label: "Envoyées", value: data.counts.sent },
-                { label: "Entretiens", value: data.counts.interviews },
-                { label: "Offres", value: data.counts.offers },
-                { label: "Série", value: progress.streak.current },
-              ].map((stat) => (
-                <li key={stat.label} className="bg-surface px-3 py-2.5">
-                  <p className="text-lg font-extrabold tabular-nums leading-none">{stat.value}</p>
-                  <p className="mt-1 text-[11px] font-medium text-muted-foreground">{stat.label}</p>
-                </li>
-              ))}
-            </ul>
+          {/* One line of results: the detail (rates, channels, delays) lives
+              in Bilan, not repeated here. */}
+          <SectionList
+            title="Tes chiffres"
+            icon={Trophy}
+            count={data.counts.active}
+            description="candidatures actives"
+            actions={
+              <Link href="/stats" className={SECTION_LINK}>
+                Bilan <ChevronRight className="size-3.5" />
+              </Link>
+            }
+          >
+            <p className="px-3 py-2.5 text-[13px] text-muted-foreground">
+              <span className="font-bold tabular-nums text-foreground">{data.counts.sent}</span> envoyée{data.counts.sent > 1 ? "s" : ""}
+              {" · "}
+              <span className="font-bold tabular-nums text-foreground">{data.counts.interviews}</span> entretien{data.counts.interviews > 1 ? "s" : ""}
+              {data.counts.offers > 0 && (
+                <>
+                  {" · "}
+                  <span className="font-bold tabular-nums text-success">{data.counts.offers}</span> offre{data.counts.offers > 1 ? "s" : ""}
+                </>
+              )}
+            </p>
           </SectionList>
 
           {(earned || nextBadge) && (

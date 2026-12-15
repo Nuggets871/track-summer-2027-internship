@@ -6,10 +6,10 @@ import { usePathname } from "next/navigation";
 import { Menu, Compass } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { ADMIN_NAV_ITEM, NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
+import { ADMIN_NAV_ITEM, NAV_ITEMS, SETTINGS_NAV_ITEM, type NavBadges } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
-export function MobileNav({ userMenu, isAdmin = false }: { userMenu: React.ReactNode; isAdmin?: boolean }) {
+export function MobileNav({ userMenu, isAdmin = false, badges = {} }: { userMenu: React.ReactNode; isAdmin?: boolean; badges?: NavBadges }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const items = [...NAV_ITEMS, ...(isAdmin ? [ADMIN_NAV_ITEM] : []), SETTINGS_NAV_ITEM];
@@ -43,7 +43,10 @@ export function MobileNav({ userMenu, isAdmin = false }: { userMenu: React.React
                     )}
                   >
                     <item.icon className="size-[17px]" />
-                    {item.label}
+                    <span className="flex-1">{item.label}</span>
+                    {(badges[item.href] ?? 0) > 0 && (
+                      <span className="rounded-full bg-primary px-1.5 py-px text-[11px] font-bold tabular-nums leading-4 text-primary-foreground">{badges[item.href]}</span>
+                    )}
                   </Link>
                 </li>
               );

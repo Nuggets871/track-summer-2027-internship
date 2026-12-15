@@ -6,10 +6,13 @@ import { cn } from "@/lib/utils";
 
 export const Tabs = TabsPrimitive.Root;
 
+// The list and its triggers draw the same track as SegmentedControl
+// (components/ui/segmented-control.tsx): tabs and filters look alike.
+
 export function TabsList({ className, ...props }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>) {
   return (
     <TabsPrimitive.List
-      className={cn("inline-flex h-9 items-center gap-1 rounded-md bg-surface-muted p-1 text-muted-foreground", className)}
+      className={cn("inline-flex w-fit items-center gap-0.5 rounded-xl border border-border bg-surface-muted/50 p-1 text-muted-foreground", className)}
       {...props}
     />
   );
@@ -19,7 +22,7 @@ export function TabsTrigger({ className, ...props }: React.ComponentPropsWithout
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "inline-flex items-center justify-center whitespace-nowrap rounded-[calc(var(--radius-md)-2px)] px-3 py-1 text-sm font-medium transition-all data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm text-muted-foreground",
+        "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-medium transition-colors text-muted-foreground hover:text-foreground data-[state=active]:bg-surface data-[state=active]:text-foreground data-[state=active]:shadow-sm",
         className,
       )}
       {...props}

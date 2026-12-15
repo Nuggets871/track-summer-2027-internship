@@ -4,8 +4,9 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { QuickAddMenu } from "@/components/layout/quick-add-menu";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import type { NavBadges } from "@/lib/nav";
 
-export async function Topbar({ userMenu, isAdmin = false }: { userMenu: React.ReactNode; isAdmin?: boolean }) {
+export async function Topbar({ userMenu, isAdmin = false, badges = {} }: { userMenu: React.ReactNode; isAdmin?: boolean; badges?: NavBadges }) {
   const alerts = await getSmartAlerts();
 
   return (
@@ -14,7 +15,7 @@ export async function Topbar({ userMenu, isAdmin = false }: { userMenu: React.Re
           the search starts where the content does and the actions end above
           its right edge. */}
       <div className="flex h-16 w-full items-center gap-2 px-3 md:gap-3 md:px-8">
-        <MobileNav userMenu={userMenu} isAdmin={isAdmin} />
+        <MobileNav userMenu={userMenu} isAdmin={isAdmin} badges={badges} />
         {/* The field keeps a readable width; the space it does not take is
             free, which is what carries the actions to the column's right
             edge instead of leaving the row bunched on the left. */}

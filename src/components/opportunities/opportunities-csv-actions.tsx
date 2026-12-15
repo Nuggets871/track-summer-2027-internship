@@ -4,7 +4,7 @@ import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import Papa from "papaparse";
-import { Download, Upload, FileSpreadsheet } from "lucide-react";
+import { CalendarDays, Download, Upload, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -72,7 +72,7 @@ export function OpportunitiesCsvActions() {
       startTransition(async () => {
         try {
           const imported = await importApplicationsCsv(rows);
-          toast.success(`${imported} opportunité${imported > 1 ? "s" : ""} importée${imported > 1 ? "s" : ""}`);
+          toast.success(`${imported} candidature${imported > 1 ? "s" : ""} importée${imported > 1 ? "s" : ""}`);
           router.refresh();
         } catch {
           toast.error("Import CSV impossible · vérifie le format du fichier.");
@@ -125,6 +125,11 @@ export function OpportunitiesCsvActions() {
           <DropdownMenuItem asChild>
             <a href="/api/exports/pdf?kind=planning" download>
               <Download className="size-4" /> Semaine en PDF
+            </a>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href="/api/calendar/ics" download>
+              <CalendarDays className="size-4" /> Agenda (.ics)
             </a>
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={handleGoogleSheetsExport}>

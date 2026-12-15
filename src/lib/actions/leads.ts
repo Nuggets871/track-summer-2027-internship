@@ -10,13 +10,13 @@ import { awardXp, applicationKey } from "@/lib/progress/award";
 export async function discardLead(id: string) {
   const { id: userId } = await requireUser();
   await prisma.lead.updateMany({ where: { id, userId }, data: { status: "DISCARDED" } });
-  revalidatePath("/inbox");
+  revalidatePath("/", "layout"); // the Agent IA badge counts the leads
 }
 
 export async function deleteLead(id: string) {
   const { id: userId } = await requireUser();
   await prisma.lead.deleteMany({ where: { id, userId } });
-  revalidatePath("/inbox");
+  revalidatePath("/", "layout"); // the Agent IA badge counts the leads
 }
 
 /** Turns a staged lead into a real opportunity the user can open. Advertised
@@ -84,10 +84,10 @@ export async function convertLead(leadId: string) {
   });
 
   await prisma.lead.updateMany({ where: { id: leadId, userId }, data: { status: "CONVERTED" } });
-  await logActivity(application.id, "CREATED", spontaneous ? "Opportunité créée depuis une piste spontanée" : "Opportunité créée depuis une piste");
+  await logActivity(application.id, "CREATED", spontaneous ? "Candidature créée depuis une piste spontanée" : "Candidature créée depuis une piste");
   await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
 
-  revalidatePath("/inbox");
+  revalidatePath("/", "layout"); // the Agent IA badge counts the leads
   revalidatePath("/opportunities");
   return application.id;
 }

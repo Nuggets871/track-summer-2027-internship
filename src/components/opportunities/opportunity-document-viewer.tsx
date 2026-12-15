@@ -40,7 +40,7 @@ export function OpportunityDocumentViewer({
         url: `/api/cv/${applicationId}/pdf?inline=1`,
         downloadUrl: `/api/cv/${applicationId}/pdf`,
         title: "CV adapté",
-        description: "Version personnalisée du CV pour cette opportunité.",
+        description: "Version personnalisée du CV pour cette candidature.",
       });
     } else {
       setDocument({
@@ -48,7 +48,7 @@ export function OpportunityDocumentViewer({
         url: `/api/cover-letter/${applicationId}/pdf?inline=1`,
         downloadUrl: `/api/cover-letter/${applicationId}/pdf`,
         title: "Lettre de motivation",
-        description: "Lettre générée pour cette opportunité.",
+        description: "Lettre générée pour cette candidature.",
       });
     }
   };

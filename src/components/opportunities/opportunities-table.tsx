@@ -16,15 +16,21 @@ import { updateApplicationStatus } from "@/lib/actions/applications";
 import { filterApplications, sortApplications, type ApplicationSortKey } from "@/lib/filters";
 import type { ApplicationWithRelations } from "@/lib/data/applications";
 import { cn, formatDate } from "@/lib/utils";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { matchLabel } from "@/lib/constants";
 import { Hint } from "@/components/ui/tooltip";
 
 const QUICK_FILTERS = [
-  { key: "all", label: "Toutes" },
-  { key: "match80", label: "Match ≥ 80 %" },
-  { key: "match70", label: "Match ≥ 70 %" },
-  { key: "deadline", label: "Deadline < 14 j" },
-  { key: "unscored", label: "Non analysées" },
+  { value: "all", label: "Toutes" },
+  { value: "match80", label: "Match ≥ 80 %" },
+  { value: "match70", label: "Match ≥ 70 %" },
+  { value: "deadline", label: "Deadline < 14 j" },
+  { value: "unscored", label: "Non analysées" },
+] as const;
+
+const DATE_FIELDS = [
+  { value: "updatedAt", label: "Modifiée" },
+  { value: "createdAt", label: "Ajoutée" },
 ] as const;
 
 /** "01/10/26" from a native date input's "2026-10-01". */
@@ -33,7 +39,7 @@ function shortInputDate(value: string) {
   return year && month && day ? `${day}/${month}/${year.slice(2)}` : value;
 }
 
-type QuickFilterKey = (typeof QUICK_FILTERS)[number]["key"];
+type QuickFilterKey = (typeof QUICK_FILTERS)[number]["value"];
 
 function matchColor(score: number | null | undefined) {
   if (score == null) return "text-muted-foreground";
@@ -144,7 +150,7 @@ export function OpportunitiesTable({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-8"
-              aria-label="Rechercher une opportunité"
+              aria-label="Rechercher une candidature"
             />
           </div>
 
@@ -196,27 +202,13 @@ export function OpportunitiesTable({
 
                   <div>
                     <p className="mb-1.5 text-xs text-muted-foreground">Filtrer par</p>
-                    <div className="grid grid-cols-2 gap-0.5 rounded-md border border-border bg-surface-muted/50 p-0.5">
-                      {[
-                        { value: "updatedAt", label: "Modifiée" },
-                        { value: "createdAt", label: "Ajoutée" },
-                      ].map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          aria-pressed={dateField === option.value}
-                          onClick={() => setDateField(option.value as "createdAt" | "updatedAt")}
-                          className={cn(
-                            "h-7 rounded text-xs font-medium transition-colors",
-                            dateField === option.value
-                              ? "bg-surface text-foreground shadow-sm"
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
-                    </div>
+                    <SegmentedControl
+                      label="Date filtrée"
+                      fullWidth
+                      options={DATE_FIELDS}
+                      value={dateField}
+                      onChange={setDateField}
+                    />
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -242,24 +234,7 @@ export function OpportunitiesTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-muted/50 p-0.5">
-            {QUICK_FILTERS.map((f) => (
-              <button
-                key={f.key}
-                type="button"
-                aria-pressed={quickFilter === f.key}
-                onClick={() => setQuickFilter(f.key)}
-                className={cn(
-                  "h-7 whitespace-nowrap rounded px-2.5 text-xs font-medium transition-colors",
-                  quickFilter === f.key
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl label="Filtre rapide" tone="primary" options={QUICK_FILTERS} value={quickFilter} onChange={setQuickFilter} />
 
           {activeFilterCount > 0 && (
             <span className="ml-auto text-xs text-muted-foreground">
@@ -270,7 +245,7 @@ export function OpportunitiesTable({
       </div>
 
       {filtered.length === 0 ? (
-        <EmptyState title="Aucune opportunité" description="Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter." />
+        <EmptyState title="Aucune candidature" description="Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter." />
       ) : (
         <div className="rounded-2xl border border-border">
           <Table className="lg:table-fixed lg:[&_td]:px-2 lg:[&_th]:px-2">

@@ -192,8 +192,8 @@ export function useJobImportFlow(
           action === "ALREADY_APPLIED"
             ? "Candidature enregistrée comme envoyée"
             : action === "PREPARE"
-              ? "Opportunité sauvegardée · préparons la candidature"
-              : "Opportunité sauvegardée",
+              ? "Candidature sauvegardée · préparons-la"
+              : "Candidature sauvegardée",
         );
         reset();
         onDone?.(application.id);

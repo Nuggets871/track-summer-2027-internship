@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PanelLeftClose, PanelLeftOpen, Compass } from "lucide-react";
-import { ADMIN_NAV_ITEM, NAV_ITEMS, SETTINGS_NAV_ITEM } from "@/lib/nav";
+import { ADMIN_NAV_ITEM, NAV_ITEMS, SETTINGS_NAV_ITEM, type NavBadges } from "@/lib/nav";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
 import {
@@ -15,7 +15,7 @@ import {
 
 /** The signed-in menu is rendered on the server and passed in as a slot: a
  * client component cannot import the session layer itself. */
-export function Sidebar({ userMenu, isAdmin = false }: { userMenu: React.ReactNode; isAdmin?: boolean }) {
+export function Sidebar({ userMenu, isAdmin = false, badges = {} }: { userMenu: React.ReactNode; isAdmin?: boolean; badges?: NavBadges }) {
   const pathname = usePathname();
   const collapsed = useUIStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
@@ -24,6 +24,7 @@ export function Sidebar({ userMenu, isAdmin = false }: { userMenu: React.ReactNo
 
   const item = (href: string, label: string, Icon: typeof Compass) => {
     const active = isActive(href);
+    const badge = badges[href] ?? 0;
     const link = (
       <Link
         href={href}
@@ -34,8 +35,14 @@ export function Sidebar({ userMenu, isAdmin = false }: { userMenu: React.ReactNo
           collapsed && "justify-center px-0",
         )}
       >
-        <Icon className={cn("size-[19px] shrink-0", active ? "text-primary" : "text-subtle-foreground group-hover:text-foreground")} />
-        {!collapsed && <span className="truncate">{label}</span>}
+        <span className="relative shrink-0">
+          <Icon className={cn("size-[19px]", active ? "text-primary" : "text-subtle-foreground group-hover:text-foreground")} />
+          {collapsed && badge > 0 && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-primary ring-2 ring-sidebar" />}
+        </span>
+        {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
+        {!collapsed && badge > 0 && (
+          <span className="rounded-full bg-primary px-1.5 py-px text-[11px] font-bold tabular-nums leading-4 text-primary-foreground">{badge > 99 ? "99+" : badge}</span>
+        )}
       </Link>
     );
 
@@ -44,7 +51,7 @@ export function Sidebar({ userMenu, isAdmin = false }: { userMenu: React.ReactNo
         {collapsed ? (
           <Tooltip>
             <TooltipTrigger asChild>{link}</TooltipTrigger>
-            <TooltipContent side="right">{label}</TooltipContent>
+            <TooltipContent side="right">{badge > 0 ? `${label} · ${badge} à trier` : label}</TooltipContent>
           </Tooltip>
         ) : (
           link
