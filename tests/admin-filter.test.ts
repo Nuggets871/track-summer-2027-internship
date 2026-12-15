@@ -16,7 +16,6 @@ function account(overrides: Partial<AdminAccount>): AdminAccount {
     state: "active",
     purgeAt: null,
     counts: { applications: 3, documents: 1, leads: 2, activeSessions: 1 },
-    xp: 0,
     lastActivityAt: new Date(now - 2 * 86400000),
     ...overrides,
   };

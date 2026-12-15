@@ -5,13 +5,12 @@
 /*
  * Design tokens.
  *
- * The app borrows the language of language-learning games: big rounded cards,
- * a button that presses down, a streak and a level. Its own colour is pink
- * (a vivid magenta rose, the way Duolingo wears green): primary is what you
- * act on, soft pink is the tint of progress surfaces.
+ * Big rounded cards and a button that presses down. Its own colour is pink
+ * (a vivid magenta rose): primary is what you act on, soft pink is the tint
+ * of the surfaces that answer it.
  *
  * The other hues keep their meaning and are never used for decoration:
- * amber for the streak and what is due soon, clay red for what is late.
+ * amber for what is due soon, clay red for what is late.
  *
  * A palette, one of 8 (see src/lib/theme.ts), is a `[data-theme]` block of
  * five numbers and nothing else:
@@ -122,7 +121,7 @@
   --primary-foreground: oklch(from var(--primary) clamp(0, (0.62 - l) * 1000, 1) 0.008 h);  --primary-soft: oklch(0.95 0.035 var(--hue));
   --primary-soft-foreground: oklch(from var(--primary) 0.4 0.15 h);
 
-  /* Accent: the amber of the streak and of rewards. */
+  /* Accent: the amber of what is due soon. */
   --accent: oklch(0.78 0.15 70);
   --accent-soft: oklch(0.96 0.05 80);
   --accent-foreground: oklch(0.4 0.1 60);

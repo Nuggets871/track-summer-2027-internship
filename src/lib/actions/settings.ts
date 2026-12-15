@@ -18,7 +18,6 @@ const settingsSchema = z.object({
   followUpRuleDays: z.coerce.number().int().min(1).optional(),
   staleOpportunityDays: z.coerce.number().int().min(1).optional(),
   deadlineWarningDays: z.coerce.number().int().min(0).optional(),
-  weeklyGoal: z.coerce.number().int().min(1).max(50).optional(),
 });
 
 export async function updateSettings(raw: z.infer<typeof settingsSchema>) {

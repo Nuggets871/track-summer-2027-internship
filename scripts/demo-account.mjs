@@ -1,6 +1,6 @@
 /**
  * Seeds a realistic account for looking at the interface: a few
- * applications at different stages, some progress and a streak. Local use
+ * applications at different stages. Local use
  * only, run with `node scripts/demo-account.mjs`.
  */
 import { PrismaClient } from "@prisma/client";
@@ -33,11 +33,7 @@ const user = await prisma.user.upsert({
     educationHistory: JSON.stringify([]),
     projects: JSON.stringify([]),
     cvRawText: "CV de démonstration",
-    xp: 210,
-    currentStreak: 4,
-    longestStreak: 6,
-    lastActiveDay: new Date().toISOString().slice(0, 10),
-    settings: { create: { weeklyGoal: 5 } },
+    settings: { create: {} },
   },
 });
 
@@ -77,15 +73,6 @@ if (existing === 0) {
         extractionMethod: "MANUAL_PASTE",
         matchScore: row.score,
       },
-    });
-  }
-
-  for (let i = 0; i < 4; i += 1) {
-    const day = daysAgo(i).toISOString().slice(0, 10);
-    await prisma.dailyActivity.upsert({
-      where: { userId_day: { userId: user.id, day } },
-      create: { userId: user.id, day, xp: 20, actions: 1 },
-      update: {},
     });
   }
 }

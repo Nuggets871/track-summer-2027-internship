@@ -95,14 +95,14 @@ describe("account isolation", () => {
     await signInAs(mine.id);
     const { getOrCreateSettingsRow } = await import("@/lib/data/settings");
     const row = await getOrCreateSettingsRow();
-    await prisma.setting.update({ where: { id: row.id }, data: { deepseekApiKey: "mine-key", weeklyGoal: 9 } });
+    await prisma.setting.update({ where: { id: row.id }, data: { deepseekApiKey: "mine-key", followUpRuleDays: 9 } });
 
     await signInAs(theirs.id);
     const theirsSettings = await getSettings();
-    expect(theirsSettings.weeklyGoal).toBe(5);
+    expect(theirsSettings.followUpRuleDays).toBe(7);
 
     await signInAs(mine.id);
-    expect((await getSettings()).weeklyGoal).toBe(9);
+    expect((await getSettings()).followUpRuleDays).toBe(9);
   });
 
   it("exports a backup containing only the signed-in account's rows", async () => {

@@ -23,7 +23,6 @@ export type AppSettings = {
   followUpRuleDays: number;
   staleOpportunityDays: number;
   deadlineWarningDays: number;
-  weeklyGoal: number;
 };
 
 /**
@@ -74,7 +73,6 @@ export async function getSettings(): Promise<AppSettings> {
     followUpRuleDays: row.followUpRuleDays,
     staleOpportunityDays: row.staleOpportunityDays,
     deadlineWarningDays: row.deadlineWarningDays,
-    weeklyGoal: row.weeklyGoal,
   };
 }
 

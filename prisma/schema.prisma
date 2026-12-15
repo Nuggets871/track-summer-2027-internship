@@ -393,13 +393,6 @@ model User {
   // themselves stay computed live; only this read cursor is persisted.
   readAlertIds String?
 
-  // Progress, kept denormalised on the user so every screen can show it
-  // without aggregating the whole XP log.
-  xp           Int       @default(0)
-  currentStreak Int      @default(0)
-  longestStreak Int      @default(0)
-  lastActiveDay String? // YYYY-MM-DD in the user's local day, for the streak
-
   // First-run journey (src/lib/onboarding.ts). Its steps are read from the
   // data itself (CV, AI key, an offer, a ready application); only these two
   // moments are stored.
@@ -419,9 +412,6 @@ model User {
   leads         Lead[]
   mcpActivities McpActivity[]
   mcpConnections McpConnection[]
-  xpEvents      XpEvent[]
-  badges        BadgeAward[]
-  dailyActivity DailyActivity[]
   adminActions  AdminAction[] @relation("AdminActionAdmin")
   adminActionsOn AdminAction[] @relation("AdminActionTarget")
 }
@@ -511,9 +501,6 @@ model Setting {
   staleOpportunityDays Int       @default(14)
   deadlineWarningDays  Int       @default(3)
 
-  // Gamification: how many applications the user commits to sending per week.
-  weeklyGoal Int @default(5)
-
   // The language a new cover letter or CV starts in (FR | EN). Each document
   // can still be switched when it is created.
   documentLanguage String @default("FR")
@@ -531,52 +518,6 @@ model Setting {
   deepseekApiKey String?
 
   updatedAt DateTime @updatedAt
-}
-
-// ---------------------------------------------------------------------------
-// Progress
-// ---------------------------------------------------------------------------
-
-// Append-only log of every point earned. The user's xp total is the sum, kept
-// denormalised on User for cheap reads. `key` makes an award idempotent when
-// the same real-world action could be recorded twice (e.g. a status change
-// replayed by a retry).
-model XpEvent {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  action String // OFFER_ADDED | APPLIED | FOLLOW_UP | DOCUMENT_GENERATED | INTERVIEW | OFFER_RECEIVED | ...
-  amount Int
-  key    String? @unique
-  day    String // YYYY-MM-DD, the local day the action happened
-  createdAt DateTime @default(now())
-
-  @@index([userId, createdAt])
-}
-
-model BadgeAward {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  badgeKey  String
-  createdAt DateTime @default(now())
-
-  @@unique([userId, badgeKey])
-  @@index([userId])
-}
-
-// One row per day the user did something useful. Drives the streak calendar
-// and the activity heatmap without scanning the whole XP log.
-model DailyActivity {
-  id     String @id @default(cuid())
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  day    String // YYYY-MM-DD
-  xp     Int    @default(0)
-  actions Int   @default(0)
-
-  @@unique([userId, day])
-  @@index([userId, day])
 }
 
 // ---------------------------------------------------------------------------

@@ -16,8 +16,8 @@ const ACTIONS: Record<OnboardingStep, string> = {
 
 /**
  * The home page of an account whose folder is not complete: one card, the
- * folder as it stands and the one thing to do next. It replaces the level,
- * the streak and the empty lists, which would only show zeros.
+ * folder as it stands and the one thing to do next. It replaces the empty
+ * lists, which would only show zeros.
  */
 export function JourneyCard({ state, label }: { state: OnboardingState; label: string }) {
   const current = state.current ?? "application";
