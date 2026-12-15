@@ -15,7 +15,9 @@
     "FigJam",
     "Adobe Illustrator",
     "Prototypage",
-    "Accessibilité web"
+    "Accessibilité web",
+    "Recherche utilisateur",
+    "Maquettage"
   ],
   "languages": [
     {
@@ -36,13 +38,6 @@
       "startDate": "2024-03",
       "endDate": "2024-09",
       "description": "Conduite de tests utilisateurs, synthèse des retours et prototypage d un parcours de réservation."
-    },
-    {
-      "title": "Bénévole communication",
-      "company": "Festival Fenêtre Ouverte",
-      "startDate": "2023-10",
-      "endDate": "2024-02",
-      "description": "Création de visuels et amélioration de la navigation du site du festival."
     }
   ],
   "educationHistory": [
@@ -69,6 +64,16 @@
         "Figma",
         "FigJam"
       ],
+      "url": null,
+      "repositoryUrl": null
+    },
+    {
+      "name": "Bénévole communication - Festival Fenêtre Ouverte",
+      "organization": "Bénévolat",
+      "startDate": "2023-10",
+      "endDate": "2024-02",
+      "description": "Création de visuels et amélioration de la navigation du site du festival.",
+      "technologies": [],
       "url": null,
       "repositoryUrl": null
     }

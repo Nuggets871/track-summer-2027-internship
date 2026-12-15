@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { BadgeCheck, CircleCheck, Plus, Trash2, WandSparkles, X } from "lucide-react";
+import { BadgeCheck, Check, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Hint } from "@/components/ui/tooltip";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
+import { useUnsavedChangesGuard } from "@/components/ui/unsaved-changes";
 import { cn } from "@/lib/utils";
 import { COMMON_LANGUAGES, LANGUAGE_LEVELS } from "@/lib/constants";
 import { saveProfileDraft } from "@/lib/actions/profile";
@@ -17,7 +19,6 @@ import type { LanguageCertification, ProfileLanguage } from "@/lib/job-matching"
 import { certificationKind, certificationsFor } from "@/lib/language-certifications";
 import { AutoTextarea } from "@/components/profile/auto-textarea";
 import { ChipsInput } from "@/components/profile/chips-input";
-import { CvEntryButton } from "@/components/profile/cv-entry-button";
 import { InfoDot, PathTimeline } from "@/components/profile/path-timeline";
 import {
   experienceYears,
@@ -41,14 +42,13 @@ import {
  * The profile, as a form someone can actually finish.
  *
  * Four parts, one per tab, named after what the job boards call them (profile,
- * path, skills, search) rather than after the database columns. A rail on the
- * left says how far each part is and which one to open first; it never blocks
- * saving, because half a profile is still worth more than none.
+ * path, skills, search) rather than after the database columns. The tabs are
+ * the site's own, and each carries a small ring that fills with its part: the
+ * one progress mark of the page. It never blocks saving, because half a
+ * profile is still worth more than none.
  *
- * Switching parts does not move the page: the rail and the part panel share a
- * viewport-sized frame, and only the panel scrolls. Opening a part is therefore
- * the same gesture whether it is the first or the last, and the title of the
- * part stays on screen while its fields scroll under it.
+ * Switching parts does not move the page: the tabs and the panel share a
+ * viewport-sized frame, and only the panel scrolls.
  *
  * The same form opens empty from the profile page and pre-filled after a CV
  * import: the CV fills fields, it never replaces the screen. Whatever the
@@ -60,8 +60,6 @@ export function ProfileForm({
   initialSection = "profil",
   email,
   fromCv = false,
-  hasCv = false,
-  parsedAt = null,
 }: {
   initial: ProfileDraft;
   /** The tab to open, e.g. the one the CV import left something to check. */
@@ -70,8 +68,6 @@ export function ProfileForm({
   email: string;
   /** True right after an import: the panel says where it comes from. */
   fromCv?: boolean;
-  hasCv?: boolean;
-  parsedAt?: Date | null;
 }) {
   const [draft, setDraft] = useState(initial);
   // What was last saved, as text: comparing it to the draft is what says
@@ -87,22 +83,22 @@ export function ProfileForm({
 
   const dirty = JSON.stringify(draft) !== saved;
   const progress = sectionProgress(draft);
-  const totalDone = PROFILE_SECTIONS.reduce((sum, { key }) => sum + progress[key].done, 0);
-  const totalFields = PROFILE_SECTIONS.reduce((sum, { key }) => sum + progress[key].total, 0);
-  const current = PROFILE_SECTIONS.find(({ key }) => key === section) ?? PROFILE_SECTIONS[0];
 
-  const save = () => {
-    startTransition(async () => {
-      try {
-        await saveProfileDraft(draft);
-        setSaved(JSON.stringify(draft));
-        setShowCvBanner(false);
-        toast.success("Profil enregistré");
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "Enregistrement impossible");
-      }
-    });
+  /** Saves the whole draft; false when it failed, the toast saying why. */
+  const persist = async () => {
+    try {
+      await saveProfileDraft(draft);
+      setSaved(JSON.stringify(draft));
+      setShowCvBanner(false);
+      toast.success("Profil enregistré");
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Enregistrement impossible");
+      return false;
+    }
   };
+  const save = () => startTransition(async () => void (await persist()));
+  const leaveDialog = useUnsavedChangesGuard({ dirty, save: persist });
 
   // Ctrl+S / Cmd+S saves, the reflex after typing. Nothing else on this page
   // uses the browser's save dialog, so taking the key costs nothing.
@@ -128,86 +124,27 @@ export function ProfileForm({
   };
 
   return (
-    <div className="flex h-full min-h-[560px] flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-5 md:flex-row md:gap-7">
-        {/* The plan of the page, and how far each part is. Below the panel on
-            a phone, so the part being edited is the first thing on screen. On
-            a narrow screen the rail lies flat, one row of tabs, so it never
-            pushes the panel below the fold. */}
-        <aside className="order-2 flex shrink-0 flex-col gap-1 rounded-2xl border border-border bg-surface p-2 md:order-1 md:w-60 md:gap-2 md:p-2.5">
-          <div className="hidden items-center justify-between gap-2 px-2 pt-1 pb-0.5 md:flex">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-subtle-foreground">Ta progression</p>
-            <p className="text-[11.5px] font-medium tabular-nums text-muted-foreground">
-              {totalDone}/{totalFields}
-            </p>
-          </div>
-          <div className="mx-1 mb-0.5 hidden h-1.5 overflow-hidden rounded-full bg-surface-muted md:block" aria-hidden>
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{ width: `${Math.round((totalDone / totalFields) * 100)}%` }}
-            />
-          </div>
+    <>
+      <Tabs
+        value={section}
+        onValueChange={(value) => openSection(value as ProfileSection)}
+        className="flex h-full min-h-[560px] flex-col gap-4"
+      >
+        <TabsList aria-label="Parties du profil" className="h-auto max-w-full self-start overflow-x-auto">
+          {PROFILE_SECTIONS.map(({ key, label }) => (
+            <TabsTrigger key={key} value={key} className="gap-2 py-1.5">
+              {label}
+              <SectionRing {...progress[key]} />
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-          <div className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible" role="tablist" aria-label="Parties du profil">
-            {PROFILE_SECTIONS.map(({ key, label }, index) => {
-              const { done, total } = progress[key];
-              const complete = done === total;
-              const active = section === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => openSection(key)}
-                  className={cn(
-                    "group flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left transition-colors md:gap-3",
-                    active ? "bg-primary-soft" : "hover:bg-surface-hover",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "flex size-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums transition-colors",
-                      complete
-                        ? "bg-success-soft text-success-foreground"
-                        : active
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-surface-muted text-subtle-foreground",
-                    )}
-                  >
-                    {complete ? <CircleCheck className="size-3.5" /> : index + 1}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span
-                        className={cn(
-                          "block whitespace-nowrap text-[13px]",
-                          active ? "font-semibold text-primary-soft-foreground" : "font-medium text-foreground",
-                        )}
-                      >
-                        {label}
-                      </span>
-                      <span className="hidden text-[11px] tabular-nums text-subtle-foreground md:inline">
-                        {done}/{total}
-                      </span>
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
-
-        <div className="order-1 flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-border bg-surface md:overflow-hidden">
-          {/* The part's title sits on the border of the panel, so it is always
-              visible, whatever the length of the part below. */}
-          <header className="relative px-5 pt-5 pb-4 sm:px-7">
-            <h2 className="text-[22px] font-semibold tracking-tight text-foreground sm:text-[24px]">{current.label}</h2>
-            <span className="pointer-events-none absolute -top-px left-5 h-[3px] w-12 rounded-b-full bg-primary sm:left-7" aria-hidden />
-          </header>
-
-          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto border-t border-border pb-8">
-            <div key={`${section}-${resets}`} className="animate-fade-in px-5 pt-5 sm:px-7">
+        <TabsContent
+          value={section}
+          className="mt-0 flex min-h-0 flex-1 flex-col rounded-2xl border border-border bg-surface md:overflow-hidden"
+        >
+          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto pb-8">
+            <div key={`${section}-${resets}`} className="animate-fade-in px-5 pt-6 sm:px-7">
               {showCvBanner && <CvFilledBanner onDismiss={() => setShowCvBanner(false)} />}
               {section === "profil" && <IdentityCard draft={draft} email={email} set={set} />}
               {section === "parcours" && <PathCard draft={draft} set={set} />}
@@ -218,32 +155,66 @@ export function ProfileForm({
 
           {/* The save stays attached to the panel: with tabs, a button at the
               end of one tab reads as "this tab only". */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 sm:px-7">
-            <div className="flex min-w-0 items-center gap-3">
-              <SaveState dirty={dirty} />
-              <CvAction hasCv={hasCv} parsedAt={parsedAt} disabled={dirty} />
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setDraft(JSON.parse(saved) as ProfileDraft);
-                  setResets((count) => count + 1);
-                }}
-                disabled={!dirty || pending}
-              >
-                Annuler
-              </Button>
-              <Button size="sm" onClick={() => save()} disabled={!dirty || pending}>
-                <kbd className="hidden font-sans text-[11px] font-normal opacity-70 sm:inline">Ctrl S</kbd>
-                {pending ? "Enregistrement..." : "Enregistrer"}
-              </Button>
-            </div>
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-5 py-3 sm:px-7">
+            <SaveState dirty={dirty} />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDraft(JSON.parse(saved) as ProfileDraft);
+                setResets((count) => count + 1);
+              }}
+              disabled={!dirty || pending}
+            >
+              Annuler
+            </Button>
+            <Hint label="Ctrl S">
+              <span className="inline-flex">
+                <Button size="sm" onClick={() => save()} disabled={!dirty || pending}>
+                  {pending ? "Enregistrement..." : "Enregistrer"}
+                </Button>
+              </span>
+            </Hint>
           </div>
-        </div>
-      </div>
-    </div>
+        </TabsContent>
+      </Tabs>
+      {leaveDialog}
+    </>
+  );
+}
+
+/** How much of a part is filled, as a ring that closes, then a check. The
+ * count itself is for screen readers: the ring already says it at a glance. */
+function SectionRing({ done, total }: { done: number; total: number }) {
+  if (done === total) {
+    return (
+      <span className="flex size-4 animate-pop items-center justify-center rounded-full bg-success text-white">
+        <Check className="size-2.5" strokeWidth={3.5} aria-hidden />
+        <span className="sr-only">complet</span>
+      </span>
+    );
+  }
+  const circumference = 2 * Math.PI * 6;
+  return (
+    <span className="relative size-4">
+      <svg viewBox="0 0 16 16" className="size-4 -rotate-90" aria-hidden>
+        <circle cx="8" cy="8" r="6" fill="none" strokeWidth="2.5" className="stroke-border-strong/60" />
+        <circle
+          cx="8"
+          cy="8"
+          r="6"
+          fill="none"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - done / total)}
+          className={cn("stroke-primary transition-[stroke-dashoffset] duration-500", done === 0 && "opacity-0")}
+        />
+      </svg>
+      <span className="sr-only">
+        {done} sur {total}
+      </span>
+    </span>
   );
 }
 
@@ -253,42 +224,7 @@ type Setter = <K extends keyof ProfileDraft>(key: K, value: ProfileDraft[K]) => 
  * say the rest. */
 function SaveState({ dirty }: { dirty: boolean }) {
   if (!dirty) return null;
-  return <p className="animate-fade-in text-[12px] font-medium text-warning-foreground">Modifications non enregistrées</p>;
-}
-
-/** The CV import, as one quiet button in the form's bar rather than a banner
- * above it: it is the fastest way to fill the profile, not a step of the form.
- * The file picker and the read summary are the ones of the first-run screen.
- *
- * Importing while the form holds unsaved edits would lose them (the import
- * reloads the form from the server), so it is disabled and the bar says why:
- * one button, no dialog asking which to keep.
- */
-function CvAction({ hasCv, parsedAt, disabled }: { hasCv: boolean; parsedAt: Date | null; disabled: boolean }) {
-  if (disabled) {
-    // A focusable span rather than a disabled button, so the tooltip that
-    // says why still opens.
-    return (
-      <Hint label="Enregistre tes modifications avant d'importer un CV : l'import recharge le formulaire.">
-        <span
-          tabIndex={0}
-          aria-disabled="true"
-          className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-subtle-foreground"
-        >
-          <WandSparkles className="size-3.5" aria-hidden />
-          CV
-        </span>
-      </Hint>
-    );
-  }
-  return (
-    <CvEntryButton
-      hasCv={hasCv}
-      parsedAt={parsedAt}
-      destination="inPlace"
-      variant="plain"
-    />
-  );
+  return <p className="mr-auto animate-fade-in text-[12px] font-medium text-warning-foreground">Modifications non enregistrées</p>;
 }
 
 function CvFilledBanner({ onDismiss }: { onDismiss: () => void }) {
@@ -318,7 +254,7 @@ function CvFilledBanner({ onDismiss }: { onDismiss: () => void }) {
 function Block({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section suppressHydrationWarning className="flex flex-col gap-4">
-      <header className="flex min-h-8 items-center justify-between gap-3 border-b border-border pb-2.5">
+      <header className="flex min-h-8 items-center justify-between gap-3">
         <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
         {action}
       </header>
@@ -517,9 +453,7 @@ function SkillsCard({ draft, set }: { draft: ProfileDraft; set: Setter }) {
         action={draft.languages.length > 0 && <AddButton label="Ajouter" onClick={() => set("languages", [...draft.languages, emptyLanguage()])} />}
       >
         {draft.languages.length === 0 ? (
-          <EmptyLine action="Ajouter une langue" onClick={() => set("languages", [emptyLanguage()])}>
-            Aucune langue encore.
-          </EmptyLine>
+          <EmptyLine action="Ajouter une langue" onClick={() => set("languages", [emptyLanguage()])} />
         ) : (
           <div className="flex flex-col gap-3">
             {draft.languages.map((language, index) => (
@@ -805,17 +739,14 @@ function RemoveButton({ onClick, label }: { onClick: () => void; label: string }
   );
 }
 
-function EmptyLine({ action, onClick, children }: { action: string; onClick: () => void; children: React.ReactNode }) {
+function EmptyLine({ action, onClick }: { action: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-border-strong px-4 py-5 text-center transition-colors hover:border-primary hover:bg-primary-soft/30"
+      className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong px-4 py-3.5 text-[13px] font-semibold text-primary-soft-foreground transition-colors hover:border-primary hover:bg-primary-soft/30"
     >
-      <span className="text-[12.5px] text-muted-foreground group-hover:text-foreground">{children}</span>
-      <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-primary-soft-foreground">
-        <Plus className="size-3.5" /> {action}
-      </span>
+      <Plus className="size-4" /> {action}
     </button>
   );
 }

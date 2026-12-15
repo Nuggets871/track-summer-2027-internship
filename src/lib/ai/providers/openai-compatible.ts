@@ -47,7 +47,8 @@ export type AiReply =
  */
 const TIMEOUT_FLOOR_MS = 20_000;
 const TIMEOUT_PER_1K_TOKENS_MS = 15_000;
-const MAX_TIMEOUT_MS = 120_000;
+// A two-column CV once took 102 s of reasoning at the 16 000 token floor.
+const MAX_TIMEOUT_MS = 180_000;
 const DEFAULT_MAX_TOKENS = 2_048;
 
 /** The cap actually sent: the caller's, never under the provider's floor.

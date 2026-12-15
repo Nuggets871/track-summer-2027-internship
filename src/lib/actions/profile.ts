@@ -10,6 +10,7 @@ import { extractTextFromCvFile } from "@/lib/cv-file-text";
 import { parseCvWithRules } from "@/lib/cv-local-parser";
 import type { CvParserSource, ParsedCvData } from "@/lib/cv-parsed-data";
 import { normalizeSkillList } from "@/lib/skill-normalization";
+import { profileFromCv } from "@/lib/profile-from-cv";
 import { MAX_ENTRY_ITEM_LENGTH, MAX_ENTRY_ITEMS, toEducation, toExperience, toProject } from "@/lib/profile-entries";
 
 const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
@@ -385,16 +386,19 @@ export async function enrichCvWithAI(rawText: string): Promise<ParsedCvData> {
 const applyCvSchema = z.object({
   documentId: z.string(),
   rawText: z.string(),
-  firstName: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  lastName: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  phone: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  location: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  headline: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  summary: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  educationLevel: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  fieldOfStudy: z.preprocess(emptyToNull, z.string().nullable().optional()),
-  graduationYear: z.preprocess(emptyToNull, z.coerce.number().int().nullable().optional()),
-  yearsOfExperience: z.preprocess((v) => emptyToNull(wholeYears(v)), z.coerce.number().int().nullable().optional()),
+  firstName: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  lastName: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  phone: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  location: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  headline: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  summary: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  linkedinUrl: z.preprocess(normalizeUrl, z.string().nullable().default(null)),
+  githubUrl: z.preprocess(normalizeUrl, z.string().nullable().default(null)),
+  portfolioUrl: z.preprocess(normalizeUrl, z.string().nullable().default(null)),
+  educationLevel: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  fieldOfStudy: z.preprocess(emptyToNull, z.string().nullable().default(null)),
+  graduationYear: z.preprocess(emptyToNull, z.coerce.number().int().nullable().default(null)),
+  yearsOfExperience: z.preprocess((v) => emptyToNull(wholeYears(v)), z.coerce.number().int().nullable().default(null)),
   skills: z.array(z.string()).default([]),
   languages: z.array(languageSchema).default([]),
   experiences: z.array(experienceSchema).default([]),
@@ -403,37 +407,27 @@ const applyCvSchema = z.object({
 });
 
 /**
- * Step 2: the user has accepted the CV read. Detected fields pre-fill the
- * normal form, where each value can then be corrected or cleared by hand.
- * Existing profile values are only replaced where the CV found a value.
+ * Step 2: the user has accepted the CV read. The CV replaces everything a CV
+ * can say in the profile (see profile-from-cv.ts); the search preferences and
+ * the availability, which no CV holds, are kept.
  */
 export async function applyCvToProfile(raw: z.input<typeof applyCvSchema>) {
-  const data = applyCvSchema.parse(raw);
+  const { documentId, rawText, ...found } = applyCvSchema.parse(raw);
   const { id: userId } = await requireUser();
+  const profile = profileFromCv({ ...found, email: null });
 
   await prisma.user.update({
     where: { id: userId },
     data: {
-      cvDocumentId: data.documentId,
-      cvRawText: data.rawText,
+      cvDocumentId: documentId,
+      cvRawText: rawText,
       cvParsedAt: new Date(),
-      ...(data.firstName ? { firstName: data.firstName } : {}),
-      ...(data.lastName ? { lastName: data.lastName } : {}),
-      ...(data.phone ? { phone: data.phone } : {}),
-      ...(data.location ? { location: data.location } : {}),
-      ...(data.headline ? { headline: data.headline } : {}),
-      ...(data.summary ? { summary: data.summary } : {}),
-      ...(data.educationLevel ? { educationLevel: data.educationLevel } : {}),
-      ...(data.fieldOfStudy ? { fieldOfStudy: data.fieldOfStudy } : {}),
-      ...(data.graduationYear ? { graduationYear: data.graduationYear } : {}),
-      ...(data.yearsOfExperience !== null && data.yearsOfExperience !== undefined
-        ? { yearsOfExperience: data.yearsOfExperience }
-        : {}),
-      ...(data.skills.length ? { skills: JSON.stringify(normalizeSkillList(data.skills)) } : {}),
-      ...(data.languages.length ? { languages: JSON.stringify(data.languages) } : {}),
-      ...(data.experiences.length ? { experiences: JSON.stringify(data.experiences) } : {}),
-      ...(data.educationHistory.length ? { educationHistory: JSON.stringify(data.educationHistory) } : {}),
-      ...(data.projects.length ? { projects: JSON.stringify(data.projects) } : {}),
+      ...profile,
+      skills: JSON.stringify(profile.skills),
+      languages: JSON.stringify(profile.languages),
+      experiences: JSON.stringify(profile.experiences),
+      educationHistory: JSON.stringify(profile.educationHistory),
+      projects: JSON.stringify(profile.projects),
     },
   });
 

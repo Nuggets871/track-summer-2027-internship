@@ -194,24 +194,13 @@ export function CvStep({ tabs, label }: { tabs: FolderTab[]; label: string }) {
     const detected = preview.detected;
     startTransition(async () => {
       await applyCvToProfile({
+        ...detected,
         documentId: preview.documentId,
         rawText: preview.rawText,
-        firstName: detected?.firstName ?? null,
-        lastName: detected?.lastName ?? null,
-        phone: detected?.phone ?? null,
-        location: detected?.location ?? null,
         headline: headline.trim() || null,
-        summary: detected?.summary ?? null,
-        educationLevel: detected?.educationLevel ?? null,
         // The line the student corrected wins over the two detected parts.
         fieldOfStudy: study.trim() && study.trim() !== [detected?.educationLevel, detected?.fieldOfStudy].filter(Boolean).join(" ") ? study.trim() : (detected?.fieldOfStudy ?? null),
-        graduationYear: detected?.graduationYear ?? null,
-        yearsOfExperience: detected?.yearsOfExperience ?? null,
         skills,
-        languages: detected?.languages ?? [],
-        experiences: detected?.experiences ?? [],
-        educationHistory: detected?.educationHistory ?? [],
-        projects: detected?.projects ?? [],
       });
       router.push("/bienvenue");
     });

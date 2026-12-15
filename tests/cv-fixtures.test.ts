@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseCvWithRules } from "@/lib/cv-local-parser";
 import type { ParsedCvData } from "@/lib/cv-parsed-data";
+import { canonicalLanguage } from "@/lib/language-names";
 
 /**
  * The CVs the rules were tuned on, kept as written: real ones from the
@@ -56,7 +57,8 @@ describe.each(cases)("CV read from rules: %s", (caseName) => {
 
   it.skipIf(!statesLanguages)("names the languages the CV states, with their level", () => {
     for (const { language, level } of expected.languages) {
-      const found = parsed.languages.find((entry) => sameText(entry.language, language));
+      // The profile names a language in French whatever the CV's language.
+      const found = parsed.languages.find((entry) => entry.language === canonicalLanguage(language));
       expect(found?.level).toBe(level);
     }
   });

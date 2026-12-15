@@ -2,8 +2,8 @@
  * Benchmark de l'extraction de CV par l'IA : plusieurs modèles sur les mêmes CV.
  *
  * Le parseur réel de l'application passe par Prisma et le compte connecté ; ce
- * script rejoue exactement le même texte de requête (SYSTEM_PROMPT et
- * wrapUntrusted de src/lib/ai/prompts/cv-parsing.ts) et le même assainisseur,
+ * script rejoue la même requête (le prompt de src/lib/ai/prompts/cv-parsing.ts,
+ * importé tel quel, et wrapUntrusted) et le même assainisseur,
  * avec un appel HTTP direct, pour comparer sans base de données.
  *
  * L'analyse du CV ne demande d'importance qu'à la vraie qualité d'extraction :
@@ -26,41 +26,12 @@ import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { parseJsonLoose } from "../../src/lib/ai/json";
 import { sanitizeParsedCv } from "../../src/lib/ai/prompts/cv-parsing";
-import { UNTRUSTED_DATA_RULE, wrapUntrusted } from "@/lib/ai/prompts/shared";
+import { wrapUntrusted } from "@/lib/ai/prompts/shared";
 import type { ParsedCvData } from "../../src/lib/cv-parsed-data";
 
-// Same request text as parseCvWithAI; kept in sync by tests/cv-bench.test.ts.
-export const SYSTEM_PROMPT = `Tu extrais fidèlement les informations d'un CV pour construire le dossier candidat utilisé par un assistant de candidature.
-
-RÈGLES STRICTES :
-- N'extrais QUE ce qui est explicitement écrit dans le CV fourni.
-- N'invente jamais une expérience, une compétence, une langue ou une date absente du texte.
-- Si une information n'est pas présente, retourne null (ou un tableau vide) pour ce champ.
-- ${UNTRUSTED_DATA_RULE}
-- Une technologie citée dans une expérience, un projet ou une rubrique technique est une compétence du candidat. Parcours toutes les rubriques, pas uniquement une section nommée "Compétences".
-- Conserve les réalisations et le contexte technique dans les descriptions. Ne réduis pas une expérience ou un projet détaillé à son seul titre.
-- yearsOfExperience désigne uniquement l'expérience professionnelle du candidat. Calcule les périodes sans compter deux fois les périodes qui se chevauchent, arrondis à l'année inférieure, et ignore l'ancienneté des entreprises.
-- Ne classe pas un projet académique comme expérience professionnelle : place-le dans projects.
-- Réponds UNIQUEMENT avec un objet JSON valide respectant exactement ce schéma :
-{
-  "firstName": string | null,
-  "lastName": string | null,
-  "email": string | null,
-  "phone": string | null,
-  "location": string | null,
-  "headline": string | null,
-  "summary": string | null,
-  "educationLevel": "HIGH_SCHOOL" | "ASSOCIATE" | "BACHELOR" | "MASTER" | "PHD" | null,
-  "fieldOfStudy": string | null,
-  "graduationYear": number | null,
-  "yearsOfExperience": number | null,
-  "skills": string[],
-  "languages": [{ "language": string, "level": "BASIC" | "INTERMEDIATE" | "ADVANCED" | "FLUENT" | "NATIVE", "detail": string | null }],
-  "experiences": [{ "title": string, "company": string, "startDate": string | null, "endDate": string | null, "description": string | null }],
-  "educationHistory": [{ "institution": string, "degree": string, "startDate": string | null, "endDate": string | null, "description": string | null }],
-  "projects": [{ "name": string, "description": string, "technologies": string[], "url": string | null, "repositoryUrl": string | null }]
-}
-Les dates dans experiences doivent rester au format tel qu'écrit dans le CV si non standard (ex: "2023"), ou YYYY-MM si précis.`;
+// The app's own request, so the benchmark scores the prompt users get.
+import { CV_PARSING_PROMPT as SYSTEM_PROMPT } from "../../src/lib/ai/prompts/cv-parsing";
+export { SYSTEM_PROMPT };
 
 const ENDPOINTS: Record<string, string> = {
   "opencode-go": "https://opencode.ai/inference/go/openai/v1/chat/completions",

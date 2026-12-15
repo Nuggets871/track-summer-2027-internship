@@ -58,27 +58,8 @@ export function useCvImport({
 
   const confirm = () => {
     if (!preview) return;
-    const d = preview.detected;
     startTransition(async () => {
-      await applyCvToProfile({
-        documentId: preview.documentId,
-        rawText: preview.rawText,
-        firstName: d?.firstName ?? null,
-        lastName: d?.lastName ?? null,
-        phone: d?.phone ?? null,
-        location: d?.location ?? null,
-        headline: d?.headline ?? null,
-        summary: d?.summary ?? null,
-        educationLevel: d?.educationLevel ?? null,
-        fieldOfStudy: d?.fieldOfStudy ?? null,
-        graduationYear: d?.graduationYear ?? null,
-        yearsOfExperience: d?.yearsOfExperience ?? null,
-        skills: d?.skills ?? [],
-        languages: d?.languages ?? [],
-        experiences: d?.experiences ?? [],
-        educationHistory: d?.educationHistory ?? [],
-        projects: d?.projects ?? [],
-      });
+      await applyCvToProfile({ ...preview.detected, documentId: preview.documentId, rawText: preview.rawText });
       toast.success("Profil rempli à partir du CV");
       setPreview(null);
       // Both callers reload after import; that reads the just-written
@@ -158,14 +139,11 @@ export function CvButton({
   icon: Icon,
   label,
   title,
-  variant = "soft",
 }: {
   cv: CvImport;
   icon: LucideIcon;
   label: string;
   title: string;
-  /** soft: a tinted button; plain: a quiet text button. */
-  variant?: "soft" | "plain";
 }) {
   return (
     <>
@@ -175,13 +153,9 @@ export function CvButton({
         type="button"
         onClick={cv.openFilePicker}
         disabled={cv.pending}
-        className={
-          variant === "soft"
-            ? "inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-soft px-3.5 py-2 text-[12.5px] font-semibold text-primary-soft-foreground transition-colors hover:bg-primary-soft/70 disabled:pointer-events-none disabled:opacity-50"
-            : "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium text-primary-soft-foreground transition-colors hover:bg-primary-soft/50 disabled:cursor-not-allowed disabled:opacity-55"
-        }
+        className="btn-ai shadow-none! inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0"
       >
-        {cv.readingName ? <Loader2 className="size-3.5 animate-spin" /> : <Icon className="size-3.5" />}
+        {cv.readingName ? <Loader2 className="animate-spin" /> : <Icon className="ai-wand" />}
         {cv.readingName ? "Lecture..." : label}
       </button>
       </Hint>
@@ -213,7 +187,7 @@ export function CvImportDialog({ cv }: { cv: CvImport }) {
           <DialogTitle>{detected ? "Ton CV est lu" : "CV enregistré"}</DialogTitle>
           <p className="text-[13px] text-muted-foreground">
             {detected
-              ? "Ses informations vont pré-remplir ton profil, que tu pourras corriger juste après."
+              ? "Il remplace tout ton profil actuel : parcours, compétences, langues et coordonnées. Tu pourras corriger juste après."
               : "Le fichier est conservé. Tu peux compléter le formulaire à la main."}
           </p>
         </DialogHeader>
@@ -261,7 +235,7 @@ export function CvImportDialog({ cv }: { cv: CvImport }) {
                     <Loader2 className="size-3.5 animate-spin" /> Enregistrement...
                   </>
                 ) : (
-                  "Remplir mon profil"
+                  "Remplacer mon profil"
                 )}
               </button>
             </>

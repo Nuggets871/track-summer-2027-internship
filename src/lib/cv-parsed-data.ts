@@ -1,29 +1,19 @@
+import type { ProfileEducation, ProfileExperience, ProfileProject } from "@/lib/profile-entries";
+import type { ProfileLanguage } from "@/lib/job-matching";
+
 /** The common shape returned by both the local CV rules and optional AI
  * enrichment. A missing guess is null or an empty list, never an invented
- * value. */
-export type ParsedCvExperience = {
-  title: string;
-  company: string;
-  startDate: string | null;
-  endDate: string | null;
-  description: string | null;
-};
-
-export type ParsedCvLanguage = { language: string; level: string; detail?: string | null };
-export type ParsedCvEducation = {
-  institution: string;
-  degree: string;
-  startDate: string | null;
-  endDate: string | null;
-  description: string | null;
-};
-export type ParsedCvProject = {
-  name: string;
-  description: string;
-  technologies: string[];
-  url: string | null;
-  repositoryUrl: string | null;
-};
+ * value.
+ *
+ * The entries are the profile's own (see profile-entries.ts): one item per
+ * mission, the setting of a personal experience in `organization`, the level
+ * of each degree. A CV read can therefore land in the profile as it is,
+ * without a paragraph to split again. Ongoing entries end with null, as in
+ * the form. */
+export type ParsedCvExperience = ProfileExperience;
+export type ParsedCvEducation = Omit<ProfileEducation, "highest">;
+export type ParsedCvProject = ProfileProject;
+export type ParsedCvLanguage = ProfileLanguage;
 
 export type ParsedCvData = {
   firstName: string | null;
@@ -33,6 +23,9 @@ export type ParsedCvData = {
   location: string | null;
   headline: string | null;
   summary: string | null;
+  linkedinUrl: string | null;
+  githubUrl: string | null;
+  portfolioUrl: string | null;
   educationLevel: string | null;
   fieldOfStudy: string | null;
   graduationYear: number | null;
@@ -56,7 +49,12 @@ export type CvParserSource = "rules" | "ai";
 export function mergeParsedCvData(local: ParsedCvData | null, ai: ParsedCvData): ParsedCvData {
   if (!local) return ai;
   const languages = new Map(local.languages.map((item) => [languageKey(item.language), item]));
-  for (const item of ai.languages) languages.set(languageKey(item.language), item);
+  for (const item of ai.languages) {
+    const key = languageKey(item.language);
+    // A certificate either pass found is kept: a short answer can drop one.
+    const certifications = mergeCertifications(languages.get(key)?.certifications, item.certifications);
+    languages.set(key, certifications.length ? { ...item, certifications } : item);
+  }
 
   return {
     firstName: ai.firstName ?? local.firstName,
@@ -66,6 +64,9 @@ export function mergeParsedCvData(local: ParsedCvData | null, ai: ParsedCvData):
     location: ai.location ?? local.location,
     headline: ai.headline ?? local.headline,
     summary: ai.summary ?? local.summary,
+    linkedinUrl: ai.linkedinUrl ?? local.linkedinUrl,
+    githubUrl: ai.githubUrl ?? local.githubUrl,
+    portfolioUrl: ai.portfolioUrl ?? local.portfolioUrl,
     educationLevel: ai.educationLevel ?? local.educationLevel,
     fieldOfStudy: ai.fieldOfStudy ?? local.fieldOfStudy,
     graduationYear: ai.graduationYear ?? local.graduationYear,
@@ -106,6 +107,20 @@ function mergeObjects<T>(local: T, ai: T): T {
     else if (localValue !== null && localValue !== undefined && localValue !== "") result[key] = localValue;
   }
   return result as T;
+}
+
+export function mergeCertifications(
+  first: ParsedCvLanguage["certifications"],
+  second: ParsedCvLanguage["certifications"],
+): NonNullable<ParsedCvLanguage["certifications"]> {
+  const byName = new Map<string, NonNullable<ParsedCvLanguage["certifications"]>[number]>();
+  for (const certification of [...(first ?? []), ...(second ?? [])]) {
+    const key = languageKey(certification.name);
+    if (!key) continue;
+    const previous = byName.get(key);
+    byName.set(key, previous && !certification.score.trim() ? previous : certification);
+  }
+  return [...byName.values()];
 }
 
 function uniqueStrings(values: string[]) {

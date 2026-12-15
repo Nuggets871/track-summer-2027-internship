@@ -16,7 +16,9 @@
     "Python",
     "FreeRTOS",
     "Git",
-    "KiCad"
+    "KiCad",
+    "Temps réel",
+    "Maquettage"
   ],
   "languages": [
     {

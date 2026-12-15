@@ -57,7 +57,7 @@ describe("sanitizeJobExtraction — grounding", () => {
 });
 
 describe("sanitizeParsedCv", () => {
-  it("coerces unknown language levels and drops empty languages", () => {
+  it("coerces unknown language levels, names languages in French and drops empty ones", () => {
     const result = sanitizeParsedCv({
       languages: [
         { language: "English", level: "weird" },
@@ -65,7 +65,7 @@ describe("sanitizeParsedCv", () => {
       ],
     });
     expect(result.languages).toHaveLength(1);
-    expect(result.languages[0]).toEqual({ language: "English", level: "INTERMEDIATE" });
+    expect(result.languages[0]).toEqual({ language: "Anglais", level: "INTERMEDIATE" });
   });
 
   it("canonicalizes skill aliases", () => {

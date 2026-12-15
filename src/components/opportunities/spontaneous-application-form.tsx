@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { whenLeaving } from "@/lib/leave-guard";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ export function SpontaneousApplicationForm({ onDone }: { onDone?: (applicationId
         });
         toast.success(action === "PREPARE" ? "Candidature spontanée prête à travailler" : "Prise de contact enregistrée");
         onDone?.(application.id);
-        router.push(`/opportunities/${application.id}`);
+        whenLeaving(() => router.push(`/opportunities/${application.id}`));
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Impossible d'enregistrer cette candidature");
       }

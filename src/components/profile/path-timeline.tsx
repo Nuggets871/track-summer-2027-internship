@@ -60,7 +60,6 @@ const KINDS: Record<
     itemExample: string;
     itemAdd: string;
     noun: [string, string];
-    empty: string;
     remove: string;
   }
 > = {
@@ -77,7 +76,6 @@ const KINDS: Record<
     itemExample: "Préparer le reporting mensuel des ventes",
     itemAdd: "Ajouter une mission",
     noun: ["mission", "missions"],
-    empty: "Un stage d'été ou un job étudiant compte déjà.",
     remove: "Supprimer",
   },
   education: {
@@ -93,7 +91,6 @@ const KINDS: Record<
     itemExample: "Spécialité études de marché",
     itemAdd: "Ajouter un point",
     noun: ["point", "points"],
-    empty: "Ton diplôme actuel suffit pour commencer.",
     remove: "Supprimer",
   },
   personal: {
@@ -109,12 +106,9 @@ const KINDS: Record<
     itemExample: "Gérer un budget de 12 000 € sur l'année",
     itemAdd: "Ajouter un point",
     noun: ["point", "points"],
-    empty: "Un projet, une asso, un tournoi : tout ce qui te raconte.",
     remove: "Supprimer",
   },
 };
-
-const plural = (count: number, [one, many]: [string, string]) => `${count} ${count > 1 ? many : one}`;
 
 /**
  * One list of the path as a timeline: each entry reads like a CV line (title,
@@ -189,12 +183,10 @@ export function PathTimeline({
   return (
     <section className="flex flex-col gap-4">
       <header className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
-            <Icon className="size-[18px]" aria-hidden />
-          </span>
-          <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{words.title}</h3>
-        </div>
+        <h3 className="flex min-w-0 items-center gap-2 text-[15px] font-semibold tracking-tight text-foreground">
+          <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+          {words.title}
+        </h3>
         {entries.length > 0 && (
           <div className="flex shrink-0 items-center gap-1.5">
             {entries.length > 1 && !isSorted && (
@@ -215,15 +207,12 @@ export function PathTimeline({
         <button
           type="button"
           onClick={add}
-          className="group flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-border-strong px-4 py-6 text-center transition-colors hover:border-primary hover:bg-primary-soft/30"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong px-4 py-3.5 text-[13px] font-semibold text-primary-soft-foreground transition-colors hover:border-primary hover:bg-primary-soft/30"
         >
-          <span className="text-[12.5px] text-muted-foreground group-hover:text-foreground">{words.empty}</span>
-          <span className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary-soft-foreground">
-            <Plus className="size-3.5" /> {words.add}
-          </span>
+          <Plus className="size-4" /> {words.add}
         </button>
       ) : (
-        <ol className="relative flex flex-col gap-3 pl-6 before:absolute before:top-4 before:bottom-4 before:left-[7px] before:w-0.5 before:rounded-full before:bg-border">
+        <ol className="relative flex flex-col gap-1 pl-6 before:absolute before:top-5 before:bottom-5 before:left-[7px] before:w-0.5 before:rounded-full before:bg-border">
           {entries.map((entry) => {
             const lifted = sortable.dragging === entry.key;
             return (
@@ -231,8 +220,8 @@ export function PathTimeline({
                 <TimelineDot ongoing={isOngoing(entry)} active={editing === entry.key || lifted} />
                 <div
                   className={cn(
-                    "rounded-2xl transition-[box-shadow,scale] duration-150",
-                    lifted && "scale-[1.01] shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]",
+                    "rounded-2xl transition-[box-shadow,scale,background-color] duration-150",
+                    lifted && "scale-[1.01] bg-surface shadow-[0_18px_40px_-18px_rgb(0_0_0/0.35)]",
                   )}
                 >
                   {editing === entry.key ? (
@@ -272,7 +261,7 @@ function Grip({ label, ...props }: { label: string } & React.ButtonHTMLAttribute
       <button
         type="button"
         aria-label={`Déplacer ${label.trim() || "cette entrée"} (flèches haut et bas)`}
-        className="-ml-1.5 flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-subtle-foreground transition-colors select-none hover:bg-surface-hover hover:text-foreground"
+        className="flex h-8 w-6 shrink-0 items-center justify-center rounded-md text-subtle-foreground/60 transition-colors select-none hover:bg-surface-hover hover:text-foreground group-hover/entry:text-subtle-foreground"
         {...props}
       >
         <GripVertical className="size-4" />
@@ -284,7 +273,7 @@ function Grip({ label, ...props }: { label: string } & React.ButtonHTMLAttribute
 /** The mark on the rail: filled and pulsing for what is still going on. */
 function TimelineDot({ ongoing, active }: { ongoing: boolean; active: boolean }) {
   return (
-    <span className="absolute top-[18px] -left-6 flex size-4 items-center justify-center" aria-hidden>
+    <span className="absolute top-[17px] -left-6 flex size-4 items-center justify-center" aria-hidden>
       {ongoing && <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/40" />}
       <span
         className={cn(
@@ -339,12 +328,7 @@ function EntryView({
   const level = kind === "education" ? entry.level || inferEducationLevel(entry.title) : "";
 
   return (
-    <article
-      className={cn(
-        "relative flex animate-fade-in gap-2 rounded-2xl border bg-surface p-4 pl-3 transition-colors",
-        entry.highest ? "border-primary/50" : "border-border hover:border-border-strong",
-      )}
-    >
+    <article className="group/entry relative flex animate-fade-in gap-2 rounded-2xl px-3 py-3 pl-2 transition-colors hover:bg-surface-hover/60">
       {grip}
       <div className="min-w-0 flex-1">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -384,7 +368,7 @@ function EntryView({
         </div>
 
         {items.length > 0 ? (
-          <ul className="mt-3 flex flex-col gap-1.5">
+          <ul className="mt-2.5 flex flex-col gap-1">
             {items.map((item, index) => (
               <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed text-foreground">
                 <span className="mt-[9px] size-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
@@ -396,7 +380,7 @@ function EntryView({
           <button
             type="button"
             onClick={() => onEdit(true)}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border-strong px-2.5 py-1.5 text-[12px] font-semibold text-primary-soft-foreground transition-colors hover:border-primary hover:bg-primary-soft/30"
+            className="-ml-1.5 mt-1.5 inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-[12.5px] font-semibold text-primary-soft-foreground transition-colors hover:bg-primary-soft/40"
           >
             <Plus className="size-3.5" /> {words.itemAdd}
           </button>
@@ -508,7 +492,7 @@ function EntryEditor({
 
   return (
     <div
-      className="flex animate-fade-in gap-2 rounded-2xl border border-primary bg-surface p-4 pl-3 shadow-[0_10px_30px_-18px_var(--color-primary)] sm:p-5 sm:pl-3"
+      className="group/entry my-1 flex animate-fade-in gap-2 rounded-2xl border border-primary bg-surface p-4 pl-2 shadow-[0_10px_30px_-18px_var(--color-primary)] sm:p-5 sm:pl-2"
       onKeyDown={(event) => {
         // Escape in an open picker or list (rendered in a portal, whose keys
         // still bubble here through React) closes that, not the entry.
@@ -677,7 +661,6 @@ function MissionList({
   // The field to focus once the list has re-rendered: the new mission after
   // Enter, the previous one after Backspace, the last one when opened to add.
   const pendingFocus = useRef<number | null>(autoAdd ? items.length - 1 : null);
-  const filled = items.filter((item) => item.trim()).length;
 
   useEffect(() => {
     if (pendingFocus.current === null) return;
@@ -698,21 +681,16 @@ function MissionList({
 
   return (
     <div className="mt-5 flex flex-col gap-2.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="flex items-center gap-1 text-[12px] font-semibold text-foreground">
-          {words.itemsLabel}
-          <InfoDot text={words.itemsHint} />
-        </span>
-        {filled > 0 && <span className="text-[11.5px] font-medium tabular-nums text-subtle-foreground">{plural(filled, words.noun)}</span>}
-      </div>
+      <span className="flex items-center gap-1 text-[12px] font-semibold text-foreground">
+        {words.itemsLabel}
+        <InfoDot text={words.itemsHint} />
+      </span>
 
       {items.length > 0 && (
         <ol className="flex flex-col gap-1.5">
           {items.map((item, index) => (
             <li key={index} className="group/item flex items-start gap-2">
-              <span className="mt-2 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10.5px] font-semibold tabular-nums text-primary-soft-foreground">
-                {index + 1}
-              </span>
+              <span className="mt-[15px] size-1.5 shrink-0 rounded-full bg-primary/70" aria-hidden />
               <AutoTextarea
                 ref={(node) => {
                   fields.current[index] = node;

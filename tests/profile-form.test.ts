@@ -350,3 +350,10 @@ describe("pickerMonth", () => {
     expect(pickerMonth("été 2024")).toBeNull();
   });
 });
+
+describe("inferEducationLevel with a stated level", () => {
+  it("takes the level the title states over the diploma's words", () => {
+    expect(inferEducationLevel("École d'ingénieur, Biomatériaux (Niveau Licence)")).toBe("BACHELOR");
+    expect(inferEducationLevel("École d'ingénieur, Biomatériaux")).toBe("MASTER");
+  });
+});
