@@ -7,7 +7,6 @@ import { requireUser } from "@/lib/auth/dal";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { getSettings } from "@/lib/data/settings";
 import { logActivity } from "@/lib/data/activity";
-import { awardXp, applicationKey } from "@/lib/progress/award";
 
 const emptyToNull = (v: unknown) => (v === "" || v === undefined ? null : v);
 
@@ -115,7 +114,7 @@ export async function updateApplication(id: string, raw: ApplicationUpdateInput)
 }
 
 export async function updateApplicationStatus(id: string, statusId: string) {
-  const userId = await assertActiveApplication(id);
+  await assertActiveApplication(id);
   const [previous, next] = await Promise.all([
     prisma.application.findUnique({ where: { id }, select: { status: { select: { key: true, label: true } } } }),
     prisma.pipelineStage.findUnique({ where: { id: statusId }, select: { key: true, label: true } }),
@@ -127,14 +126,6 @@ export async function updateApplicationStatus(id: string, statusId: string) {
     await logActivity(id, "STATUS_CHANGE", `Statut : ${previous?.status.label ?? "?"} → ${next.label}`);
   }
 
-  // Progress follows the pipeline. Keys make each milestone count once per
-  // application, so moving back and forth cannot farm points.
-  if (next && previous?.status.key !== next.key) {
-    if (next.key === "APPLIED") await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", id) });
-    if (next.key === "INTERVIEW") await awardXp(userId, "INTERVIEW", { key: applicationKey("INTERVIEW", id) });
-    if (next.key === "OFFER") await awardXp(userId, "OFFER_RECEIVED", { key: applicationKey("OFFER_RECEIVED", id) });
-  }
-
   revalidateApplicationPaths(id);
 }
 
@@ -144,7 +135,7 @@ export async function updateApplicationStatus(id: string, statusId: string) {
  * `followUpRuleDays` setting so nothing silently slips through.
  */
 export async function markApplicationAsSent(id: string) {
-  const userId = await assertActiveApplication(id);
+  await assertActiveApplication(id);
   const [stages, current, settings] = await Promise.all([
     ensureApplicationPipelineStages(),
     prisma.application.findUniqueOrThrow({ where: { id }, select: { appliedAt: true } }),
@@ -168,7 +159,6 @@ export async function markApplicationAsSent(id: string) {
     },
   });
   await logActivity(id, "APPLIED", `Candidature envoyée · relance planifiée dans ${settings.followUpRuleDays} jours`);
-  await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", id) });
   revalidateApplicationPaths(id);
 }
 
@@ -253,8 +243,6 @@ export async function createSpontaneousApplication(raw: SpontaneousApplicationIn
   });
 
   await logActivity(application.id, "CREATED", sent ? "Candidature spontanée enregistrée (déjà contactée)" : "Candidature spontanée créée");
-  await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
-  if (sent) await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", application.id) });
   revalidateApplicationPaths(application.id);
   return application;
 }

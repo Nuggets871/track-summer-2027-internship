@@ -16,7 +16,7 @@ import { assertPublicHttpUrl } from "@/lib/url-safety";
 import { safeJsonParse } from "@/lib/utils";
 import { DEFAULT_MATCH_WEIGHTS } from "@/lib/constants";
 import { logActivity } from "@/lib/data/activity";
-import { awardXp, applicationKey } from "@/lib/progress/award";
+
 const FETCH_TIMEOUT_MS = 12_000;
 
 export type DuplicateMatch = { id: string; title: string; companyName: string } | null;
@@ -349,10 +349,6 @@ export async function saveAnalyzedOpportunity(raw: SaveOpportunityInput) {
   });
 
   await logActivity(application.id, "CREATED", "Candidature ajoutée depuis un lien d'offre");
-  await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
-  if (data.action === "ALREADY_APPLIED") {
-    await awardXp(userId, "APPLIED", { key: applicationKey("APPLIED", application.id) });
-  }
   revalidatePath("/", "layout");
   revalidatePath("/opportunities");
   return application;

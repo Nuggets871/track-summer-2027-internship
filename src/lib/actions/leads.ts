@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { logActivity } from "@/lib/data/activity";
-import { awardXp, applicationKey } from "@/lib/progress/award";
 
 export async function discardLead(id: string) {
   const { id: userId } = await requireUser();
@@ -85,7 +84,6 @@ export async function convertLead(leadId: string) {
 
   await prisma.lead.updateMany({ where: { id: leadId, userId }, data: { status: "CONVERTED" } });
   await logActivity(application.id, "CREATED", spontaneous ? "Candidature créée depuis une piste spontanée" : "Candidature créée depuis une piste");
-  await awardXp(userId, "OFFER_ADDED", { key: applicationKey("OFFER_ADDED", application.id) });
 
   revalidatePath("/", "layout"); // the Agent IA badge counts the leads
   revalidatePath("/opportunities");

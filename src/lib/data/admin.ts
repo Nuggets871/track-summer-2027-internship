@@ -36,7 +36,6 @@ export type AdminAccount = {
     leads: number;
     activeSessions: number;
   };
-  xp: number;
   lastActivityAt: Date | null;
 };
 
@@ -195,7 +194,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         createdAt: true,
         suspendedAt: true,
         adminDeletedAt: true,
-        xp: true,
         _count: { select: { applications: true, documents: true, leads: true } },
       },
     }),
@@ -239,7 +237,6 @@ export async function getAdminOverview(): Promise<AdminOverview> {
         leads: user._count.leads,
         activeSessions: openSessions.get(user.id) ?? 0,
       },
-      xp: user.xp,
       lastActivityAt,
     };
   });

@@ -17,7 +17,6 @@ import { buildCvFromProfile } from "@/lib/cv-from-profile";
 import { normalizeCvContent, parseCvContent, type CvContent } from "@/lib/cv-content";
 import { selectRelevantCvContent } from "@/lib/cv-selection";
 import { logActivity } from "@/lib/data/activity";
-import { awardXp } from "@/lib/progress/award";
 
 async function buildProfileSummary() {
   const profile = await getProfile();
@@ -86,7 +85,6 @@ export async function generateCoverLetterForApplication(
   });
 
   await logActivity(applicationId, "COVER_LETTER", usedAi ? "Lettre de motivation générée par l'IA" : "Modèle de lettre généré");
-  await awardXp(application.userId, "DOCUMENT_GENERATED", { key: `document:letter:${applicationId}` });
   revalidatePath(`/opportunities/${applicationId}`);
   revalidatePath(`/opportunities/${applicationId}/letter`);
   return { letter, usedAi };
@@ -300,7 +298,6 @@ export async function generateCvForApplication(applicationId: string, language: 
   });
 
   await logActivity(applicationId, "CV", usedAi ? "CV généré par l'IA" : "CV généré depuis le profil (IA non configurée)");
-  await awardXp(application.userId, "DOCUMENT_GENERATED", { key: `document:cv:${applicationId}` });
   revalidatePath(`/opportunities/${applicationId}`);
   revalidatePath(`/opportunities/${applicationId}/cv`);
   return { cv, usedAi };

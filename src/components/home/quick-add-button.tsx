@@ -3,40 +3,32 @@
 import { Link2, FileText, Send } from "lucide-react";
 import { useUIStore } from "@/store/ui-store";
 
+const SECONDARY =
+  "flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground";
+
 /**
- * The one action the app is built around. It is a real input, not a button
- * hidden behind a menu: pasting an offer is the daily gesture, so it sits in
- * the middle of the screen with the three ways in stated plainly.
+ * The one action the app is built around: pasting an offer is the daily
+ * gesture, so it opens the home page with the two other ways in beside it.
  */
 export function QuickAddButton() {
   const openAddOpportunity = useUIStore((s) => s.openAddOpportunity);
 
   return (
-    <section className="rounded-2xl border border-border bg-surface p-4">
+    <section className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-2 sm:flex-row sm:items-center">
       <button
         type="button"
         onClick={() => openAddOpportunity("link")}
-        className="btn-press flex w-full items-center gap-3 rounded-xl bg-primary px-4 py-3.5 text-left text-primary-foreground hover:bg-primary-hover"
+        className="btn-press flex flex-1 items-center gap-3 rounded-xl bg-primary px-4 py-3.5 text-left text-primary-foreground hover:bg-primary-hover"
       >
         <Link2 className="size-5 shrink-0" />
         <span className="text-[15px] font-semibold">Coller le lien d&apos;une offre</span>
       </button>
-      <div className="mt-2 flex gap-2">
-        <button
-          type="button"
-          onClick={() => openAddOpportunity("description")}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-        >
-          <FileText className="size-3.5" /> Coller une description
-        </button>
-        <button
-          type="button"
-          onClick={() => openAddOpportunity("spontaneous")}
-          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground"
-        >
-          <Send className="size-3.5" /> Candidature spontanée
-        </button>
-      </div>
+      <button type="button" onClick={() => openAddOpportunity("description")} className={SECONDARY}>
+        <FileText className="size-4" /> Coller une description
+      </button>
+      <button type="button" onClick={() => openAddOpportunity("spontaneous")} className={SECONDARY}>
+        <Send className="size-4" /> Candidature spontanée
+      </button>
     </section>
   );
 }
