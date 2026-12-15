@@ -9,7 +9,13 @@ import { AsyncLocalStorage } from "node:async_hooks";
  * the MCP server can never see another account's rows.
  */
 
-type RequestUser = { id: string; email: string };
+type RequestUser = {
+  id: string;
+  email: string;
+  /** The assistant connection an MCP call came through, to name it in the
+   * activity log. Absent in the browser and for the instance-wide token. */
+  mcpConnection?: { id: string; name: string };
+};
 
 const storage = new AsyncLocalStorage<RequestUser>();
 
@@ -21,4 +27,10 @@ export function runAsUser<T>(user: RequestUser, callback: () => T): T {
 /** The account bound to the current request, if any. */
 export function currentRequestUser(): RequestUser | undefined {
   return storage.getStore();
+}
+
+/** The label a lead brought by an assistant carries: the connection's name,
+ * "ChatGPT" for the instance-wide token that only ChatGPT used. */
+export function assistantSource(): string {
+  return currentRequestUser()?.mcpConnection?.name ?? "ChatGPT";
 }

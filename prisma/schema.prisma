@@ -202,10 +202,34 @@ model Lead {
 
 // Append-only log of MCP tool calls, so the app can show what ChatGPT did
 // (last sync, counts) without exposing it to the caller.
+/// One assistant (ChatGPT, Claude, Cursor...) connected to an account's MCP
+/// endpoint. Its key is shown once, when it is created; only its hash is
+/// kept, so the database never holds a key that works. Revoking deletes it.
+model McpConnection {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  /// The assistant it was made for (chatgpt, claude, code, other): which
+  /// setup steps to show again when the key is renewed.
+  client     String    @default("other")
+  /// SHA-256 of the key, in hex: how a call finds its connection.
+  tokenHash  String    @unique
+  /// The key's last four characters, to tell two connections apart.
+  tokenHint  String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
 model McpActivity {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The connection that made the call, by name at the time ("ChatGPT").
+  /// Null for the instance-wide token of an older setup.
+  connectionName String?
   tool      String // addInternships | listInternships
   created   Int      @default(0)
   skipped   Int      @default(0)
@@ -394,6 +418,7 @@ model User {
   documents     Document[]
   leads         Lead[]
   mcpActivities McpActivity[]
+  mcpConnections McpConnection[]
   xpEvents      XpEvent[]
   badges        BadgeAward[]
   dailyActivity DailyActivity[]
