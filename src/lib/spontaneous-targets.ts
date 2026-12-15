@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
+import { assistantSource } from "@/lib/auth/request-user";
 import { OUTREACH_CHANNELS } from "@/lib/constants";
 import { duplicateKey, logMcpActivity } from "@/lib/internships";
 
@@ -128,7 +129,7 @@ export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Pr
     const duplicateId = idByCompanyRole.get(companyRoleKey);
     if (duplicateId) {
       seenThisBatch.add(companyRoleKey);
-      results.push({ status: "skipped", id: duplicateId, company, targetRole, reason: "Candidature spontanée déjà enregistrée (pistes ou opportunités)" });
+      results.push({ status: "skipped", id: duplicateId, company, targetRole, reason: "Candidature spontanée déjà enregistrée (pistes ou candidatures)" });
       continue;
     }
 
@@ -144,7 +145,7 @@ export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Pr
         contactName,
         contactValue,
         note: notes,
-        source: source ?? "ChatGPT",
+        source: source ?? assistantSource(),
         status: "NEW",
       },
     });
@@ -162,6 +163,6 @@ export async function addSpontaneousTargets(items: SpontaneousTargetInput[]): Pr
     detail: JSON.stringify(results).slice(0, 8000),
   });
 
-  revalidatePath("/inbox");
+  revalidatePath("/", "layout"); // the Agent IA badge counts the leads
   return results;
 }

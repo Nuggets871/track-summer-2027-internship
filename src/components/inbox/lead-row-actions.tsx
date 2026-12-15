@@ -31,5 +31,5 @@ export function LeadRowActions({ id, pending, onConvert, onDiscard, onDelete }: 
 
 export function SourceBadge({ source }: { source: string | null }) {
   if (!source) return null;
-  return <Badge variant={source === "ChatGPT" ? "primary" : "outline"}>{source}</Badge>;
+  return <Badge variant={source === "Manuel" ? "outline" : "primary"}>{source}</Badge>;
 }

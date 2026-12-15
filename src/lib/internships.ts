@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { assistantSource, currentRequestUser } from "@/lib/auth/request-user";
 import { requireUser } from "@/lib/auth/dal";
 import { clamp } from "@/lib/utils";
 
@@ -191,7 +192,7 @@ export async function addInternships(items: InternshipInput[]): Promise<Internsh
     const duplicateId = idByUrl.get(normalizedUrl) ?? idByCompanyTitle.get(companyTitleKey);
     if (duplicateId) {
       seenThisBatch.add(normalizedUrl);
-      results.push({ status: "skipped", id: duplicateId, company, title, url, reason: "Offre déjà enregistrée (pistes ou opportunités)" });
+      results.push({ status: "skipped", id: duplicateId, company, title, url, reason: "Offre déjà enregistrée (pistes ou candidatures)" });
       continue;
     }
 
@@ -205,7 +206,7 @@ export async function addInternships(items: InternshipInput[]): Promise<Internsh
         country,
         city,
         description,
-        source: source ?? "ChatGPT",
+        source: source ?? assistantSource(),
         status: "NEW",
       },
     });
@@ -224,7 +225,7 @@ export async function addInternships(items: InternshipInput[]): Promise<Internsh
     detail: JSON.stringify(results).slice(0, 8000),
   });
 
-  revalidatePath("/inbox");
+  revalidatePath("/", "layout"); // the Agent IA badge counts the leads
   return results;
 }
 
@@ -317,7 +318,8 @@ export type McpActivityInput = {
 export async function logMcpActivity(tool: string, data: McpActivityInput): Promise<void> {
   try {
     const { id: userId } = await requireUser();
-    await prisma.mcpActivity.create({ data: { userId, tool, ...data } });
+    const connectionName = currentRequestUser()?.mcpConnection?.name ?? null;
+    await prisma.mcpActivity.create({ data: { userId, tool, connectionName, ...data } });
   } catch {
     // Best-effort: monitoring must never break ingestion.
   }

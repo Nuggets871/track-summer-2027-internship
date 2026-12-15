@@ -1,4 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
+import { getProfile } from "@/lib/data/profile";
+import { getSettings } from "@/lib/data/settings";
+import { mcpInstructions } from "@/lib/mcp/instructions";
 import * as z from "zod/v4";
 import { addInternships, listInternships, MAX_INTERNSHIPS_PER_CALL } from "@/lib/internships";
 import { addSpontaneousTargets, MAX_SPONTANEOUS_TARGETS_PER_CALL } from "@/lib/spontaneous-targets";
@@ -34,8 +37,11 @@ function errorResult(prefix: string, error: unknown) {
   };
 }
 
-export function buildMcpServer(): McpServer {
-  const server = new McpServer({ name: "stage-copilot", version: "1.0.0" });
+export async function buildMcpServer(): Promise<McpServer> {
+  // Built inside the account the call acts on: the instructions speak of
+  // that person, so the assistant knows whose search it works on.
+  const [profile, settings] = await Promise.all([getProfile(), getSettings()]);
+  const server = new McpServer({ name: "stage-copilot", version: "1.0.0" }, { instructions: mcpInstructions(profile, settings) });
 
   // --- Ingestion (Pistes inbox) ------------------------------------------
 
@@ -43,7 +49,7 @@ export function buildMcpServer(): McpServer {
     "addInternships",
     {
       description:
-        "Ajoute une ou plusieurs offres de stage PUBLIÉES (avec URL d'annonce) dans la boîte de réception « Pistes » de Stage Copilot (pas directement dans les opportunités : l'utilisateur les trie ensuite). Pour cibler une entreprise sans offre publiée, utilise plutôt addSpontaneousTargets. Les doublons sont ignorés (même URL normalisée, ou même entreprise + intitulé, déjà en pistes ou en opportunités). Retourne pour chaque offre son statut : created, skipped (déjà présente) ou rejected (champs invalides).",
+        "Ajoute une ou plusieurs offres de stage PUBLIÉES (avec URL d'annonce) dans la boîte de réception « Pistes » de Stage Copilot (pas directement dans les candidatures : l'utilisateur les trie ensuite). Pour cibler une entreprise sans offre publiée, utilise plutôt addSpontaneousTargets. Les doublons sont ignorés (même URL normalisée, ou même entreprise + intitulé, déjà en pistes ou en candidatures). Retourne pour chaque offre son statut : created, skipped (déjà présente) ou rejected (champs invalides).",
       inputSchema: z.object({
         internships: z
           .array(
@@ -75,7 +81,7 @@ export function buildMcpServer(): McpServer {
     "addSpontaneousTargets",
     {
       description:
-        "Ajoute une ou plusieurs candidatures spontanées ciblées dans la boîte de réception « Pistes » de Stage Copilot : des entreprises à contacter sans offre publiée. Chaque cible précise le rôle ou domaine visé, le canal de contact et, si connu, un contact. Les doublons sont ignorés (même entreprise + rôle visé, déjà en pistes ou en opportunités). Retourne pour chaque cible son statut : created, skipped (déjà présente) ou rejected (champs invalides).",
+        "Ajoute une ou plusieurs candidatures spontanées ciblées dans la boîte de réception « Pistes » de Stage Copilot : des entreprises à contacter sans offre publiée. Chaque cible précise le rôle ou domaine visé, le canal de contact et, si connu, un contact. Les doublons sont ignorés (même entreprise + rôle visé, déjà en pistes ou en candidatures). Retourne pour chaque cible son statut : created, skipped (déjà présente) ou rejected (champs invalides).",
       inputSchema: z.object({
         targets: z
           .array(
@@ -112,7 +118,7 @@ export function buildMcpServer(): McpServer {
     "listInternships",
     {
       description:
-        "Liste ce qui existe déjà dans Stage Copilot : les offres et cibles en attente de tri (location « inbox », avec leur kind ADVERTISED ou SPONTANEOUS) et les opportunités déjà suivies (location « opportunities »), les plus récentes d'abord. À utiliser pour vérifier les doublons avant d'ajouter. Chaque entrée précise sa location, son statut et son kind.",
+        "Liste ce qui existe déjà dans Stage Copilot : les offres et cibles en attente de tri (location « inbox », avec leur kind ADVERTISED ou SPONTANEOUS) et les candidatures déjà suivies (location « opportunities »), les plus récentes d'abord. À utiliser pour vérifier les doublons avant d'ajouter. Chaque entrée précise sa location, son statut et son kind.",
       inputSchema: z.object({
         query: z.string().optional().describe("Filtre texte sur le nom de l'entreprise ou l'intitulé du poste"),
         status: z.string().optional().describe("Filtre sur le statut, ex. Sauvegardée, En préparation, Envoyée"),
@@ -136,7 +142,7 @@ export function buildMcpServer(): McpServer {
     "listApplications",
     {
       description:
-        "Liste les opportunités SUIVIES (pas les pistes) avec les champs utiles pour choisir sur quoi travailler : statut stable (statusKey, ex. SAVED/APPLIED), entreprise, poste, URL de l'offre, type (ADVERTISED/SPONTANEOUS), matchScore, deadline, prochaine action, et présence d'une lettre / d'un CV généré. Filtres insensibles à la casse.",
+        "Liste les candidatures SUIVIES (pas les pistes) avec les champs utiles pour choisir sur quoi travailler : statut stable (statusKey, ex. SAVED/APPLIED), entreprise, poste, URL de l'offre, type (ADVERTISED/SPONTANEOUS), matchScore, deadline, prochaine action, et présence d'une lettre / d'un CV généré. Filtres insensibles à la casse.",
       inputSchema: z.object({
         query: z.string().optional().describe("Filtre texte sur l'entreprise ou l'intitulé"),
         status: z.string().optional().describe("Filtre sur le statut, par clé (SAVED, APPLIED…) ou libellé (Sauvegardée, Envoyée…)"),
@@ -159,9 +165,9 @@ export function buildMcpServer(): McpServer {
     "getApplicationPack",
     {
       description:
-        "Renvoie TOUT le nécessaire pour traiter une candidature : l'opportunité (poste, URL, statut, dates, notes), l'analyse de l'offre (matchScore, compétences requises, description), le bloc candidat prêt à remplir un formulaire (nom, email, téléphone, liens, formation, langues, disponibilité, autorisation de travail), et les chemins de téléchargement du CV personnalisé et de la lettre (/api/cv/<id>/pdf, /api/cover-letter/<id>/pdf). À utiliser avant de postuler sur un site externe.",
+        "Renvoie TOUT le nécessaire pour traiter une candidature : la candidature (poste, URL, statut, dates, notes), l'analyse de l'offre (matchScore, compétences requises, description), le bloc candidat prêt à remplir un formulaire (nom, email, téléphone, liens, formation, langues, disponibilité, autorisation de travail), et les chemins de téléchargement du CV personnalisé et de la lettre (/api/cv/<id>/pdf, /api/cover-letter/<id>/pdf). À utiliser avant de postuler sur un site externe.",
       inputSchema: z.object({
-        applicationId: z.string().describe("Identifiant de l'opportunité (id d'une entrée de listApplications)"),
+        applicationId: z.string().describe("Identifiant de la candidature (id d'une entrée de listApplications)"),
       }),
     },
     async ({ applicationId }) => {
@@ -193,9 +199,9 @@ export function buildMcpServer(): McpServer {
     "setApplicationStatus",
     {
       description:
-        "Déplace une opportunité vers un autre statut du pipeline, par clé (SAVED, PREPARING, APPLIED, INTERVIEW, OFFER, REJECTED, ARCHIVED) ou par libellé français (Sauvegardée, En préparation, Envoyée, Entretien, Offre, Refusée, Archivée). Passe par la même logique que l'interface (journal d'activité inclus).",
+        "Déplace une candidature vers un autre statut du pipeline, par clé (SAVED, PREPARING, APPLIED, INTERVIEW, OFFER, REJECTED, ARCHIVED) ou par libellé français (Sauvegardée, En préparation, Envoyée, Entretien, Offre, Refusée, Archivée). Passe par la même logique que l'interface (journal d'activité inclus).",
       inputSchema: z.object({
-        applicationId: z.string().describe("Identifiant de l'opportunité"),
+        applicationId: z.string().describe("Identifiant de la candidature"),
         status: z.string().describe("Statut cible, par clé ou libellé (ex. APPLIED ou Envoyée)"),
       }),
     },
@@ -212,9 +218,9 @@ export function buildMcpServer(): McpServer {
     "markApplicationSent",
     {
       description:
-        "Marque une opportunité comme « Envoyée » : enregistre la date d'envoi, planifie la relance automatique selon le réglage followUpRuleDays et remonte l'événement dans la timeline · le même parcours que le bouton de l'interface.",
+        "Marque une candidature comme « Envoyée » : enregistre la date d'envoi, planifie la relance automatique selon le réglage followUpRuleDays et remonte l'événement dans la timeline · le même parcours que le bouton de l'interface.",
       inputSchema: z.object({
-        applicationId: z.string().describe("Identifiant de l'opportunité"),
+        applicationId: z.string().describe("Identifiant de la candidature"),
       }),
     },
     async ({ applicationId }) => {
@@ -230,9 +236,9 @@ export function buildMcpServer(): McpServer {
     "appendApplicationNote",
     {
       description:
-        "Ajoute une note horodatée aux notes libres d'une opportunité et, si fournis, met à jour la prochaine action et sa date. Utile pour consigner ce qui a été fait (ex. « candidature envoyée via Ashby, captcha résolu »).",
+        "Ajoute une note horodatée aux notes libres d'une candidature et, si fournis, met à jour la prochaine action et sa date. Utile pour consigner ce qui a été fait (ex. « candidature envoyée via Ashby, captcha résolu »).",
       inputSchema: z.object({
-        applicationId: z.string().describe("Identifiant de l'opportunité"),
+        applicationId: z.string().describe("Identifiant de la candidature"),
         note: z.string().describe("Texte de la note à ajouter"),
         nextAction: z.string().optional().describe("Nouvelle prochaine action (optionnel)"),
         nextActionDate: z.string().optional().describe("Date de la prochaine action, ISO 8601 (optionnel)"),
@@ -251,9 +257,9 @@ export function buildMcpServer(): McpServer {
     "generateCoverLetter",
     {
       description:
-        "Génère (ou régénère) la lettre de motivation d'une opportunité avec l'IA de l'app, à partir du profil, de l'offre et de la lettre de référence. Renvoie le contenu et les liens d'export PDF/DOCX. tone : PROFESSIONAL (défaut), NATURAL, CONCISE, PERSONALIZED. language : FR ou EN.",
+        "Génère (ou régénère) la lettre de motivation d'une candidature avec l'IA de l'app, à partir du profil, de l'offre et de la lettre de référence. Renvoie le contenu et les liens d'export PDF/DOCX. tone : PROFESSIONAL (défaut), NATURAL, CONCISE, PERSONALIZED. language : FR ou EN.",
       inputSchema: z.object({
-        applicationId: z.string().describe("Identifiant de l'opportunité"),
+        applicationId: z.string().describe("Identifiant de la candidature"),
         tone: z.enum(["PROFESSIONAL", "NATURAL", "CONCISE", "PERSONALIZED"]).optional().describe("Ton de la lettre (défaut PROFESSIONAL)"),
         language: z.enum(["FR", "EN"]).optional().describe("Langue de la lettre (défaut FR)"),
       }),
@@ -271,9 +277,9 @@ export function buildMcpServer(): McpServer {
     "generateCv",
     {
       description:
-        "Génère (ou régénère) le CV personnalisé pour une opportunité avec l'IA de l'app, à partir du profil et de l'offre, puis le trie pour tenir sur une page. Renvoie les liens d'export PDF/DOCX. language : FR ou EN.",
+        "Génère (ou régénère) le CV personnalisé pour une candidature avec l'IA de l'app, à partir du profil et de l'offre, puis le trie pour tenir sur une page. Renvoie les liens d'export PDF/DOCX. language : FR ou EN.",
       inputSchema: z.object({
-        applicationId: z.string().describe("Identifiant de l'opportunité"),
+        applicationId: z.string().describe("Identifiant de la candidature"),
         language: z.enum(["FR", "EN"]).optional().describe("Langue du CV (défaut FR)"),
       }),
     },
@@ -308,7 +314,7 @@ export function buildMcpServer(): McpServer {
     "convertLead",
     {
       description:
-        "Convertit une piste de la boîte « Pistes » en opportunité suivie (statut Sauvegardée) et renvoie l'identifiant de la nouvelle opportunité. Les offres publiées conservent leur URL ; les cibles spontanées deviennent un prospect avec leur canal de contact.",
+        "Convertit une piste de la boîte « Pistes » en candidature suivie (statut Sauvegardée) et renvoie l'identifiant de la nouvelle candidature. Les offres publiées conservent leur URL ; les cibles spontanées deviennent un prospect avec leur canal de contact.",
       inputSchema: z.object({
         leadId: z.string().describe("Identifiant de la piste (id d'une entrée location=inbox de listInternships)"),
       }),
@@ -325,7 +331,7 @@ export function buildMcpServer(): McpServer {
   server.registerTool(
     "discardLead",
     {
-      description: "Écarte une piste de la boîte « Pistes » sans la convertir en opportunité.",
+      description: "Écarte une piste de la boîte « Pistes » sans la convertir en candidature.",
       inputSchema: z.object({
         leadId: z.string().describe("Identifiant de la piste"),
       }),
