@@ -73,6 +73,18 @@ function sqliteRows(sql) {
   return out.trim() ? JSON.parse(out) : [];
 }
 
+/**
+ * Tables the SQLite era had and the schema has since dropped on purpose
+ * (points, badges and streaks, removed by 20261215140000_remove_gamification).
+ * Their rows have nowhere to go: they are left behind, said out loud.
+ */
+const DROPPED_TABLES = new Set(["XpEvent", "BadgeAward", "DailyActivity"]);
+
+/** The columns a SQLite table really has. */
+function sqliteColumnNames(table) {
+  return new Set(sqliteRows(`SELECT name FROM pragma_table_info('${table}')`).map((row) => row.name));
+}
+
 function sqliteTableNames() {
   return sqliteRows(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_prisma_%'`).map(
     (row) => row.name,
@@ -143,7 +155,9 @@ async function main() {
   // this Prisma version), a few map to another table.
   const tableOf = (model) => model.dbName ?? model.name;
   const models = Object.fromEntries(Prisma.dmmf.datamodel.models.map((model) => [tableOf(model), model]));
-  const sqliteTables = new Set(sqliteTableNames());
+  const sqliteTables = new Set(sqliteTableNames().filter((table) => !DROPPED_TABLES.has(table)));
+  const dropped = sqliteTableNames().filter((table) => DROPPED_TABLES.has(table));
+  if (dropped.length > 0) console.log(`Tables retirées du schéma, laissées de côté : ${dropped.join(", ")}.`);
   const missing = [...sqliteTables].filter((table) => !models[table]);
   if (missing.length > 0) {
     console.error(`Tables SQLite sans équivalent Prisma : ${missing.join(", ")}. Rien n'a été importé.`);
@@ -169,7 +183,12 @@ async function main() {
     await prisma.$transaction(async (tx) => {
       for (const name of order) {
         const model = models[name];
-        const fields = model.fields.filter((field) => field.kind === "scalar" && !field.relationName);
+        // Only the columns the file has: a column added after the move to
+        // PostgreSQL (all nullable or with a default) keeps its default.
+        const present = sqliteColumnNames(name);
+        const fields = model.fields.filter(
+          (field) => field.kind === "scalar" && !field.relationName && present.has(field.dbName ?? field.name),
+        );
         const columns = fields.map((field) => field.dbName ?? field.name);
         const rows = sqliteRows(`SELECT ${columns.map((column) => `"${column}"`).join(", ")} FROM "${name}"`).filter(
           // The baseline migration already creates the required pipeline
