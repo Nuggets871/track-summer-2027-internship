@@ -184,7 +184,7 @@ Le code est déjà à jour (et `deploy.sh` suit maintenant `main`), donc il ne f
 ## 8. Vérifier
 
 1. Ouvrir le site : la fenêtre Basic Auth a disparu, la page de connexion s'affiche.
-2. Aller sur **Reprendre mon compte** (`/reprendre-compte`), saisir l'adresse du propriétaire et choisir un mot de passe. La connexion se fait aussitôt. Ce passage ne sert qu'une fois par compte repris.
+2. Aller sur **Reprendre mon compte** (`/reprendre-compte`) et saisir l'adresse du propriétaire. Un lien part à cette adresse : il ouvre la page où choisir le mot de passe. Connaître l'adresse ne suffit donc pas pour prendre un compte repris. Ce passage ne sert qu'une fois par compte repris.
 3. Contrôler les candidatures, les fiches, les lettres et les CV générés, les documents et fichiers joints (servis depuis le volume `track-internship-uploads`, inchangé), et les réglages repris.
 4. Ouvrir `/admin` : la page d'administration s'affiche.
 5. Tester l'email : se déconnecter, puis **Mot de passe oublié** avec l'adresse du propriétaire. Le message doit arriver, avec un lien vers `APP_URL`. Sinon, voir `docker compose logs app` et les identifiants SMTP.
