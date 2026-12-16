@@ -14,10 +14,12 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 # The build generates the Prisma client and the static shell; it needs a URL
 # of the right shape but never reaches the database (every page is dynamic).
+# Migrations are not applied here: no database is reachable while the image
+# builds. The container applies them when it starts (see CMD).
 ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY . .
-RUN npx prisma migrate deploy && npm run build
+RUN npx prisma generate && npm run build
 
 FROM node:22-alpine AS production-dependencies
 
