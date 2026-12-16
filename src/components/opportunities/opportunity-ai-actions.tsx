@@ -40,7 +40,7 @@ export function OpportunityAiActions({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Actions IA</CardTitle>
+        <CardTitle>Actions IA</CardTitle>
         <CardDescription>
           {aiConfigured
             ? "Basées sur ton profil réel · jamais d'invention."
@@ -173,7 +173,7 @@ export function OpportunityAiActions({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+      <h4 className="mb-1.5 text-[13px] font-semibold text-foreground">{title}</h4>
       {children}
     </div>
   );

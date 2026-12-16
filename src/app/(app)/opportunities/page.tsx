@@ -6,6 +6,7 @@ import { OpportunitiesTable } from "@/components/opportunities/opportunities-tab
 import { OpportunitiesCsvActions } from "@/components/opportunities/opportunities-csv-actions";
 import { MonthCalendar, type CalendarEventDto } from "@/components/calendar/month-calendar";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Candidatures" };
 
@@ -27,17 +28,17 @@ export default async function OpportunitiesPage({ searchParams }: { searchParams
   const calendarEvents: CalendarEventDto[] = events.map((event) => ({ ...event, date: event.date.toISOString() }));
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-2xl font-bold tracking-tight">
-            Candidatures
-            <span className="ml-2 align-middle text-[13px] font-medium text-muted-foreground">{opportunities.length}</span>
-          </h1>
-          <SegmentedControl label="Affichage" options={VIEWS} value={view} />
-        </div>
-        <OpportunitiesCsvActions />
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Candidatures"
+        count={opportunities.length}
+        actions={
+          <>
+            <SegmentedControl label="Affichage" options={VIEWS} value={view} />
+            <OpportunitiesCsvActions />
+          </>
+        }
+      />
       {view === "calendar" ? <MonthCalendar events={calendarEvents} /> : <OpportunitiesTable opportunities={opportunities} stages={stages} />}
     </div>
   );

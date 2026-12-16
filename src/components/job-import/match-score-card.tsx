@@ -43,7 +43,7 @@ export function MatchScoreCard({ match, eligibility, onConfirmSkill, pending = f
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted/40 p-4">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
           <div className="flex flex-col items-center">
             <span className="text-lg font-semibold text-foreground">{verdict(match.total, eligibility.status, match.factors.length)}</span>
             <span className="text-xs text-muted-foreground">{match.factors.length ? `Estimation : ${match.total}%` : "Données insuffisantes"}</span>

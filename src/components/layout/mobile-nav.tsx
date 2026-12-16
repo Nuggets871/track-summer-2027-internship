@@ -16,7 +16,7 @@ export function MobileNav({ userMenu, isAdmin = false, badges = {} }: { userMenu
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Ouvrir le menu" onClick={() => setOpen(true)}>
         <Menu />
       </Button>
       <DialogContent size="sm" className="left-0 top-0 h-dvh max-h-dvh w-72 -translate-x-0 -translate-y-0 rounded-none">

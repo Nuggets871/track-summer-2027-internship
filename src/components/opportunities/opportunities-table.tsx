@@ -57,21 +57,79 @@ function shortDate(date: Date | string | null | undefined) {
   return formatDate(date, { day: "2-digit", month: "2-digit", year: "2-digit" });
 }
 
-/** Column widths that keep every column on screen from `xl` up. */
+/** Column widths that keep every column on screen from `lg` up. The location
+ * waits for an `xl` width; the documents column is as wide as its buttons. */
 const COLUMN_WIDTHS = {
   company: "lg:w-[17%]",
   title: "lg:w-[21%]",
-  location: "lg:w-[14%]",
+  location: "hidden xl:table-cell xl:w-[14%]",
   match: "lg:w-[8%]",
-  status: "lg:w-[14%]",
+  status: "lg:w-[150px]",
   deadline: "lg:w-[10%]",
   nextAction: "lg:w-[16%]",
-  documents: "lg:w-[8%]",
+  documents: "lg:w-[88px]",
 } as const;
+
+/** How the list can be ordered on a phone, where there is no column header to click. */
+const SORT_OPTIONS: { value: ApplicationSortKey; label: string }[] = [
+  { value: "updatedAt", label: "Modifiées récemment" },
+  { value: "deadline", label: "Deadline la plus proche" },
+  { value: "match", label: "Meilleur match" },
+  { value: "company", label: "Entreprise (A à Z)" },
+];
 
 /** "City, Country" with the empty pieces dropped, so the cell never shows ", ." */
 function locationLabel(application: ApplicationWithRelations) {
   return [application.city?.name, application.country?.name].filter(Boolean).join(", ");
+}
+
+function StatusSelect({
+  application,
+  stages,
+  onChange,
+  className,
+}: {
+  application: ApplicationWithRelations;
+  stages: PipelineStage[];
+  onChange: (statusId: string) => void;
+  className?: string;
+}) {
+  return (
+    <Select value={application.statusId} onValueChange={onChange}>
+      <SelectTrigger aria-label={`Statut de ${application.company.name}`} className={cn("h-7 min-w-0 px-2 text-xs", className)}>
+        {/* The value shrinks with its column: the label ends in an ellipsis
+            rather than pushing the chevron out of the field. */}
+        <span className="flex min-w-0 flex-1 text-left">
+          <SelectValue>
+            <Badge dotColor={application.status.color} variant="outline" className="max-w-full border-0 p-0">
+              <span className="truncate">{application.status.label}</span>
+            </Badge>
+          </SelectValue>
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        {stages.map((stage) => (
+          <SelectItem key={stage.id} value={stage.id}>
+            <Badge dotColor={stage.color} variant="outline" className="border-0 p-0">
+              {stage.label}
+            </Badge>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function MatchValue({ score }: { score: number | null | undefined }) {
+  return score != null ? (
+    <Hint label={matchLabel(score)}>
+      <span className={`font-semibold tabular-nums ${matchColor(score)}`}>{score}%</span>
+    </Hint>
+  ) : (
+    <Hint label="Non analysée">
+      <span className="text-muted-foreground">·</span>
+    </Hint>
+  );
 }
 
 export function OpportunitiesTable({
@@ -130,6 +188,14 @@ export function OpportunitiesTable({
     ? `${dateFrom ? shortInputDate(dateFrom) : "…"} → ${dateTo ? shortInputDate(dateTo) : "…"}`
     : "Période";
 
+  const changeStatus = (applicationId: string, nextStatusId: string) =>
+    startTransition(() => updateApplicationStatus(applicationId, nextStatusId));
+
+  const chooseSort = (key: ApplicationSortKey) => {
+    setSort(key);
+    setDirection(key === "company" || key === "deadline" ? "asc" : "desc");
+  };
+
   const resetFilters = () => {
     setSearch("");
     setStatusId("ALL");
@@ -140,22 +206,24 @@ export function OpportunitiesTable({
   };
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-2.5">
+    <div className="flex flex-col gap-4">
+      {/* The filters sit on the page itself, as pills: a frame around them
+          would be a box above the box of the list. */}
+      <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative w-full min-w-[200px] sm:w-auto sm:max-w-xs sm:flex-1">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Entreprise ou poste…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8"
+              className="rounded-full pl-10"
               aria-label="Rechercher une candidature"
             />
           </div>
 
           <Select value={statusId} onValueChange={setStatusId}>
-            <SelectTrigger className="w-auto flex-1 sm:w-44 sm:flex-none" aria-label="Statut">
+            <SelectTrigger className="w-auto flex-1 rounded-full sm:w-48 sm:flex-none" aria-label="Statut">
               <SelectValue placeholder="Tous les statuts">
                 {stages.find((stage) => stage.id === statusId)?.label ?? "Tous les statuts"}
               </SelectValue>
@@ -175,7 +243,8 @@ export function OpportunitiesTable({
               <PopoverTrigger asChild>
                 <Button
                   variant="outline"
-                  className={cn("justify-start gap-2 font-normal", hasPeriod && "border-primary/40 bg-primary-soft/40")}
+                  shape="pill"
+                  className={cn("justify-start gap-2 bg-surface font-normal", hasPeriod && "border-primary/40 bg-primary-soft/40")}
                   aria-label="Filtrer par période"
                 >
                   <CalendarRange className="size-4 text-muted-foreground" />
@@ -247,7 +316,46 @@ export function OpportunitiesTable({
       {filtered.length === 0 ? (
         <EmptyState title="Aucune candidature" description="Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter." />
       ) : (
-        <div className="rounded-2xl border border-border">
+        <>
+        {/* Below a laptop width each application is a card: the eight
+            columns of the table do not fit, and a table wider than the
+            screen would push the whole page sideways. */}
+        <div className="flex flex-col gap-2.5 lg:hidden">
+          <Select value={sort} onValueChange={(value) => chooseSort(value as ApplicationSortKey)}>
+            <SelectTrigger aria-label="Trier" className="h-9 w-auto self-end gap-1.5 rounded-full text-xs">
+              <ArrowUpDown className="size-3.5 text-muted-foreground" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end" className="min-w-[210px]">
+              {SORT_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <ul className="grid gap-2.5 md:grid-cols-2">
+            {filtered.map((o) => (
+              <li key={o.id} className="flex flex-col gap-2.5 rounded-[20px] border border-border/70 bg-surface p-4 shadow-[var(--panel-shadow)]">
+                <div className="flex items-start justify-between gap-3">
+                  <Link href={`/opportunities/${o.id}`} className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-foreground">{o.company.name}</span>
+                    <span className="block truncate text-[13px] text-muted-foreground">{o.title}</span>
+                  </Link>
+                  <OpportunityDocumentViewer applicationId={o.id} hasCv={o.generatedCv != null} hasLetter={o.coverLetter != null} className="-mr-1 -mt-1 shrink-0" />
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
+                  <StatusSelect application={o} stages={stages} onChange={(next) => changeStatus(o.id, next)} className="w-auto max-w-[180px] gap-1.5" />
+                  {o.jobAnalysis?.matchScore != null && <span>Match <MatchValue score={o.jobAnalysis.matchScore} /></span>}
+                  {o.deadline && <span className="whitespace-nowrap">Deadline {formatDate(o.deadline)}</span>}
+                  {locationLabel(o) && <span className="min-w-0 truncate">{locationLabel(o)}</span>}
+                </div>
+                {o.nextAction && <p className="truncate border-t border-border pt-2 text-xs text-muted-foreground">À faire : <span className="text-foreground">{o.nextAction}</span></p>}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="hidden overflow-hidden rounded-[22px] border border-border/70 bg-surface shadow-[var(--panel-shadow)] lg:block">
           <Table className="lg:table-fixed lg:[&_td]:px-2 lg:[&_th]:px-2">
             <TableHeader>
               <TableRow>
@@ -269,10 +377,10 @@ export function OpportunitiesTable({
             </TableHeader>
             <TableBody>
               {filtered.map((o) => (
-                <TableRow key={o.id} className="group">
+                <TableRow key={o.id} className="group hover:bg-surface-hover/60">
                   <TableCell>
                     <Hint label={o.company.name}>
-                      <Link href={`/opportunities/${o.id}`} className="block truncate font-medium text-foreground hover:underline">
+                      <Link href={`/opportunities/${o.id}`} className="block truncate font-semibold text-foreground hover:underline">
                         {o.company.name}
                       </Link>
                     </Hint>
@@ -284,44 +392,16 @@ export function OpportunitiesTable({
                       </Link>
                     </Hint>
                   </TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className={cn("text-muted-foreground", COLUMN_WIDTHS.location)}>
                     <Hint label={locationLabel(o)}>
                       <span className="block truncate">{locationLabel(o) || "·"}</span>
                     </Hint>
                   </TableCell>
                   <TableCell>
-                    {o.jobAnalysis?.matchScore != null ? (
-                      <Hint label={matchLabel(o.jobAnalysis.matchScore)}>
-                        <span className={`font-semibold tabular-nums ${matchColor(o.jobAnalysis.matchScore)}`}>{o.jobAnalysis.matchScore}%</span>
-                      </Hint>
-                    ) : (
-                      <Hint label="Non analysée">
-                        <span className="text-muted-foreground">·</span>
-                      </Hint>
-                    )}
+                    <MatchValue score={o.jobAnalysis?.matchScore} />
                   </TableCell>
                   <TableCell>
-                    <Select
-                      value={o.statusId}
-                      onValueChange={(next) => startTransition(() => updateApplicationStatus(o.id, next))}
-                    >
-                      <SelectTrigger className="h-7 w-full min-w-0 px-2 text-xs">
-                        <SelectValue className="truncate">
-                          <Badge dotColor={o.status.color} variant="outline" className="border-0 p-0">
-                            {o.status.label}
-                          </Badge>
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {stages.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            <Badge dotColor={s.color} variant="outline" className="border-0 p-0">
-                              {s.label}
-                            </Badge>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <StatusSelect application={o} stages={stages} onChange={(next) => changeStatus(o.id, next)} className="w-full" />
                   </TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">
                     <Hint label={o.deadline && formatDate(o.deadline)}>
@@ -345,6 +425,7 @@ export function OpportunitiesTable({
             </TableBody>
           </Table>
         </div>
+        </>
       )}
     </div>
   );

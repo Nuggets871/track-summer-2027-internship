@@ -21,9 +21,9 @@ export function McpMonitor({ summary }: { summary: McpSummary }) {
         : null;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[14px] text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
-        <Activity className="size-3.5" />
+        <Activity className="size-4 text-display-accent" />
         {latest ? (
           `${latest.name} · ${formatDateTime(latest.at)}`
         ) : connections > 0 ? (
@@ -34,7 +34,7 @@ export function McpMonitor({ summary }: { summary: McpSummary }) {
           </Link>
         )}
       </span>
-      {totalCreated > 0 && <span>· {totalCreated} piste{totalCreated > 1 ? "s" : ""} déposée{totalCreated > 1 ? "s" : ""}</span>}
+      {totalCreated > 0 && <span>{totalCreated} piste{totalCreated > 1 ? "s" : ""} déposée{totalCreated > 1 ? "s" : ""}</span>}
       {pending > 0 && <Badge variant="primary">{pending} à trier</Badge>}
     </div>
   );

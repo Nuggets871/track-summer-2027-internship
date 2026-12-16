@@ -21,6 +21,8 @@ const buttonVariants = cva(
         ghost: "text-foreground hover:bg-surface-hover",
         destructive: "btn-press bg-danger text-white [--color-primary-shade:var(--color-danger-foreground)]",
         link: "text-primary underline-offset-4 hover:underline",
+        /** The quiet action of the home page ("Importer"): the accent, softened. */
+        soft: "bg-primary-soft text-primary-soft-foreground hover:bg-nav-active",
       },
       size: {
         default: "h-10 px-4 [&_svg]:size-4",
@@ -29,8 +31,20 @@ const buttonVariants = cva(
         icon: "size-10 [&_svg]:size-[18px]",
         "icon-sm": "size-8 rounded-lg [&_svg]:size-4",
       },
+      /** pill: the round buttons of the home page, for the pages drawn after it.
+       * The default keeps the rounded square the top bar was drawn with. */
+      shape: {
+        default: "",
+        pill: "rounded-full",
+      },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    compoundVariants: [
+      // A pill gets a little more room on its sides.
+      { shape: "pill", size: "default", className: "px-5" },
+      { shape: "pill", size: "sm", className: "px-3.5" },
+      { shape: "pill", size: "lg", className: "px-7" },
+    ],
+    defaultVariants: { variant: "default", size: "default", shape: "default" },
   },
 );
 
@@ -41,9 +55,9 @@ export interface ButtonProps
 }
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, shape, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
-    return <Comp ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+    return <Comp ref={ref} className={cn(buttonVariants({ variant, size, shape }), className)} {...props} />;
   },
 );
 Button.displayName = "Button";

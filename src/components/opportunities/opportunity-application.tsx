@@ -117,7 +117,7 @@ export function OpportunityApplication({ application, profile }: { application: 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Candidature</CardTitle>
+        <CardTitle>Candidature</CardTitle>
         <CardDescription>Suivi de l&apos;envoi, prochaine action, et lettre de motivation.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -178,22 +178,22 @@ export function OpportunityApplication({ application, profile }: { application: 
           )}
         </div>
         <div className="flex justify-end">
-          <Button onClick={saveTracking} disabled={pending}>
+          <Button shape="pill" onClick={saveTracking} disabled={pending}>
             Enregistrer
           </Button>
         </div>
 
         <div className="flex flex-col gap-3 border-t border-border pt-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h4 className="text-sm font-medium text-foreground">CV adapté</h4>
+              <h4 className="text-[14px] font-semibold text-foreground">CV adapté</h4>
               <p className="text-xs text-muted-foreground">
                 {application.generatedCv
                   ? `Version ${application.generatedCv.version} enregistrée · ajuste et télécharge-le (Word / PDF) dans son espace dédié.`
                   : "Génère un CV taillé pour cette offre à partir de ton profil et de ton CV actuel."}
               </p>
             </div>
-            <Button asChild>
+            <Button asChild variant="soft" shape="pill">
               <Link href={`/opportunities/${application.id}/cv`}>
                 <FileText className="size-3.5" /> {application.generatedCv ? "Ouvrir le CV" : "Préparer mon CV"}
                 <ArrowRight className="size-3.5" />
@@ -203,16 +203,16 @@ export function OpportunityApplication({ application, profile }: { application: 
         </div>
 
         <div className="flex flex-col gap-3 border-t border-border pt-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h4 className="text-sm font-medium text-foreground">Lettre de motivation</h4>
+              <h4 className="text-[14px] font-semibold text-foreground">Lettre de motivation</h4>
               <p className="text-xs text-muted-foreground">
                 {application.coverLetter
                   ? `Version ${application.coverLetter.version} enregistrée · génère, itère et télécharge-la (Word / PDF) dans son espace dédié.`
                   : "Génère une lettre ancrée sur ton profil et ta lettre de référence, puis itère dans son espace dédié."}
               </p>
             </div>
-            <Button asChild>
+            <Button asChild variant="soft" shape="pill">
               <Link href={`/opportunities/${application.id}/letter`}>
                 <Sparkles className="size-3.5" /> {application.coverLetter ? "Ouvrir la lettre" : "Préparer ma lettre"}
                 <ArrowRight className="size-3.5" />

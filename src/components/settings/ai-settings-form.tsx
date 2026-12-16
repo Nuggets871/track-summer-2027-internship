@@ -95,7 +95,7 @@ export function AiSettingsForm({ status }: { status: AiStatus }) {
     <Card>
       <CardHeader className="flex-col items-start gap-1.5">
         <div className="flex flex-wrap items-center gap-2">
-          <CardTitle className="text-base">Intelligence artificielle</CardTitle>
+          <CardTitle>Intelligence artificielle</CardTitle>
           {current.configured ? (
             <Badge variant="success">
               <CheckCircle2 className="size-3" /> {current.providerLabel}
@@ -208,7 +208,7 @@ export function AiSettingsForm({ status }: { status: AiStatus }) {
         </p>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={save} disabled={busy}>
+          <Button shape="pill" onClick={save} disabled={busy}>
             {pending ? (
               <>
                 <Loader2 className="animate-spin" /> Vérification...
@@ -217,7 +217,7 @@ export function AiSettingsForm({ status }: { status: AiStatus }) {
               "Enregistrer"
             )}
           </Button>
-          <Button variant="outline" size="sm" onClick={test} disabled={busy}>
+          <Button variant="soft" shape="pill" size="sm" onClick={test} disabled={busy}>
             {checking ? (
               <>
                 <Loader2 className="animate-spin" /> Test en cours...

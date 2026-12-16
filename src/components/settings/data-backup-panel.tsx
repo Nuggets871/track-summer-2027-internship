@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Download, Upload, Trash2, DatabaseBackup } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { exportFullBackup, importFullBackup, clearDemoData } from "@/lib/actions/backup";
 
 function downloadText(filename: string, content: string, mime: string) {
@@ -57,54 +57,58 @@ export function DataBackupPanel() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card>
-        <CardHeader>
-          <CardTitle>Backup complet</CardTitle>
-          <CardDescription>
-            Exporte ou restaure tes données au format JSON. La clé API IA n&apos;est jamais incluse dans le fichier et une importation ne la remplace pas.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" onClick={handleExport} disabled={pending}>
+    // One panel, three lines: each says what it does and carries its action,
+    // the irreversible one last and in red.
+    <Card>
+      <CardHeader>
+        <CardTitle>Tes données</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col pt-2">
+        <DataLine
+          title="Backup complet"
+          description="Exporte ou restaure tes données au format JSON. La clé API IA n'est jamais incluse dans le fichier et une importation ne la remplace pas."
+        >
+          <Button variant="soft" shape="pill" size="sm" onClick={handleExport} disabled={pending}>
             <Download /> Exporter tout (JSON)
           </Button>
           <input ref={fileInputRef} type="file" accept="application/json" className="hidden" onChange={(e) => e.target.files?.[0] && handleImportFile(e.target.files[0])} />
-          <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={pending}>
+          <Button variant="secondary" shape="pill" size="sm" onClick={() => fileInputRef.current?.click()} disabled={pending}>
             <Upload /> Importer un backup
           </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Données de démonstration</CardTitle>
-          <CardDescription>Les candidatures, entreprises, contacts et tâches d&apos;exemple sont marquées comme telles.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="destructive" size="sm" onClick={handleClearDemo} disabled={pending}>
+        </DataLine>
+        <DataLine
+          title="Export CSV des candidatures"
+          description={
+            <>
+              Disponible directement depuis la page{" "}
+              <Link href="/opportunities" className="text-primary hover:underline">
+                Candidatures
+              </Link>
+              .
+            </>
+          }
+        >
+          <DatabaseBackup className="size-4 text-display-accent" aria-hidden />
+        </DataLine>
+        <DataLine title="Données de démonstration" description="Les candidatures, entreprises, contacts et tâches d'exemple sont marquées comme telles.">
+          <Button variant="destructive" shape="pill" size="sm" onClick={handleClearDemo} disabled={pending}>
             <Trash2 /> Supprimer les données de démo
           </Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Export CSV des candidatures</CardTitle>
-          <CardDescription>Disponible directement depuis la page Candidatures.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <DatabaseBackup className="size-4" /> Rends-toi sur la page{" "}
-            <Link href="/opportunities" className="text-primary hover:underline">
-              Candidatures
-            </Link>{" "}
-            pour l&apos;export/import CSV.
-          </p>
-        </CardContent>
-      </Card>
-
+        </DataLine>
+      </CardContent>
       {confirmDialog}
+    </Card>
+  );
+}
+
+function DataLine({ title, description, children }: { title: string; description: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3 border-t border-border py-4 first:border-t-0 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between md:gap-6">
+      <div className="min-w-0 max-w-xl">
+        <p className="text-[14px] font-semibold text-foreground">{title}</p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">{children}</div>
     </div>
   );
 }

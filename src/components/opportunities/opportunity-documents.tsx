@@ -58,8 +58,8 @@ export function OpportunityDocuments({ applicationId, documents }: { application
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Paperclip className="size-4 text-primary" /> Documents
+        <CardTitle className="flex items-center gap-2">
+          <Paperclip className="size-4 text-display-accent" /> Documents
         </CardTitle>
         <CardDescription>CV adapté, relevés, offre, recommandations… rattachés à cette candidature.</CardDescription>
       </CardHeader>

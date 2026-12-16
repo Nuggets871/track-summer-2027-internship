@@ -23,8 +23,8 @@ export function OpportunityTimeline({ activities }: { activities: Activity[] }) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <CalendarClock className="size-4 text-primary" /> Activité
+        <CardTitle className="flex items-center gap-2">
+          <CalendarClock className="size-4 text-display-accent" /> Activité
         </CardTitle>
         <CardDescription>Ce qui s&apos;est passé sur cette candidature, dans l&apos;ordre chronologique.</CardDescription>
       </CardHeader>

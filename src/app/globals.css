@@ -152,6 +152,19 @@
   --sidebar-border: oklch(0.915 0.018 var(--hue));
   --sidebar-active: oklch(0.94 0.04 var(--hue));
 
+  /* The top bar: the pill of the current section, the counts beside it, and
+   * the face of the big number on the home page. The garden takes them from
+   * the palette; a forest ambiance sets its own (see below). */
+  --nav-active: var(--primary-soft);
+  --nav-active-foreground: var(--primary-soft-foreground);
+  --badge: var(--primary);
+  --badge-foreground: var(--primary-foreground);
+  --display-accent: var(--primary);
+  --display-face: var(--font-geist-sans);
+  --display-style: normal;
+  /* The ground of the home hero, under its scene: the left of its sky. */
+  --hero-ground: oklch(0.955 0.025 var(--hue));
+
   /* The raised edge under every solid button, which gives the press. */
   --button-edge: 0.25rem;
 
@@ -216,9 +229,134 @@
   --sidebar-foreground: oklch(0.8 0.015 var(--hue));
   --sidebar-border: oklch(0.29 0.02 var(--hue));
   --sidebar-active: oklch(0.31 0.07 var(--hue));
+  --hero-ground: oklch(0.17 0.03 var(--hue));
+}
+
+/*
+ * The forest ambiances (see src/lib/ambiance.ts): pink and green, their own
+ * colours whatever the palette, and their own light. The layout pins the
+ * mode they need, so the dark one also gets the `.dark` class and every
+ * dark variant of the components. More specific than `.dark`, so they win.
+ */
+:root[data-ambiance="souche"] {
+  --hero-ground: #f7e6ec;
+  --background: #f8eff2;
+  --foreground: #22382c;
+  --surface: #fffafb;
+  --surface-hover: #f6e8ee;
+  --surface-muted: #f3e4ea;
+  --border: #ecdde3;
+  --border-strong: #dcc6cf;
+  --muted-foreground: #5d6b61;
+  --subtle-foreground: #79847c;
+  --primary: #2f5d46;
+  --primary-hover: #3a6e54;
+  --primary-shade: #1f4232;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f4dbe6;
+  --primary-soft-foreground: #7d2f55;
+  --ring: rgb(47 93 70 / 0.45);
+  --sidebar-active: #e2eed8;
+  --nav-active: #e2eed8;
+  --nav-active-foreground: #2c4a37;
+  --badge: #a54a72;
+  --badge-foreground: #ffffff;
+  --display-accent: #c4517f;
+  --display-face: var(--font-fraunces), Georgia, serif;
+}
+
+:root[data-ambiance="papillons"] {
+  --hero-ground: #eef4e6;
+  --background: #eff4ea;
+  --foreground: #213a2d;
+  --surface: #fbfdf8;
+  --surface-hover: #e8efe1;
+  --surface-muted: #e4ecdc;
+  --border: #dde7d5;
+  --border-strong: #c7d5bd;
+  --muted-foreground: #56685b;
+  --subtle-foreground: #738277;
+  --primary: #a8396a;
+  --primary-hover: #b9467a;
+  --primary-shade: #85284f;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e0ecd5;
+  --primary-soft-foreground: #2f5a3c;
+  --ring: rgb(168 57 106 / 0.45);
+  --sidebar-active: #f6dbe6;
+  --nav-active: #f6dbe6;
+  --nav-active-foreground: #7d2f55;
+  --badge: #b0446f;
+  --badge-foreground: #ffffff;
+  --display-accent: #d16b95;
+  --display-face: var(--font-cormorant), Georgia, serif;
+}
+
+:root[data-ambiance="cercle"] {
+  --hero-ground: #0c1d1a;
+  --background: #0f211c;
+  --foreground: #f4ece2;
+  --surface: #17302a;
+  --surface-hover: #1e3a33;
+  --surface-muted: #1a352e;
+  --border: #24402f;
+  --border-strong: #35574a;
+  --muted-foreground: #b4c2b7;
+  --subtle-foreground: #8fa196;
+  --primary: #f2a9c8;
+  --primary-hover: #f7bdd6;
+  --primary-shade: #c97c9f;
+  --primary-foreground: #2a1620;
+  --primary-soft: #2a4a3e;
+  --primary-soft-foreground: #f6dce8;
+  --ring: rgb(242 169 200 / 0.5);
+  --sidebar-active: #24443a;
+  --nav-active: #24443a;
+  --nav-active-foreground: #f9dce8;
+  --badge: #f2a9c8;
+  --badge-foreground: #2a1620;
+  --display-accent: #f2a9c8;
+  --display-face: var(--font-cormorant), Georgia, serif;
+  --display-style: italic;
+}
+
+/* The mountain at dawn: snow and slate, a blue for the gear and the orange
+ * of the flag, the peak pink with the first light. */
+:root[data-ambiance="sommet"] {
+  --hero-ground: #d6e4ee;
+  --background: #eef3f7;
+  --foreground: #1d2a38;
+  --surface: #fbfdff;
+  --surface-hover: #e6eef4;
+  --surface-muted: #e3ebf2;
+  --border: #d8e2ea;
+  --border-strong: #c2d0dc;
+  --muted-foreground: #526173;
+  --subtle-foreground: #6c7b8c;
+  --primary: #24507a;
+  --primary-hover: #2d6091;
+  --primary-shade: #173a5a;
+  --primary-foreground: #ffffff;
+  --primary-soft: #fbe4d9;
+  --primary-soft-foreground: #8f3a1c;
+  --ring: rgb(36 80 122 / 0.45);
+  --sidebar-active: #dbe7f1;
+  --nav-active: #dbe7f1;
+  --nav-active-foreground: #1e3d5c;
+  --badge: #d85f2a;
+  --badge-foreground: #ffffff;
+  --display-accent: #c4532a;
+  --display-face: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
 }
 
 @theme inline {
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-foreground: var(--nav-active-foreground);
+  --color-badge: var(--badge);
+  --color-badge-foreground: var(--badge-foreground);
+  --color-display-accent: var(--display-accent);
+  --font-display: var(--display-face);
+  --color-hero-ground: var(--hero-ground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
@@ -343,6 +481,12 @@ select:disabled {
 :focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
+}
+
+/* The home page's paste field: its rounded container takes the ring (see
+ * PasteField), a square outline around the bare input inside looked broken. */
+.paste-field-input:focus-visible {
+  outline: none;
 }
 
 /* Slim, unobtrusive scrollbars */
@@ -566,5 +710,577 @@ select:disabled {
   .animate-spin {
     animation-duration: 1s !important;
     animation-iteration-count: infinite !important;
+  }
+}
+
+/*
+ * The edges of the page. In the garden the content never grows past
+ * --content-width, centred with empty sides. A forest ambiance takes the
+ * whole width and leaves the sides of a wide window to its trunks; on a
+ * narrower one the trunks go and the gutter comes back.
+ */
+:root {
+  --content-width: 1120px;
+}
+.app-gutter {
+  padding-inline: 1.25rem;
+}
+:root[data-ambiance="jardin"] .app-gutter,
+:root[data-ambiance="sommet"] .app-gutter {
+  padding-inline: max(1.25rem, calc((100% - var(--content-width)) / 2));
+}
+@media (min-width: 768px) {
+  .app-gutter {
+    padding-inline: 2rem;
+  }
+  :root[data-ambiance="jardin"] .app-gutter,
+  :root[data-ambiance="sommet"] .app-gutter {
+    padding-inline: max(2rem, calc((100% - var(--content-width)) / 2));
+  }
+}
+/* A forest ambiance from a tablet on: the trunks stand on both sides, a
+ * little smaller on a tablet or a small laptop, and the gutter makes room. */
+:root[data-ambiance="souche"],
+:root[data-ambiance="papillons"],
+:root[data-ambiance="cercle"] {
+  --trunk-scale: 0.5;
+  --trunk-room: 80px;
+}
+@media (min-width: 1024px) {
+  :root[data-ambiance="souche"],
+  :root[data-ambiance="papillons"],
+  :root[data-ambiance="cercle"] {
+    --trunk-scale: 0.6;
+    --trunk-room: 100px;
+  }
+}
+@media (min-width: 1440px) {
+  :root[data-ambiance="souche"],
+  :root[data-ambiance="papillons"],
+  :root[data-ambiance="cercle"] {
+    --trunk-scale: 1;
+    --trunk-room: 168px;
+  }
+}
+@media (min-width: 768px) {
+  :root[data-ambiance="souche"] .app-gutter,
+  :root[data-ambiance="papillons"] .app-gutter,
+  :root[data-ambiance="cercle"] .app-gutter {
+    padding-inline: var(--trunk-room);
+  }
+}
+
+/* Drawn at full size, scaled from its roots: the picture is tall enough to
+ * reach the top of a tablet held upright even at half size. */
+.forest-trunk {
+  position: absolute;
+  bottom: 0;
+  width: 230px;
+  height: calc(100% / var(--trunk-scale, 1));
+  display: none;
+  transform: scale(var(--trunk-scale, 1));
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: 230px auto;
+}
+.forest-trunk-left {
+  left: 0;
+  transform-origin: left bottom;
+}
+.forest-trunk-right {
+  right: 0;
+  transform-origin: right bottom;
+}
+@media (min-width: 768px) {
+  .forest-trunk {
+    display: block;
+  }
+}
+
+/*
+ * The home scenes breathe: the plants and mushrooms sway, butterflies drift
+ * and flutter, fireflies pulse, the focus glows. All of it stops for anyone
+ * who asked their system for less motion.
+ */
+.scene-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-sway {
+    animation: scene-sway 7s ease-in-out infinite;
+  }
+  .scene-float {
+    animation: scene-float 6s ease-in-out infinite;
+  }
+  .scene-wing {
+    transform-box: fill-box;
+    transform-origin: right center;
+    animation: scene-wing 1.8s ease-in-out infinite;
+  }
+  .scene-firefly {
+    animation: scene-firefly 3.2s ease-in-out infinite;
+  }
+  .scene-pulse {
+    animation: scene-pulse 3.6s ease-in-out infinite;
+  }
+  .scene-glow {
+    animation: scene-firefly 5s ease-in-out infinite;
+  }
+  .scene-sparkle {
+    animation: scene-firefly 2.4s ease-in-out infinite;
+  }
+  .scene-cloud {
+    animation: scene-drift 26s ease-in-out infinite alternate;
+  }
+  .scene-ray {
+    animation: scene-firefly 9s ease-in-out infinite;
+  }
+}
+@keyframes scene-sway {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  50% {
+    transform: rotate(1.2deg);
+  }
+}
+@keyframes scene-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 3px -7px;
+  }
+}
+@keyframes scene-wing {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.72);
+  }
+}
+@keyframes scene-firefly {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes scene-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes scene-drift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -40px 0;
+  }
+}
+
+/*
+ * The living forest (src/lib/scenes/creatures.ts, moss-kit.ts, trunks.ts).
+ * Pivots rely on the SVG default: a transform turns or scales a group around
+ * the origin of its own coordinates, which the drawings place on purpose.
+ * A click on a creature plays its little scene: critter-touch.tsx puts the
+ * is-playing class on it, and takes it off once the scene is over, so a
+ * second click plays it again.
+ */
+.forest-trunk-live {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  overflow: visible;
+}
+.forest-touch {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.forest-stage:focus {
+  outline: none;
+}
+.forest-glow,
+.forest-twinkle,
+.forest-firefly,
+.forest-chase {
+  pointer-events: none;
+}
+.forest-squash {
+  transform-origin: 0 0;
+}
+.forest-spore {
+  opacity: 0;
+}
+.forest-ladybug-wings {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forest-wing {
+    animation: forest-flap 0.42s ease-in-out infinite alternate;
+  }
+  .forest-wing-rest {
+    animation: forest-flap-rest 4.2s ease-in-out infinite;
+  }
+  .forest-bob {
+    animation: forest-bob 3.6s ease-in-out infinite;
+  }
+  .forest-pendulum {
+    animation: forest-pendulum 5.5s ease-in-out infinite;
+  }
+  .forest-sway {
+    animation: forest-sway 7s ease-in-out infinite;
+  }
+  .forest-breathe {
+    animation: forest-breathe 4.8s ease-in-out infinite;
+  }
+  .forest-glow {
+    animation: forest-glow 3.2s ease-in-out infinite;
+  }
+  .forest-firefly {
+    animation: forest-drift 12s ease-in-out infinite, forest-blink 3.4s ease-in-out infinite;
+  }
+  .forest-twinkle,
+  .forest-dew {
+    animation: forest-blink 2.6s ease-in-out infinite;
+  }
+  .forest-chase {
+    animation: forest-chase 2.8s ease-in-out infinite;
+  }
+  .forest-ray {
+    animation: forest-ray 9s ease-in-out infinite;
+  }
+  .forest-flow {
+    animation: forest-flow 1.6s linear infinite;
+  }
+  .forest-orbit {
+    animation: forest-orbit 9s linear infinite;
+  }
+  .forest-fungi:hover .forest-squash,
+  .forest-fungi.is-playing .forest-squash {
+    animation: forest-boing 0.75s ease-out;
+  }
+  .forest-fungi:hover .forest-spore,
+  .forest-fungi.is-playing .forest-spore {
+    animation: forest-spore 1.9s ease-out;
+  }
+  .forest-buzz {
+    animation: forest-buzz 0.07s linear infinite alternate;
+  }
+  .forest-bee {
+    animation: forest-bee 13s ease-in-out infinite;
+  }
+  .forest-dart {
+    animation: forest-dart 17s ease-in-out infinite;
+  }
+  .forest-crawl {
+    animation: forest-crawl 16s ease-in-out infinite;
+  }
+  .forest-ant-walk {
+    animation: forest-ant-walk var(--pace, 9s) ease-in-out infinite;
+  }
+  .forest-ant-step {
+    animation: forest-ant-step 0.22s linear infinite alternate;
+  }
+  .forest-creep {
+    animation: forest-creep 46s ease-in-out infinite alternate;
+  }
+  .forest-feelers {
+    animation: forest-feelers 3s ease-in-out infinite;
+  }
+  .forest-ladybug.is-playing .forest-takeoff {
+    animation: forest-takeoff 4.6s ease-in-out;
+  }
+  .forest-ladybug.is-playing .forest-elytron-left {
+    animation: forest-elytron-left 4.6s ease-in-out;
+  }
+  .forest-ladybug.is-playing .forest-elytron-right {
+    animation: forest-elytron-right 4.6s ease-in-out;
+  }
+  .forest-ladybug.is-playing .forest-ladybug-wings {
+    animation: forest-ladybug-wings 4.6s ease-in-out;
+  }
+  .forest-snail.is-playing .forest-snail-body {
+    animation: forest-retract 5s ease-in-out;
+  }
+  .forest-snail.is-playing .forest-creep {
+    animation-play-state: paused;
+  }
+  .forest-beetle:hover .forest-scurry,
+  .forest-beetle.is-playing .forest-scurry {
+    animation: forest-scurry 1.2s ease-in-out;
+  }
+  .forest-spider.is-playing .forest-drop {
+    animation: forest-drop 4.4s ease-in-out;
+  }
+  .forest-spider.is-playing .forest-thread {
+    animation: forest-thread 4.4s ease-in-out;
+  }
+  .forest-dangle {
+    animation: forest-dangle 6s ease-in-out infinite;
+  }
+  .forest-eyelid {
+    animation: forest-eyelid 7s ease-in-out infinite;
+  }
+  .forest-owl.is-playing .forest-eyelid {
+    animation: forest-eyelid-wake 4.5s ease-in-out;
+  }
+  .forest-owl.is-playing .forest-pupil {
+    animation: forest-look 4.5s ease-in-out;
+  }
+}
+@keyframes forest-flap {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0.26); }
+}
+@keyframes forest-flap-rest {
+  0%, 62%, 100% { transform: scaleX(1); }
+  72% { transform: scaleX(0.3); }
+  82% { transform: scaleX(0.92); }
+  90% { transform: scaleX(0.45); }
+}
+@keyframes forest-bob {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  30% { transform: translate(3px, -8px) rotate(-4deg); }
+  65% { transform: translate(-3px, -3px) rotate(3deg); }
+}
+@keyframes forest-pendulum {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes forest-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes forest-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035, 1.05); }
+}
+@keyframes forest-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes forest-drift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(14px, -10px); }
+  50% { transform: translate(4px, -22px); }
+  75% { transform: translate(-12px, -8px); }
+}
+@keyframes forest-blink {
+  0%, 100% { opacity: 0.25; }
+  45%, 55% { opacity: 1; }
+}
+@keyframes forest-chase {
+  0%, 100% { opacity: 0.2; }
+  12% { opacity: 1; }
+  30% { opacity: 0.35; }
+}
+@keyframes forest-ray {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+@keyframes forest-flow {
+  to { stroke-dashoffset: -20; }
+}
+@keyframes forest-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes forest-boing {
+  0% { transform: scale(1, 1); }
+  22% { transform: scale(1.14, 0.84); }
+  50% { transform: scale(0.93, 1.1); }
+  75% { transform: scale(1.03, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+@keyframes forest-spore {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(7px, -38px); }
+}
+@keyframes forest-buzz {
+  from { transform: scale(1, 1); opacity: 0.9; }
+  to { transform: scale(1, 0.55); opacity: 0.55; }
+}
+@keyframes forest-bee {
+  0%, 100% { transform: translate(0, 0); }
+  14% { transform: translate(-26px, -22px); }
+  28% { transform: translate(-50px, 4px); }
+  36%, 46% { transform: translate(-22px, 30px); }
+  58% { transform: translate(14px, 12px); }
+  70%, 78% { transform: translate(22px, -26px); }
+  90% { transform: translate(6px, -8px); }
+}
+@keyframes forest-dart {
+  0%, 26% { transform: translate(0, 0); }
+  13% { transform: translate(0, -4px); }
+  30%, 56% { transform: translate(118px, -38px); }
+  43% { transform: translate(121px, -42px); }
+  60%, 82% { transform: translate(-54px, -64px); }
+  71% { transform: translate(-51px, -60px); }
+  86%, 100% { transform: translate(0, 0); }
+}
+@keyframes forest-crawl {
+  0%, 18%, 100% { transform: translate(0, 0) rotate(0); }
+  30%, 46% { transform: translate(2px, -5px) rotate(12deg); }
+  60%, 78% { transform: translate(-2px, -2px) rotate(-10deg); }
+}
+@keyframes forest-ant-walk {
+  0% { transform: translateX(0) scaleX(1); }
+  46% { transform: translateX(var(--reach, 8px)) scaleX(1); }
+  50% { transform: translateX(var(--reach, 8px)) scaleX(-1); }
+  96% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes forest-ant-step {
+  from { transform: translateY(0); }
+  to { transform: translateY(-0.5px); }
+}
+@keyframes forest-creep {
+  from { transform: translateX(0); }
+  to { transform: translateX(18px); }
+}
+@keyframes forest-feelers {
+  0%, 100% { transform: rotate(0); }
+  40% { transform: rotate(-9deg); }
+  70% { transform: rotate(6deg); }
+}
+@keyframes forest-takeoff {
+  0%, 14% { transform: translate(0, 0) scale(1); }
+  40% { transform: translate(46px, -90px) scale(1.25); }
+  55% { transform: translate(70px, -150px) scale(1.15); }
+  70% { transform: translate(30px, -60px) scale(1.2); }
+  88%, 100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes forest-elytron-left {
+  0%, 100% { transform: rotate(0); }
+  12%, 86% { transform: rotate(-38deg); }
+}
+@keyframes forest-elytron-right {
+  0%, 100% { transform: rotate(0); }
+  12%, 86% { transform: rotate(38deg); }
+}
+@keyframes forest-ladybug-wings {
+  0%, 10%, 90%, 100% { opacity: 0; }
+  16%, 84% { opacity: 0.85; }
+}
+@keyframes forest-retract {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+  18%, 72% { transform: translate(-4px, 0) scale(0.18, 0.5); opacity: 0; }
+}
+@keyframes forest-scurry {
+  0%, 100% { transform: translate(0, 0); }
+  35%, 55% { transform: translate(0, -26px); }
+}
+@keyframes forest-drop {
+  0%, 100% { transform: translateY(0); }
+  30%, 62% { transform: translateY(46px); }
+}
+@keyframes forest-thread {
+  0%, 100% { transform: scaleY(1); }
+  30%, 62% { transform: scaleY(var(--stretch, 3)); }
+}
+@keyframes forest-dangle {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes forest-eyelid {
+  0%, 40%, 58%, 100% { transform: scaleY(1); }
+  46%, 52% { transform: scaleY(0.1); }
+}
+@keyframes forest-eyelid-wake {
+  0%, 100% { transform: scaleY(1); }
+  12%, 88% { transform: scaleY(0.05); }
+}
+@keyframes forest-look {
+  0%, 100% { transform: translateX(0); }
+  25%, 40% { transform: translateX(-1.6px); }
+  55%, 75% { transform: translateX(1.6px); }
+}
+
+/*
+ * The pages drawn after the home page: the shadow under their panels. A
+ * light ground needs it to lift a white panel; a dark one tells its panels
+ * apart by their tone, and keeps only a hair of light on their top edge.
+ */
+:root {
+  --panel-shadow: 0 1px 2px rgb(60 30 45 / 0.04), 0 14px 34px -20px rgb(60 30 45 / 0.18);
+}
+.dark {
+  --panel-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+/* The mountain's small lives (src/lib/scenes/montagne.ts): the flag in the
+ * wind on the summit, the climbers' step, the choughs gliding round the
+ * peak, the marmot that ducks and stands up again. Still for anyone who
+ * asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .alpine-flag {
+    animation: alpine-flag 2.6s ease-in-out infinite;
+  }
+  .alpine-step {
+    animation: alpine-step 3.4s ease-in-out infinite;
+  }
+  .alpine-glide {
+    animation: alpine-glide 14s ease-in-out infinite;
+  }
+  .alpine-watch {
+    animation: alpine-watch 9s ease-in-out infinite;
+  }
+}
+@keyframes alpine-flag {
+  0%,
+  100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-4deg) scaleX(0.92);
+  }
+}
+@keyframes alpine-step {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -1.5px;
+  }
+}
+@keyframes alpine-glide {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: 46px -14px;
+  }
+  50% {
+    translate: 90px 4px;
+  }
+  75% {
+    translate: 40px 16px;
+  }
+}
+@keyframes alpine-watch {
+  0%,
+  62%,
+  100% {
+    transform: scaleY(1);
+  }
+  68%,
+  80% {
+    transform: scaleY(0.35);
   }
 }

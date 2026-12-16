@@ -97,7 +97,7 @@ export function OpportunitiesCsvActions() {
       />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="secondary" size="sm" disabled={pending}>
+          <Button variant="secondary" shape="pill" disabled={pending}>
             <FileSpreadsheet className="size-4" /> Exporter
           </Button>
         </DropdownMenuTrigger>
