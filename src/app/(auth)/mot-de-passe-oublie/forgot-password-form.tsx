@@ -20,12 +20,13 @@ const BACK = (
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState(requestPasswordReset, initialState);
 
-  // No mail can leave this instance yet: the link is handed over on screen.
+  // Development only: no mail could leave, the link is handed over on screen.
+  // The server never sends it to the browser in production.
   if (state.fallbackLink) {
     return (
       <AuthFrame scene={<NoMailScene />}>
         <FrameTitle>Pas de facteur ici.</FrameTitle>
-        <FrameLead>L&apos;envoi d&apos;emails n&apos;est pas encore configuré : ouvre le lien directement.</FrameLead>
+        <FrameLead>L&apos;envoi d&apos;emails n&apos;est pas configuré sur cette instance de développement : ouvre le lien directement.</FrameLead>
         <div className="flex flex-col gap-4">
           <Button asChild size="lg" className="h-[52px] w-full text-base">
             <a href={state.fallbackLink.url}>Ouvrir le lien</a>
