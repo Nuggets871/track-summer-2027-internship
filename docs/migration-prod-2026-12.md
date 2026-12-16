@@ -1,6 +1,6 @@
 # Migration de la production : décembre 2026
 
-Ce document fait passer le serveur de production de la révision `26896f5` (dernier déploiement, 14 octobre 2026) à la version actuelle de `develop`. Il est écrit pour être suivi dans l'ordre, sur le serveur, depuis le dossier du dépôt (celui qui contient `deploy.sh` et `docker-compose.yml`).
+Ce document fait passer le serveur de production de la révision `26896f5` (dernier déploiement, 14 octobre 2026) à la version actuelle de `main`. Il est écrit pour être suivi dans l'ordre, sur le serveur, depuis le dossier du dépôt (celui qui contient `deploy.sh` et `docker-compose.yml`).
 
 Toute la procédure a été répétée le 16 décembre 2026 sur une copie : un fichier SQLite au schéma de la prod, l'image de production construite par ce Dockerfile, l'import, les corrections SQL, la reprise du compte et l'accès à l'administration.
 
@@ -17,23 +17,15 @@ Toute la procédure a été répétée le 16 décembre 2026 sur une copie : un f
 | Gamification | Points, niveaux, séries, badges | Supprimés (leurs tables ne sont pas reprises) |
 | Interface | | Refonte complète, ambiances illustrées (dont la nouvelle « sommet »), réglage d'ambiance par compte |
 
-Côté code : 108 commits depuis `26896f5`, plus le travail non commité de la refonte. Migrations à appliquer : les 9 dernières migrations SQLite sur une copie du fichier, puis les 7 migrations PostgreSQL de `prisma/migrations/`.
+Côté code : 111 commits depuis `26896f5`, dont la refonte de l'interface. Migrations à appliquer : les 9 dernières migrations SQLite sur une copie du fichier, puis les 7 migrations PostgreSQL de `prisma/migrations/`.
 
-## 0. Avant le serveur : publier le code
+## 0. Le code publié
 
-À faire sur le poste de développement, **avant** toute chose sur le serveur.
+Déjà fait le 16 décembre 2026 : tout est commité, fusionné dans `main` et poussé. Pour mémoire, cette version contient deux correctifs indispensables à la migration :
+- `Dockerfile` : le build ne lance plus `prisma migrate deploy`. Sinon `docker compose up --build` échoue, puisqu'aucune base n'est joignable pendant la construction de l'image (erreur `P1001`). Les migrations s'appliquent au démarrage du conteneur, comme avant ;
+- `scripts/sqlite-to-postgres.mjs` : laisse de côté les tables de gamification supprimées, et ne lit que les colonnes présentes dans le fichier SQLite. Sinon l'import s'arrête sur « Tables SQLite sans équivalent Prisma : XpEvent, BadgeAward, DailyActivity ».
 
-1. Commiter le travail en cours sur `develop`, en particulier les deux correctifs indispensables à cette migration :
-   - `Dockerfile` : le build ne lance plus `prisma migrate deploy`. Sinon `docker compose up --build` échoue, puisqu'aucune base n'est joignable pendant la construction de l'image (erreur `P1001`). Les migrations s'appliquent au démarrage du conteneur, comme avant ;
-   - `scripts/sqlite-to-postgres.mjs` : laisse de côté les tables de gamification supprimées, et ne lit que les colonnes présentes dans le fichier SQLite. Sinon l'import s'arrête sur « Tables SQLite sans équivalent Prisma : XpEvent, BadgeAward, DailyActivity ».
-2. Lancer `npm run lint`, `npx tsc --noEmit` et `npm test`.
-3. Publier sur la branche que le serveur déploie (`refactor/simplify-product` par défaut dans `deploy.sh`). `develop` en descend directement, donc une avance rapide suffit :
-
-   ```sh
-   git push origin develop:refactor/simplify-product
-   ```
-
-   Autre possibilité : déployer `develop` directement en lançant `DEPLOY_BRANCH=develop ./deploy.sh` sur le serveur.
+`deploy.sh` déploie désormais `main` (avant : `refactor/simplify-product`, restée au commit `26896f5` et abandonnée). Pour une prochaine version : fusionner `develop` dans `main`, pousser, puis lancer `./deploy.sh` sur le serveur.
 
 ## 1. Sauvegarder
 
@@ -55,12 +47,15 @@ Ne pas supprimer le volume `track-internship-data` : la nouvelle configuration n
 
 ## 2. Récupérer le code
 
+Le serveur est encore sur l'ancienne branche `refactor/simplify-product`. Le passer sur `main` (qui contient tout l'historique de l'ancienne branche) :
+
 ```sh
-git fetch origin refactor/simplify-product
-git merge --ff-only FETCH_HEAD
+git status --short          # doit être vide : aucune modification locale sur le serveur
+git fetch origin main
+git checkout -B main FETCH_HEAD
 ```
 
-(Avec `develop` : remplacer le nom de branche.) Ne pas encore lancer `deploy.sh` : il démarrerait l'application sur une base vide, avant l'import.
+Ne pas encore lancer `deploy.sh` : il démarrerait l'application sur une base vide, avant l'import.
 
 ## 3. Mettre à jour `.env`
 
@@ -182,7 +177,7 @@ UPDATE "User" SET email = 'adresse-du-proprietaire@exemple.fr' WHERE email LIKE 
 FORCE_DEPLOY=1 ./deploy.sh
 ```
 
-Le code est déjà à jour, donc `deploy.sh` ne fait que reconstruire et démarrer `app`, attendre qu'elle soit en bonne santé, puis noter la révision dans `.deployed-revision`. Au démarrage, le conteneur relance `prisma migrate deploy`, qui n'a plus rien à faire.
+Le code est déjà à jour (et `deploy.sh` suit maintenant `main`), donc il ne fait que reconstruire et démarrer `app`, attendre qu'elle soit en bonne santé, puis noter la révision dans `.deployed-revision`. Au démarrage, le conteneur relance `prisma migrate deploy`, qui n'a plus rien à faire.
 
 À partir des déploiements suivants, `./deploy.sh` suffit de nouveau.
 
@@ -217,7 +212,7 @@ printf '%s\n' "$(cat backup-2026-12/revision.before)" > .deployed-revision
 
 L'ancienne configuration remonte le volume SQLite, qui n'a pas été modifié : l'import a travaillé sur une copie. Le volume PostgreSQL reste en place et pourra resservir pour une nouvelle tentative. Seules les données saisies dans la nouvelle version entre-temps seraient perdues.
 
-Pour revenir ensuite sur la branche de déploiement : `git checkout refactor/simplify-product`.
+Pour revenir ensuite sur la branche de déploiement : `git checkout main`.
 
 ## Après quelques jours sans problème
 
