@@ -4,6 +4,7 @@ import { getDocumentsLibrary, type GeneratedDocumentRow } from "@/lib/data/docum
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SectionList } from "@/components/ui/page";
+import { PageHeader } from "@/components/ui/page-header";
 import { Hint } from "@/components/ui/tooltip";
 import { DOCUMENT_CATEGORIES, labelFor } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
@@ -25,7 +26,7 @@ const STATUS_VARIANT: Record<string, "default" | "warning" | "success" | "primar
 };
 
 const ICON_LINK =
-  "inline-flex h-7 items-center gap-1 rounded-lg px-2 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground";
+  "inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary-soft-foreground";
 
 function fileSize(bytes: number | null): string | null {
   if (!bytes) return null;
@@ -36,11 +37,13 @@ function GeneratedRow({ row, kind }: { row: GeneratedDocumentRow; kind: Kind }) 
   const studio = `/opportunities/${row.applicationId}/${kind === "cv" ? "cv" : "letter"}`;
   const api = `/api/${kind === "cv" ? "cv" : "cover-letter"}/${row.applicationId}`;
   return (
-    <li className="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-hover">
+    <li className="group flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 transition-colors hover:bg-surface-hover/60">
       <Link href={studio} className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold">
-          {row.company} <span className="font-normal text-muted-foreground">· {row.title}</span>
+          {row.company} <span className="hidden font-normal text-muted-foreground sm:inline">· {row.title}</span>
         </span>
+        {/* On a phone the download buttons take the end of the line: the post gets its own. */}
+        <span className="block truncate text-[13px] text-muted-foreground sm:hidden">{row.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
           <Badge variant={STATUS_VARIANT[row.status] ?? "default"}>{STATUS[kind][row.status] ?? row.status}</Badge>
           {row.language && <span>{row.language === "EN" ? "Anglais" : "Français"}</span>}
@@ -73,8 +76,8 @@ export default async function DocumentsPage() {
 
   if (cvs.length + letters.length + files.length === 0) {
     return (
-      <div className="flex flex-col gap-5">
-        <h1 className="text-2xl font-bold tracking-tight">Documents</h1>
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Documents" />
         <EmptyState
           icon={FolderOpen}
           title="Aucun document"
@@ -86,7 +89,7 @@ export default async function DocumentsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold tracking-tight">Documents</h1>
+      <PageHeader title="Documents" count={cvs.length + letters.length + files.length} />
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <SectionList title="CV adaptés" icon={FileText} count={cvs.length}>
@@ -122,7 +125,7 @@ export default async function DocumentsPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold">{file.name}</span>
                   <span className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
-                    <Badge variant="outline">{labelFor(DOCUMENT_CATEGORIES, file.category)}</Badge>
+                    <Badge>{labelFor(DOCUMENT_CATEGORIES, file.category)}</Badge>
                     {file.application ? (
                       <Link href={`/opportunities/${file.application.id}`} className="truncate hover:text-foreground hover:underline">
                         {file.application.label}

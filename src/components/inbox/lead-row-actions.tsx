@@ -16,7 +16,7 @@ export type LeadActions = {
 export function LeadRowActions({ id, pending, onConvert, onDiscard, onDelete }: LeadActions & { id: string }) {
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <Button size="sm" onClick={() => onConvert(id)} disabled={pending}>
+      <Button size="sm" variant="soft" shape="pill" onClick={() => onConvert(id)} disabled={pending}>
         Convertir <ArrowRight className="size-3.5" />
       </Button>
       <Button size="icon-sm" variant="ghost" onClick={() => onDiscard(id)} disabled={pending} aria-label="Écarter">

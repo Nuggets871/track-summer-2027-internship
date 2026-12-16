@@ -14,15 +14,26 @@ import { Toaster } from "@/components/ui/toaster";
  */
 const THEME_SCRIPT_PROPS = { type: typeof window === "undefined" ? "text/javascript" : "application/json" };
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  mode = "system",
+  forcedMode,
+}: {
+  children: React.ReactNode;
+  /** The account's saved mode: what a browser with no choice of its own starts on. */
+  mode?: "light" | "dark" | "system";
+  forcedMode?: "light" | "dark";
+}) {
   // The class on <html> is the mode only (`.light` / `.dark`, or the
   // system's); the palette rides alongside as `data-theme`, written by
   // ThemePaletteSync, so the 8 colours work in both modes.
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
+      defaultTheme={mode}
       enableSystem
+      // A forest ambiance pins its own light (see src/lib/ambiance.ts).
+      forcedTheme={forcedMode}
       disableTransitionOnChange
       scriptProps={THEME_SCRIPT_PROPS}
     >

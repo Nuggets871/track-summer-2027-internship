@@ -19,6 +19,8 @@ export type TodayItem = {
   label: string;
   /** Negative when overdue. */
   days: number;
+  /** The day it falls on: the deadline, or the date of the action. */
+  date: Date;
   href: string;
 };
 
@@ -36,10 +38,14 @@ export type HomeData = {
     company: string;
     title: string;
     status: string;
+    statusKey: string;
     statusColor: string;
     matchScore: number | null;
     updatedAt: Date;
   }[];
+  /** Every application still in the journey (archived ones aside), for the
+   * home scene: one figure each, with what its tooltip says. */
+  pipeline: { id: string; stage: string; company: string; status: string; deadline: Date | null }[];
   profileReady: boolean;
   hasCv: boolean;
   hasCoverLetter: boolean;
@@ -93,6 +99,7 @@ export async function getHomeData(): Promise<HomeData> {
           kind: "deadline",
           label: days < 0 ? "Deadline dépassée" : days === 0 ? "Deadline aujourd'hui" : `Deadline dans ${days} j`,
           days,
+          date: application.deadline,
         });
       }
     }
@@ -106,12 +113,13 @@ export async function getHomeData(): Promise<HomeData> {
           kind: "action",
           label: application.nextAction || "Action à faire",
           days,
+          date: application.nextActionDate,
         });
       }
     } else if (application.followUpAt && application.appliedAt) {
       const days = daysUntil(application.followUpAt);
       if (days !== null && days <= 0) {
-        today.push({ ...base, id: `followup-${application.id}`, kind: "followup", label: "Relancer", days });
+        today.push({ ...base, id: `followup-${application.id}`, kind: "followup", label: "Relancer", days, date: application.followUpAt });
       }
     }
   }
@@ -132,10 +140,20 @@ export async function getHomeData(): Promise<HomeData> {
       company: application.company.name,
       title: application.title,
       status: application.status.label,
+      statusKey: application.status.key,
       statusColor: application.status.color,
       matchScore: application.jobAnalysis?.matchScore ?? null,
       updatedAt: application.updatedAt,
     })),
+    pipeline: applications
+      .filter((application) => application.status.key !== "ARCHIVED")
+      .map((application) => ({
+        id: application.id,
+        stage: application.status.key,
+        company: application.company.name,
+        status: application.status.label,
+        deadline: application.deadline,
+      })),
     profileReady: Boolean(user.skills || user.educationLevel || user.experiences),
     hasCv: Boolean(user.cvRawText),
     hasCoverLetter: Boolean(user.coverLetterReference),

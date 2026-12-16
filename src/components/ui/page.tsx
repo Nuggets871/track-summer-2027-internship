@@ -37,24 +37,23 @@ export function SectionList({
     <section id={id} className={cn("flex min-w-0 scroll-mt-6 flex-col gap-2", className)}>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-0.5">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <h2 className="flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground">
-            {Icon && <Icon className="size-4 text-muted-foreground" />}
+          <h2 className="flex shrink-0 items-center gap-2 text-[17px] font-semibold tracking-[-0.015em] text-foreground">
+            {Icon && <Icon className="size-[18px] text-display-accent" />}
             {title}
-            {count !== undefined && <span className="text-xs font-medium tabular-nums text-muted-foreground">{count}</span>}
+            {count !== undefined && <span className="text-[13px] font-medium tabular-nums text-muted-foreground">{count}</span>}
           </h2>
-          {description && <p className="truncate text-xs text-muted-foreground">{description}</p>}
+          {description && <p className="truncate text-[13px] text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
       <div
         className={cn(
-          "overflow-hidden rounded-2xl",
-          plain && "rounded-xl",
+          "overflow-hidden rounded-[22px]",
           plain
-            ? "border border-border bg-surface px-4 py-4"
+            ? "border border-border/70 bg-surface px-5 py-5"
             : muted
               ? "border border-transparent"
-              : "border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)]",
+              : "border border-border/70 bg-surface shadow-[var(--panel-shadow)]",
         )}
       >
         {children}

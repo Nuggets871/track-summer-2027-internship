@@ -3,12 +3,16 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ThemePicker } from "@/components/layout/theme-picker";
 
-export function ThemeSettingsCard() {
+export function ThemeSettingsCard({ waiting = false }: { waiting?: boolean }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Thème</CardTitle>
-        <CardDescription>Choisis la couleur de l&apos;application et sa luminosité.</CardDescription>
+        <CardDescription>
+          {waiting
+            ? "Gardés pour la jardinière : l'ambiance choisie a ses propres couleurs."
+            : "Choisis la couleur de l'application et sa luminosité."}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <ThemePicker className="max-w-sm" />

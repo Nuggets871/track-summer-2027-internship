@@ -91,9 +91,9 @@ export function ReferenceLetterPanel({ hasLetter }: { hasLetter: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={buttonVariants({ variant: "secondary", size: "sm" })}
+        className={buttonVariants({ variant: "soft", shape: "pill" })}
       >
-        <FileSignature className="text-primary" />
+        <FileSignature />
         Lettre de référence
       </button>
 

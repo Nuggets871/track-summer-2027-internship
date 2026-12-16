@@ -9,6 +9,7 @@ export function QuickAddDialog() {
   const open = useUIStore((s) => s.addOpportunityOpen);
   const close = useUIStore((s) => s.closeAddOpportunity);
   const mode = useUIStore((s) => s.addOpportunityMode);
+  const url = useUIStore((s) => s.addOpportunityUrl);
   const title = mode === "spontaneous" ? "Candidature spontanée" : mode === "description" ? "Analyser une description" : "Ajouter une candidature";
 
   return (
@@ -21,7 +22,7 @@ export function QuickAddDialog() {
           {mode === "spontaneous" ? (
             <SpontaneousApplicationForm onDone={close} />
           ) : (
-            <JobImportWidget key={mode} presentation="inline" initialMode={mode} onDone={close} />
+            <JobImportWidget key={`${mode}-${url}`} presentation="inline" initialMode={mode} initialUrl={url} onDone={close} />
           )}
         </DialogBody>
       </DialogContent>

@@ -15,6 +15,7 @@ import { AdminToolbar } from "@/components/admin/admin-toolbar";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SectionList } from "@/components/ui/page";
+import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { AccountRow } from "@/components/admin/account-row";
 import { cn } from "@/lib/utils";
@@ -55,25 +56,24 @@ function Stat({
 }) {
   const body = (
     <>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[20px] font-bold leading-none tabular-nums">{value}</p>
-        <p className="mt-1 truncate text-[12px] text-muted-foreground">{label}</p>
-        {hint && <p className="truncate text-[11px] text-subtle-foreground">{hint}</p>}
+      <div className="min-w-0 flex-1">
+        <p className="font-display text-[34px] font-semibold leading-none tracking-[-0.04em] tabular-nums [font-style:var(--display-style)]">{value}</p>
+        <p className="mt-2 flex items-center gap-1.5 truncate text-[14px] font-semibold text-foreground">
+          <Icon className="size-3.5 shrink-0 text-display-accent" aria-hidden /> {label}
+        </p>
+        {hint && <p className="mt-0.5 truncate text-[13px] text-muted-foreground">{hint}</p>}
       </div>
     </>
   );
 
-  if (!href) return <Card className="flex items-center gap-3 px-4 py-3">{body}</Card>;
+  if (!href) return <Card className="flex items-center gap-3 px-5 py-4">{body}</Card>;
   return (
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-2xl border px-4 py-3 transition-colors hover:bg-surface-hover",
-        active ? "border-primary/40 bg-primary-soft/40" : "border-border bg-surface",
+        "flex items-center gap-3 rounded-[22px] border px-5 py-4 shadow-[var(--panel-shadow)] transition-colors hover:bg-surface-hover",
+        active ? "border-primary/40 bg-primary-soft/40" : "border-border/70 bg-surface",
       )}
     >
       {body}
@@ -129,13 +129,8 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const filtered = isAdminFiltered(filter);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-          <ShieldAlert className="size-5 text-primary" /> Administration
-        </h1>
-        <p className="text-sm text-muted-foreground">Les comptes et leur état. Le contenu personnel (CV, notes, lettres) n&apos;est jamais lisible ici.</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Administration" meta={<>Les comptes et leur état. Le contenu personnel (CV, notes, lettres) n&apos;est jamais lisible ici.</>} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Users} label="Comptes ouverts" value={counts.accounts} hint={`${counts.signedInThisWeek} actifs cette semaine`} />
@@ -159,13 +154,13 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
 
       <section className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-0.5">
-          <h2 className="text-sm font-semibold text-foreground">8 dernières semaines</h2>
+          <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground">8 dernières semaines</h2>
           <p className="text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1"><span className="size-2 rounded-full bg-primary" /> inscriptions</span>
             <span className="mx-2 inline-flex items-center gap-1"><span className="size-2 rounded-full bg-accent" /> candidatures suivies</span>
           </p>
         </div>
-        <div className="flex flex-wrap items-end gap-2 rounded-2xl border border-border bg-surface px-4 py-3">
+        <div className="flex flex-wrap items-end gap-2 rounded-[22px] border border-border/70 bg-surface px-5 py-4 shadow-[var(--panel-shadow)]">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
             <div className="flex min-w-0 flex-1 basis-[420px] items-end gap-x-2">
               {signals.weeks.map((week) => (

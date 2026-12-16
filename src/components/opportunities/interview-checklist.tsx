@@ -40,8 +40,8 @@ export function InterviewChecklist({ applicationId, initialItems }: { applicatio
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <ListChecks className="size-4 text-primary" /> Checklist d&apos;entretien
+        <CardTitle className="flex items-center gap-2">
+          <ListChecks className="size-4 text-display-accent" /> Checklist d&apos;entretien
         </CardTitle>
         <CardDescription>
           Prépare ce qui compte : questions à réviser, points à anticiper, démarches. {items.length > 0 && `${done}/${items.length} fait${done > 1 ? "s" : ""}.`}

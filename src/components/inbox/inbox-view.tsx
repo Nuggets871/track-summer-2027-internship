@@ -67,20 +67,22 @@ export function InboxView({
       <SegmentedControl label="Type de piste" options={tabs} value={kind} onChange={setKind} />
 
       {leads.length === 0 ? (
-        <p className="rounded-2xl bg-surface-muted/60 px-4 py-8 text-center text-[13px] text-muted-foreground">
+        <p className="rounded-[20px] bg-surface-muted/50 px-4 py-10 text-center text-[14px] text-muted-foreground">
           Rien à trier. Les offres que ton agent trouve arrivent ici.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        // One panel, one row per lead: the list reads as a pile to sort, not
+        // as a wall of separate cards.
+        <ul className="overflow-hidden rounded-[22px] border border-border/70 bg-surface shadow-[var(--panel-shadow)]">
           {leads.map((lead) => {
             const spontaneous = lead.kind === "SPONTANEOUS";
             return (
               <li
                 key={lead.id}
-                className="flex items-start gap-3 rounded-2xl border border-border bg-surface px-4 py-3"
+                className="flex flex-col gap-3 border-t border-border px-5 py-4 first:border-t-0 sm:flex-row sm:items-center"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium">
+                  <p className="truncate text-[15px] font-semibold">
                     {spontaneous
                       ? lead.company || "Entreprise inconnue"
                       : [lead.company, lead.role].filter(Boolean).join(" · ") || lead.url}
@@ -94,8 +96,8 @@ export function InboxView({
                     )}
                     {spontaneous && lead.role && <span>Rôle visé : {lead.role}</span>}
                     {spontaneous && (lead.contactName || lead.contactValue) && (
-                      <span className="inline-flex items-center gap-1">
-                        <User className="size-3" /> {[lead.contactName, lead.contactValue].filter(Boolean).join(" · ")}
+                      <span className="inline-flex min-w-0 items-center gap-1 [overflow-wrap:anywhere]">
+                        <User className="size-3 shrink-0" /> {[lead.contactName, lead.contactValue].filter(Boolean).join(" · ")}
                       </span>
                     )}
                     {spontaneous && lead.channel && <Badge variant="outline">{outreachChannelLabel(lead.channel)}</Badge>}
@@ -113,7 +115,7 @@ export function InboxView({
                   </div>
 
                   {(lead.description || lead.note) && (
-                    <p className="mt-1.5 line-clamp-2 text-[12px] text-muted-foreground">{lead.description || lead.note}</p>
+                    <p className="mt-1.5 line-clamp-2 text-[13px] text-muted-foreground">{lead.description || lead.note}</p>
                   )}
                 </div>
                 <LeadRowActions id={lead.id} {...actions} />

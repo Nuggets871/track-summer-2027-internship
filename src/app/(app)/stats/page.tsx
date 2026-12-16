@@ -1,6 +1,6 @@
-import { BarChart3, Briefcase, Clock, MessageSquare, Trophy } from "lucide-react";
+import { BarChart3, MessageSquare, Trophy } from "lucide-react";
 import { getStats } from "@/lib/data/stats";
-import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-header";
 import { SectionList } from "@/components/ui/page";
 import { EmptyState } from "@/components/ui/empty-state";
 import { cn } from "@/lib/utils";
@@ -17,18 +17,24 @@ export const dynamic = "force-dynamic";
  * drawn: "·" says the sample is missing rather than inventing a 0 %.
  */
 
-function Figure({ icon: Icon, label, value, hint }: { icon: typeof BarChart3; label: string; value: string; hint?: string }) {
+/**
+ * One figure of the band: the number in the display face, its label under
+ * it, and the count that gives it its weight. The first one leads.
+ */
+function Figure({ label, value, hint, lead = false }: { label: string; value: string; hint?: string; lead?: boolean }) {
   return (
-    <Card className="flex items-center gap-3 px-4 py-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-soft-foreground">
-        <Icon className="size-4" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[20px] font-bold leading-none tabular-nums">{value}</p>
-        <p className="mt-1 truncate text-[12px] text-muted-foreground">{label}</p>
-        {hint && <p className="truncate text-[11px] text-subtle-foreground">{hint}</p>}
-      </div>
-    </Card>
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <p
+        className={cn(
+          "font-display font-semibold leading-none tracking-[-0.04em] tabular-nums [font-style:var(--display-style)]",
+          lead ? "text-[52px] text-display-accent sm:text-[64px]" : "text-[34px] text-foreground sm:text-[40px]",
+        )}
+      >
+        {value}
+      </p>
+      <p className="text-[14px] font-semibold text-foreground">{label}</p>
+      {hint && <p className="text-[13px] text-muted-foreground">{hint}</p>}
+    </div>
   );
 }
 
@@ -46,8 +52,8 @@ export default async function StatsPage() {
 
   if (totals.all === 0) {
     return (
-      <div className="flex flex-col gap-5">
-        <h1 className="text-xl font-semibold text-foreground">Bilan</h1>
+      <div className="flex flex-col gap-6">
+        <PageHeader title="Bilan" />
         <EmptyState
           icon={BarChart3}
           title="Pas encore de candidature"
@@ -60,39 +66,38 @@ export default async function StatsPage() {
   const percentText = (value: number | null) => (value === null ? "·" : `${value} %`);
 
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-          <BarChart3 className="size-5 text-primary" /> Bilan
-        </h1>
-        <p className="text-sm text-muted-foreground">Ce qui part, ce qui revient, et par quel canal. Sur tes seules candidatures.</p>
-      </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Bilan" meta={`Ce qui part, ce qui revient, et par quel canal, sur tes ${totals.all} candidatures suivies.`} />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Figure icon={Briefcase} label="Envoyées" value={String(totals.sent)} hint={`${totals.all} suivies au total`} />
-        <Figure icon={MessageSquare} label="Réponses" value={percentText(stats.responseRate)} hint={`${totals.responses} sur ${totals.sent} envoyées`} />
+      {/* The answer to "is it worth sending more?" leads: the response rate,
+          then what it is made of. A band of figures, not four boxed tiles. */}
+      <section aria-label="Chiffres clés" className="grid grid-cols-2 gap-x-6 gap-y-7 rounded-[28px] bg-hero-ground p-6 sm:p-8 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-x-10">
+        <div className="col-span-2 lg:col-span-1">
+          <Figure lead label="Réponses" value={percentText(stats.responseRate)} hint={`${totals.responses} sur ${totals.sent} envoyées`} />
+        </div>
+        <Figure label="Envoyées" value={String(totals.sent)} />
         <Figure
-          icon={Clock}
           label="Délai de réponse"
-          value={stats.averageResponseDays === null ? "·" : `${stats.averageResponseDays} j`}
+          value={stats.averageResponseDays === null ? "·" : `${stats.averageResponseDays.toLocaleString("fr-FR")} j`}
           hint={
             stats.answeredWithinTwoWeeks
               ? `${stats.answeredWithinTwoWeeks.answered} sur ${stats.answeredWithinTwoWeeks.judged} sous 2 semaines`
               : "Pas encore de recul"
           }
         />
-        <Figure icon={Trophy} label="Offres" value={String(totals.offers)} hint={`${totals.rejected} refus`} />
-      </div>
+        <Figure label="Offres" value={String(totals.offers)} hint={`${totals.rejected} refus`} />
+      </section>
 
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
       <SectionList title="Par canal" count={stats.bySource.length} icon={MessageSquare} description="Où tu trouves les offres, et ce que ça donne.">
         {stats.bySource.length === 0 ? (
           <EmptyState size="sm" icon={MessageSquare} title="Aucune candidature envoyée" description="Les canaux apparaissent dès la première candidature au statut « Envoyée »." />
         ) : (
           <ul className="divide-y divide-border">
             {stats.bySource.map((row) => (
-              <li key={row.source} className="flex flex-col gap-1.5 px-4 py-2.5">
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                  <span className="truncate font-medium">{row.source}</span>
+              <li key={row.source} className="flex flex-col gap-2 px-3 py-3">
+                <div className="flex items-baseline justify-between gap-3 text-[14px]">
+                  <span className="truncate font-semibold">{row.source}</span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">
                     {row.sent} envoyée{row.sent > 1 ? "s" : ""} · {row.responses} réponse{row.responses > 1 ? "s" : ""} ·{" "}
                     <span className="font-semibold text-foreground">{percentText(row.responseRate)}</span>
@@ -111,8 +116,8 @@ export default async function StatsPage() {
         ) : (
           <ul className="divide-y divide-border">
             {stats.topCompanies.map((row) => (
-              <li key={row.company} className="flex items-baseline justify-between gap-3 px-4 py-2.5 text-[13px]">
-                <span className="truncate font-medium">{row.company}</span>
+              <li key={row.company} className="flex min-h-11 items-center justify-between gap-3 px-3 py-2 text-[14px]">
+                <span className="truncate font-semibold">{row.company}</span>
                 <span className="shrink-0 tabular-nums text-muted-foreground">
                   {row.responses} réponse{row.responses > 1 ? "s" : ""} sur {row.sent}
                 </span>
@@ -121,6 +126,7 @@ export default async function StatsPage() {
           </ul>
         )}
       </SectionList>
+      </div>
     </div>
   );
 }

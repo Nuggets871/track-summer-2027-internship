@@ -5,6 +5,7 @@ import { ReferenceLetterPanel } from "@/components/profile/reference-letter-pane
 import { hasCv } from "@/lib/profile-onboarding";
 import { sectionToReviewAfterCv } from "@/lib/profile-form";
 import { CvEntryButton } from "@/components/profile/cv-entry-button";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Profil" };
 
@@ -35,14 +36,16 @@ export default async function ProfilePage({
     // h-full with a minimum: the frame takes the height left under the topbar
     // on a desktop, and on a short screen it keeps a workable height rather
     // than squeezing the form to nothing.
-    <div className="flex h-full min-h-[calc(100dvh-8.5rem)] flex-col gap-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">Mon profil</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <CvEntryButton hasCv={hasCv(profile)} parsedAt={profile.cvParsedAt} />
-          <ReferenceLetterPanel hasLetter={Boolean(profile.coverLetterReference)} />
-        </div>
-      </header>
+    <div className="flex h-full min-h-[calc(100dvh-8.5rem)] flex-col gap-6">
+      <PageHeader
+        title="Mon profil"
+        actions={
+          <>
+            <CvEntryButton hasCv={hasCv(profile)} parsedAt={profile.cvParsedAt} />
+            <ReferenceLetterPanel hasLetter={Boolean(profile.coverLetterReference)} />
+          </>
+        }
+      />
 
       {/* Keyed on the last CV import and on updatedAt: applying a CV (or
           saving) changes the profile server-side, and the form must remount

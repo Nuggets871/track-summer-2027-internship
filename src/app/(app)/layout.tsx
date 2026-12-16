@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { connection } from "next/server";
-import { Caveat, Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Cormorant_Garamond, Barlow_Condensed, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
 import { Providers } from "@/components/providers";
 import { getCurrentTheme } from "@/lib/data/theme";
-import { Sidebar } from "@/components/layout/sidebar";
-import { Topbar } from "@/components/layout/topbar";
+import { TopNav } from "@/components/layout/top-nav";
+import { ForestTrunks } from "@/components/layout/forest-trunks";
+import { CritterTouch } from "@/components/layout/critter-touch";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { QuickAddDialog } from "@/components/layout/quick-add-dialog";
 import { getSearchIndex } from "@/lib/data/search-index";
@@ -15,6 +16,7 @@ import { UserMenu } from "@/components/layout/user-menu";
 import { getSettings } from "@/lib/data/settings";
 import { resolvePalette } from "@/lib/theme";
 import { iconColor } from "@/lib/theme-icon";
+import { getAmbiance , isForestAmbiance } from "@/lib/ambiance";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +33,33 @@ const caveat = Caveat({
   variable: "--font-hand",
   subsets: ["latin"],
   weight: ["600", "700"],
+});
+
+/** The display faces of the forest ambiances, for the big number of the
+ * home page: a soft serif at dusk, a high-contrast one in the morning and
+ * under the moon. Not preloaded: the garden, the default, never uses them. */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  preload: false,
+});
+
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  preload: false,
+});
+
+/** The mountain's face: the narrow letters of a trail sign or an old
+ * climbing poster. Not preloaded either. */
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  preload: false,
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,34 +104,37 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const user = await requireUser();
   const [searchIndex, look, badges] = await Promise.all([getSearchIndex(), getCurrentTheme(), getNavBadges()]);
 
+  const ambiance = getAmbiance(look.ambiance);
+  // A forest ambiance brings its own light: it pins the mode, and next-themes
+  // is told to keep it (see Providers). The garden follows the account's.
+  const mode = ambiance.forcedMode ?? look.mode;
+
   return (
     // The look of the account is rendered with the page: the palette as
-    // `data-theme`, and the mode as the class next-themes would have put
-    // there, so the first frame is already dressed and nothing has to be
-    // patched before or after paint. suppressHydrationWarning is what lets
-    // next-themes own the class from here on without a mismatch warning.
+    // `data-theme`, the ambiance as `data-ambiance`, and the mode as the
+    // class next-themes would have put there, so the first frame is already
+    // dressed and nothing has to be patched before or after paint.
+    // suppressHydrationWarning is what lets next-themes own the class from
+    // here on without a mismatch warning.
     <html
       lang="fr"
       data-theme={look.palette}
-      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full antialiased ${look.mode === "dark" ? "dark" : look.mode === "light" ? "light" : ""}`}
+      data-ambiance={ambiance.id}
+      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${fraunces.variable} ${cormorant.variable} ${barlowCondensed.variable} antialiased ${mode === "dark" ? "dark" : mode === "light" ? "light" : ""}`}
       suppressHydrationWarning
     >
       {/* suppressHydrationWarning: some browser extensions (e.g. ColorZilla's
           cz-shortcut-listen) inject attributes onto <body> before React
           hydrates · a real mismatch React would otherwise warn about, but
           one entirely outside the app's control. */}
-      <body className="flex h-dvh min-h-full overflow-hidden bg-background text-foreground" suppressHydrationWarning>
-        <Providers>
-          <Sidebar userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} badges={badges} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Topbar userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} badges={badges} />
-            <main className="flex-1 overflow-y-auto">
-              {/* The page takes the whole column next to the sidebar: no
-                  centred max width, so no empty margins on a wide screen.
-                  Only a gutter keeps the content off the window edge. */}
-              <div className="w-full px-5 py-8 md:px-8">{children}</div>
-            </main>
-          </div>
+      <body className="min-h-dvh bg-background text-foreground" suppressHydrationWarning>
+        <Providers mode={look.mode} forcedMode={ambiance.forcedMode ?? undefined}>
+          {isForestAmbiance(ambiance.id) && <ForestTrunks ambiance={ambiance.id} />}
+          {ambiance.liveScene && <CritterTouch />}
+          <TopNav userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} badges={badges} />
+          {/* The page takes the whole width, with a gutter that widens in a
+              forest ambiance to leave the sides to the trunks. */}
+          <main className="app-gutter relative pb-12 pt-4">{children}</main>
           <CommandPalette items={searchIndex} />
           <QuickAddDialog />
         </Providers>

@@ -130,7 +130,7 @@ export function ProfileForm({
         onValueChange={(value) => openSection(value as ProfileSection)}
         className="flex h-full min-h-[560px] flex-col gap-4"
       >
-        <TabsList aria-label="Parties du profil" className="h-auto max-w-full self-start overflow-x-auto">
+        <TabsList aria-label="Parties du profil" className="h-auto self-start max-sm:[mask-image:linear-gradient(to_right,black_82%,transparent)]">
           {PROFILE_SECTIONS.map(({ key, label }) => (
             <TabsTrigger key={key} value={key} className="gap-2 py-1.5">
               {label}
@@ -141,7 +141,7 @@ export function ProfileForm({
 
         <TabsContent
           value={section}
-          className="mt-0 flex min-h-0 flex-1 flex-col rounded-2xl border border-border bg-surface md:overflow-hidden"
+          className="mt-0 flex min-h-0 flex-1 flex-col rounded-[22px] border border-border/70 bg-surface shadow-[var(--panel-shadow)] md:overflow-hidden"
         >
           <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto pb-8">
             <div key={`${section}-${resets}`} className="animate-fade-in px-5 pt-6 sm:px-7">
@@ -170,7 +170,7 @@ export function ProfileForm({
             </Button>
             <Hint label="Ctrl S">
               <span className="inline-flex">
-                <Button size="sm" onClick={() => save()} disabled={!dirty || pending}>
+                <Button size="sm" shape="pill" onClick={() => save()} disabled={!dirty || pending}>
                   {pending ? "Enregistrement..." : "Enregistrer"}
                 </Button>
               </span>
@@ -255,7 +255,7 @@ function Block({ title, action, children }: { title: string; action?: React.Reac
   return (
     <section suppressHydrationWarning className="flex flex-col gap-4">
       <header className="flex min-h-8 items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold tracking-tight text-foreground">{title}</h3>
+        <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-foreground">{title}</h3>
         {action}
       </header>
       {children}
@@ -494,7 +494,7 @@ function LanguageRow({
     onChange({ ...language, certifications: certifications.map((item, i) => (i === index ? next : item)) });
 
   return (
-    <div className="rounded-2xl border border-border p-3">
+    <div className="rounded-[18px] border border-border p-3">
       <div className="grid grid-cols-[minmax(0,1fr)_9rem_auto] items-center gap-2">
         <Input
           value={language.language}
@@ -744,7 +744,7 @@ function EmptyLine({ action, onClick }: { action: string; onClick: () => void })
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-border-strong px-4 py-3.5 text-[13px] font-semibold text-primary-soft-foreground transition-colors hover:border-primary hover:bg-primary-soft/30"
+      className="flex w-full items-center justify-center gap-1.5 rounded-[18px] border border-dashed border-border-strong px-4 py-3.5 text-[13px] font-semibold text-primary-soft-foreground transition-colors hover:border-primary hover:bg-primary-soft/30"
     >
       <Plus className="size-4" /> {action}
     </button>

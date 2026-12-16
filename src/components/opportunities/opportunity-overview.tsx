@@ -59,9 +59,9 @@ export function OpportunityOverview({ application }: { application: ApplicationD
   return (
     <Card>
       <details className="group">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-5 sm:px-6">
           <div>
-            <p className="text-base font-semibold text-foreground">Informations</p>
+            <p className="text-[17px] font-semibold tracking-[-0.015em] text-foreground">Informations</p>
             <p className="text-sm text-muted-foreground">
               {[application.city?.name, application.country?.name, application.source].filter(Boolean).join(" · ") || "Informations essentielles de la candidature"}
             </p>

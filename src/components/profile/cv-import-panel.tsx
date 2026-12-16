@@ -153,7 +153,7 @@ export function CvButton({
         type="button"
         onClick={cv.openFilePicker}
         disabled={cv.pending}
-        className="btn-ai shadow-none! inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0"
+        className="btn-ai shadow-none! inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap [&_svg]:size-3.5 [&_svg]:shrink-0"
       >
         {cv.readingName ? <Loader2 className="animate-spin" /> : <Icon className="ai-wand" />}
         {cv.readingName ? "Lecture..." : label}

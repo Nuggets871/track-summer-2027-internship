@@ -39,12 +39,13 @@ export function OpportunityFit({
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <div>
-          <CardTitle className="text-base">Compatibilité</CardTitle>
+          <CardTitle>Compatibilité</CardTitle>
           <CardDescription>Match Score & éligibilité, calculés à partir de ton profil.</CardDescription>
         </div>
         <Button
           size="sm"
-          variant={jobAnalysis ? "outline" : "default"}
+          shape="pill"
+          variant={jobAnalysis ? "soft" : "default"}
           disabled={pending}
           onClick={() =>
             startTransition(async () => {

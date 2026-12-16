@@ -7,11 +7,10 @@ import { Button } from "@/components/ui/button";
 import { markApplicationAsSent } from "@/lib/actions/applications";
 
 /**
- * A single dedicated action, at the very bottom of the opportunity page, for
- * the most common status change: once a candidature is ready ("En
- * préparation"), going to "Envoyée" shouldn't require hunting for the small
- * status dropdown up in the header. Hidden entirely once it no longer
- * applies (any other status).
+ * The most common status change, as the solid action of the page's head:
+ * once a candidature is ready ("En préparation"), going to "Envoyée"
+ * shouldn't require opening the status list. Hidden entirely once it no
+ * longer applies (any other status).
  */
 export function OpportunityStatusShortcut({ applicationId, statusKey }: { applicationId: string; statusKey: string }) {
   const [pending, startTransition] = useTransition();
@@ -26,10 +25,8 @@ export function OpportunityStatusShortcut({ applicationId, statusKey }: { applic
   };
 
   return (
-    <div className="flex justify-center border-t border-border pt-6">
-      <Button size="lg" onClick={markAsSent} disabled={pending}>
-        <Send className="size-4" /> Marquer comme envoyée
-      </Button>
-    </div>
+    <Button shape="pill" onClick={markAsSent} disabled={pending}>
+      <Send /> Marquer comme envoyée
+    </Button>
   );
 }

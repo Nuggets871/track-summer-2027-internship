@@ -497,6 +497,10 @@ model Setting {
   // The colour of the tab icon: a palette id from src/lib/theme.ts, or null
   // for the app's own rose. Kept per account so it survives a new browser.
   iconPalette          String?
+  // The look of the whole app: an ambiance id from src/lib/ambiance.ts. The
+  // garden follows the palette and the mode; the three forest ambiances carry
+  // their own colours.
+  ambiance             String    @default("jardin")
   followUpRuleDays     Int       @default(7)
   staleOpportunityDays Int       @default(14)
   deadlineWarningDays  Int       @default(3)

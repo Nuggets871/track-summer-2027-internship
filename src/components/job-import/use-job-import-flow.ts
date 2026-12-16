@@ -52,11 +52,13 @@ export function useJobImportFlow(
   onDismiss?: () => void,
   /** False when the caller moves on by itself in onDone (the welcome journey). */
   openAfterSave = true,
+  /** A link pasted before the flow opened (the home page field). */
+  initialUrl = "",
 ) {
   const router = useRouter();
   const [step, setStep] = useState<FlowStep>(initialMode === "description" ? "paste_fallback" : "idle");
   const [pending, startTransition] = useTransition();
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl);
   const [pastedText, setPastedText] = useState("");
   const [payload, setPayload] = useState<JobAnalysisPayload | null>(null);
   const [fields, setFields] = useState<ReviewFields | null>(null);

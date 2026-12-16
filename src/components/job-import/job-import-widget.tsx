@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { LinkIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogBody } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
@@ -33,13 +34,22 @@ const STEP_TITLES: Record<string, string> = {
 export function JobImportWidget({
   presentation = "dialog",
   initialMode = "link",
+  initialUrl = "",
   onDone,
 }: {
   presentation?: "dialog" | "inline";
   initialMode?: "link" | "description";
+  /** A link pasted on the home page: analysed as soon as the flow opens. */
+  initialUrl?: string;
   onDone?: (applicationId: string) => void;
 }) {
-  const flow = useJobImportFlow(onDone, initialMode, () => onDone?.(""));
+  const flow = useJobImportFlow(onDone, initialMode, () => onDone?.(""), true, initialUrl);
+  const startedWithUrl = useRef(false);
+  useEffect(() => {
+    if (!initialUrl || startedWithUrl.current) return;
+    startedWithUrl.current = true;
+    flow.submitUrl();
+  }, [initialUrl, flow]);
 
   const content = (
     <>

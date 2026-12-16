@@ -3,13 +3,14 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, Sparkles, Save, FileDown, FileType2, Undo2, AlertTriangle, RefreshCw, Wand2, PencilLine, Eye, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, Sparkles, Save, FileDown, FileType2, Undo2, AlertTriangle, RefreshCw, Wand2, PencilLine, Eye, Plus, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { PageHeader } from "@/components/ui/page-header";
 import { generateCvForApplication, refineCv, restorePreviousCv, saveCvContent } from "@/lib/actions/ai-actions";
 import { inspectCvStyle } from "@/lib/cv-style";
 import { countCvWords, emptyCvContent, type CvContent } from "@/lib/cv-content";
@@ -145,43 +146,47 @@ export function CvStudio({
   };
 
   return (
-    <div className="flex w-full flex-col gap-5 pb-16">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <Link href={`/opportunities/${applicationId}`} className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-3.5" /> Retour à la candidature
+    <div className="flex w-full flex-col gap-7 pb-16">
+      <PageHeader
+        above={
+          <Link href={`/opportunities/${applicationId}`} className="inline-flex w-fit max-w-full items-center gap-0.5 text-[13px] text-muted-foreground hover:text-foreground">
+            <ChevronLeft className="size-4 shrink-0" />
+            <span className="truncate">{companyName} · {title}</span>
           </Link>
-          <h1 className="truncate text-xl font-semibold text-foreground">CV adapté</h1>
-          <p className="text-sm text-muted-foreground">
-            {companyName} · {title}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline">{statusLabel}</Badge>
-          {version && <Badge variant="outline">{version}</Badge>}
-          <Button size="sm" variant="outline" onClick={save} disabled={pending}>
-            <Save className="size-3.5" /> Enregistrer
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => download("docx")} disabled={pending || wordCount === 0}>
-            <FileType2 className="size-3.5" /> Word
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => download("pdf")} disabled={pending || wordCount === 0}>
-            <FileDown className="size-3.5" /> PDF
-          </Button>
-        </div>
-      </div>
+        }
+        title="CV adapté"
+        meta={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            <Badge>{statusLabel}</Badge>
+            {version && <Badge variant="primary">{version}</Badge>}
+          </span>
+        }
+        actions={
+          <>
+            <Button shape="pill" onClick={save} disabled={pending}>
+              <Save /> Enregistrer
+            </Button>
+            <Button variant="soft" shape="pill" onClick={() => download("docx")} disabled={pending || wordCount === 0}>
+              <FileType2 /> Word
+            </Button>
+            <Button variant="soft" shape="pill" onClick={() => download("pdf")} disabled={pending || wordCount === 0}>
+              <FileDown /> PDF
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card className="flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div>
-              <CardTitle className="text-base">Ton CV</CardTitle>
+              <CardTitle>Ton CV</CardTitle>
               <CardDescription>
                 {editing ? "Corrige chaque rubrique, puis enregistre." : "Aperçu du document exporté en Word / PDF."}
               </CardDescription>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground">{wordCount} mot{wordCount > 1 ? "s" : ""}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground">{wordCount} mot{wordCount > 1 ? "s" : ""}</span>
               <Button size="sm" variant="ghost" onClick={() => setEditing((e) => !e)}>
                 {editing ? <Eye className="size-3.5" /> : <PencilLine className="size-3.5" />}
                 {editing ? "Aperçu" : "Modifier"}
@@ -190,7 +195,7 @@ export function CvStudio({
           </CardHeader>
           <CardContent className="flex flex-1 flex-col gap-3">
             {wordCount === 0 && !editing && (
-              <div className="rounded-md border border-dashed border-border bg-surface-muted/40 p-6 text-center text-sm text-muted-foreground">
+              <div className="rounded-[18px] bg-surface-muted/50 p-6 text-center text-[14px] text-muted-foreground">
                 Aucun CV pour l&apos;instant. Génère une première version (IA ou profil), puis affine-la ici.
               </div>
             )}
@@ -201,8 +206,8 @@ export function CvStudio({
         <div className="flex flex-col gap-5">
           <Card>
             <CardHeader className="flex-col items-start justify-start gap-1">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="size-4 text-primary" /> Générer
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="size-4 text-display-accent" /> Générer
               </CardTitle>
               <CardDescription>
                 {aiConfigured
@@ -239,8 +244,8 @@ export function CvStudio({
 
           <Card>
             <CardHeader className="flex-col items-start justify-start gap-1">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Wand2 className="size-4 text-primary" /> Itérer avec l&apos;IA
+              <CardTitle className="flex items-center gap-2">
+                <Wand2 className="size-4 text-display-accent" /> Itérer avec l&apos;IA
               </CardTitle>
               <CardDescription>Demande une modification précise, ou pars d&apos;une suggestion.</CardDescription>
             </CardHeader>
@@ -277,7 +282,7 @@ export function CvStudio({
           {warnings.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base">
+                <CardTitle className="flex items-center gap-2">
                   <AlertTriangle className="size-4 text-warning" /> Contrôle qualité
                 </CardTitle>
               </CardHeader>

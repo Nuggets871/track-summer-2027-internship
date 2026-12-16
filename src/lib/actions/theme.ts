@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
 import { withSettingsRowRace } from "@/lib/data/settings";
 import { resolveMode, resolvePalette, type ThemeMode } from "@/lib/theme";
+import { resolveAmbiance } from "@/lib/ambiance";
 
 /**
  * The look of the signed-in account: its palette and its mode.
@@ -39,6 +40,27 @@ export async function saveAccountTheme(next: AccountTheme): Promise<{ ok: boolea
 
   // The layout renders the colour before the page does; the icon route reads
   // the palette on its own request.
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * Saves the ambiance of the signed-in account. Like the palette, the screen
+ * has already changed; the layout reads it back on the next render, which is
+ * also what brings in the trunks and the home scene of a forest ambiance.
+ */
+export async function saveAmbiance(next: string): Promise<{ ok: boolean }> {
+  const { id: userId } = await requireUser();
+  const ambiance = resolveAmbiance(next);
+
+  await withSettingsRowRace(() =>
+    prisma.setting.upsert({
+      where: { userId },
+      update: { ambiance },
+      create: { userId, ambiance },
+    }),
+  );
+
   revalidatePath("/", "layout");
   return { ok: true };
 }

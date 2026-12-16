@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { FileText, Link2, MoreHorizontal, Plus, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -64,5 +65,17 @@ export function QuickAddMenu() {
         </DropdownMenu>
       </div>
     </>
+  );
+}
+
+/** The top bar's "Ajouter": everywhere but the home page, whose paste field
+ * already is the way in. */
+export function HeaderQuickAdd() {
+  const pathname = usePathname();
+  if (pathname === "/") return null;
+  return (
+    <div className="ml-1">
+      <QuickAddMenu />
+    </div>
   );
 }

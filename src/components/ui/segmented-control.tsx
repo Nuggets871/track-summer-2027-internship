@@ -16,9 +16,9 @@ export type SegmentedOption<Value extends string> = {
  * A row of mutually exclusive choices in one rounded track: the list's
  * filters, a view switch, a short either-or.
  *
- * The radii are concentric: the track is rounded-xl with a 4px padding, so
- * the selected segment is rounded-lg and follows its curve instead of
- * showing square corners inside a round frame.
+ * Pills on a soft track, like the sections of the top bar. The track is
+ * rounded enough for one line of pills and still holds a second one when the
+ * row wraps on a phone.
  *
  * Not a client component of its own: a server page can render it with links
  * (options with href), a client one with buttons and onChange.
@@ -48,7 +48,7 @@ export function SegmentedControl<Value extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "max-w-full flex-wrap gap-0.5 rounded-xl border border-border bg-surface-muted/50 p-1",
+        "max-w-full flex-wrap gap-0.5 rounded-[18px] bg-surface-muted/70 p-1",
         fullWidth ? "grid auto-cols-fr grid-flow-col" : "inline-flex w-fit",
         className,
       )}
@@ -67,7 +67,7 @@ export function SegmentedControl<Value extends string>({
           </>
         );
         const style = cn(
-          "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1 text-[13px] font-medium transition-colors",
+          "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors",
           selected
             ? tone === "primary"
               ? "bg-primary text-primary-foreground shadow-sm"

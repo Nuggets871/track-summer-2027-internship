@@ -4,6 +4,7 @@ import { InboxView } from "@/components/inbox/inbox-view";
 import { McpMonitor } from "@/components/inbox/mcp-monitor";
 import { AgentConnections } from "@/components/inbox/agent-connections";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Agent IA" };
 
@@ -28,11 +29,8 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
   const openTab = tab && TABS.includes(tab) ? tab : fallback;
 
   return (
-    <div className="flex w-full flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight">Agent IA</h1>
-        <McpMonitor summary={summary} />
-      </div>
+    <div className="flex w-full flex-col gap-6">
+      <PageHeader title="Agent IA" meta={<McpMonitor summary={summary} />} />
 
       {/* Keyed on the tab so a link to ?tab=… switches it on a client
           navigation too: Radix only reads defaultValue when it mounts. */}
@@ -45,10 +43,10 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
             Connexions <span className="tabular-nums text-subtle-foreground">{connections.length}</span>
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="pistes">
+        <TabsContent value="pistes" className="mt-5">
           <InboxView advertisedLeads={advertisedLeads} spontaneousLeads={spontaneousLeads} />
         </TabsContent>
-        <TabsContent value="connexions">
+        <TabsContent value="connexions" className="mt-5">
           <AgentConnections connections={connections} />
         </TabsContent>
       </Tabs>

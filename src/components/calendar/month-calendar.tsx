@@ -98,7 +98,7 @@ export function MonthCalendar({ events }: { events: CalendarEventDto[] }) {
   // column beside it; both stretch to the page width.
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
-      <section className="rounded-2xl border border-border bg-surface p-3 sm:p-5">
+      <section className="rounded-[22px] border border-border/70 bg-surface p-3 shadow-[var(--panel-shadow)] sm:p-5">
         <header className="flex items-center gap-1.5">
           <Button
             variant="ghost"
@@ -214,7 +214,7 @@ export function MonthCalendar({ events }: { events: CalendarEventDto[] }) {
         </ul>
       </section>
 
-      <aside className="flex h-fit flex-col rounded-2xl border border-border bg-surface lg:sticky lg:top-6">
+      <aside className="flex h-fit flex-col rounded-[22px] border border-border/70 bg-surface shadow-[var(--panel-shadow)] lg:sticky lg:top-6">
         <header className="flex items-center gap-2 border-b border-border px-4 py-3">
           <CalendarDays className="size-4 text-muted-foreground" />
           <div className="min-w-0 flex-1">

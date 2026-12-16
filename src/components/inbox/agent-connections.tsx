@@ -66,7 +66,7 @@ function CopyField({ label, value }: { label: string; value: string }) {
   const { copied, copy } = useCopy();
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-[13px] font-semibold text-foreground">{label}</span>
       <div className="flex items-start gap-2">
         <pre className="min-w-0 flex-1 whitespace-pre-wrap break-all rounded-lg border border-border bg-surface-hover px-3 py-2 font-mono text-[12px] text-foreground">{value}</pre>
         <Hint label={copied ? "Copié" : "Copier"}>
@@ -116,7 +116,7 @@ function ClientTiles({ onPick, disabled }: { onPick: (client: McpClient) => void
             type="button"
             disabled={disabled}
             onClick={() => onPick(client)}
-            className="group flex items-center gap-3 rounded-xl border border-border bg-surface p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md disabled:pointer-events-none disabled:opacity-50"
+            className="group flex items-center gap-3 rounded-[18px] border border-border bg-surface p-3 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md disabled:pointer-events-none disabled:opacity-50"
           >
             <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tint)}>
               <Icon className="size-5" />
@@ -242,7 +242,7 @@ function SetupDialog({ connection, onClose }: { connection: CreatedMcpConnection
               </div>
 
               <div className="flex flex-col gap-1.5">
-                <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Pour commencer, demande-lui</span>
+                <span className="text-[13px] font-semibold text-foreground">Pour commencer, demande-lui</span>
                 {FIRST_REQUESTS.map((request) => (
                   <button
                     key={request}
@@ -282,7 +282,7 @@ function ConnectionRow({
   const { icon: Icon, tint } = CLIENTS[connection.client];
   const live = connection.lastUsedAt !== null;
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+    <li className="flex flex-wrap items-center gap-3 border-t border-border px-5 py-4 first:border-t-0">
       <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tint)}>
         <Icon className="size-5" />
       </span>
@@ -377,10 +377,10 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
 
   if (connections.length === 0) {
     return (
-      <section className="overflow-hidden rounded-2xl border border-border bg-surface">
-        <div className="grid items-center gap-6 bg-gradient-to-br from-primary-soft/70 via-surface to-surface p-6 md:grid-cols-[minmax(0,1fr)_auto] md:p-8">
+      <section className="overflow-hidden rounded-[28px] border border-border/70 bg-surface shadow-[var(--panel-shadow)]">
+        <div className="grid items-center gap-6 bg-hero-ground p-6 md:grid-cols-[minmax(0,1fr)_auto] md:p-8">
           <div className="flex flex-col gap-3">
-            <h2 className="text-xl font-extrabold tracking-tight text-foreground">Branche ton assistant, il cherche pour toi</h2>
+            <h2 className="font-display text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground [font-style:var(--display-style)]">Branche ton assistant, il cherche pour toi</h2>
             <ol className="flex flex-col gap-2 text-[14px] text-muted-foreground">
               {[
                 ["Choisis ton assistant", "ChatGPT, Claude ou un outil de code."],
@@ -388,7 +388,7 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
                 ["Demande-lui des stages", "Il les dépose dans tes pistes, tu tries."],
               ].map(([title, detail], index) => (
                 <li key={title} className="flex items-start gap-3">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-[12px] font-bold text-primary-foreground">{index + 1}</span>
+                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-[12px] font-semibold tabular-nums text-primary-soft-foreground">{index + 1}</span>
                   <span>
                     <span className="font-semibold text-foreground">{title}</span> · {detail}
                   </span>
@@ -410,13 +410,13 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
+      <ul className="overflow-hidden rounded-[22px] border border-border/70 bg-surface shadow-[var(--panel-shadow)]">
         {connections.map((connection) => (
           <ConnectionRow key={connection.id} connection={connection} pending={pending} onRenew={() => renew(connection)} onRevoke={() => revoke(connection)} />
         ))}
       </ul>
-      <Button type="button" variant="secondary" className="self-start" disabled={pending || connections.length >= MAX_CONNECTIONS} onClick={() => setPicking(true)}>
+      <Button type="button" variant="soft" shape="pill" className="self-start" disabled={pending || connections.length >= MAX_CONNECTIONS} onClick={() => setPicking(true)}>
         <Plus /> Ajouter un assistant
       </Button>
 
