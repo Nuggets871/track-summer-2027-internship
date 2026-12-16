@@ -5,12 +5,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword, needsRehash, isLegacyAccount } from "@/lib/auth/password";
-import { generateSecret } from "@/lib/auth/password";
 import { hashSecret } from "@/lib/auth/tokens";
+import { appUrl, issueToken, logUnsentLink, mayShowLinkOnScreen, sendPasswordLink } from "@/lib/auth/emailed-links";
 import { createSession, destroySession, destroyAllSessions, getSessionUser } from "@/lib/auth/session";
 import { consume, clearLimit, clientKey, LIMITS } from "@/lib/auth/rate-limit";
-import { sendVerificationEmail, sendPasswordResetEmail } from "@/lib/email/mailer";
-import { isEmailConfigured } from "@/lib/email/config";
+import { sendVerificationEmail } from "@/lib/email/mailer";
+import { isEmailConfigured, readEmailConfig } from "@/lib/email/config";
 import { landingPathAfterSignIn } from "@/lib/onboarding";
 
 /**
@@ -24,8 +24,9 @@ import { landingPathAfterSignIn } from "@/lib/onboarding";
 export type AuthState = {
   error?: string;
   fieldErrors?: Record<string, string>;
-  /** Set when the app could not send an email: the link is shown on screen
-   * instead, so the flow stays usable before Mailjet is configured. */
+  /** Outside production only: the email could not leave, so the link is
+   * shown on screen to keep the flow testable. Never set in production, where
+   * the emailed link is the proof of owning the address. */
   fallbackLink?: { url: string; label: string };
   notice?: string;
 };
@@ -57,20 +58,6 @@ function fieldErrors(error: z.ZodError): Record<string, string> {
     if (!out[key]) out[key] = issue.message;
   }
   return out;
-}
-
-function appUrl(path: string): string {
-  const base = process.env.APP_URL?.trim() || "http://localhost:3000";
-  return new URL(path, base).toString();
-}
-
-/** Issues a single-use token and returns the secret (not stored in clear). */
-async function issueToken(userId: string, kind: "VERIFY_EMAIL" | "RESET_PASSWORD", ttlMs: number): Promise<string> {
-  const secret = generateSecret();
-  await prisma.authToken.create({
-    data: { tokenHash: hashSecret(secret), userId, kind, expiresAt: new Date(Date.now() + ttlMs) },
-  });
-  return secret;
 }
 
 /** Consumes a token, returning the user id it belongs to, or null. */
@@ -122,9 +109,9 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   const verifySecret = await issueToken(user.id, "VERIFY_EMAIL", 24 * 60 * 60 * 1000);
   const verifyUrl = appUrl(`/verifier-email?token=${verifySecret}`);
   const result = await sendVerificationEmail(email, verifyUrl);
-  if (result.status !== "sent" && !isEmailConfigured()) {
-    // No mail can leave yet: confirm on the spot so the first deploy is not
-    // stuck behind a banner forever.
+  if (result.status !== "sent" && !isEmailConfigured() && !readEmailConfig().isProduction) {
+    // No mail can leave on a development instance: confirm on the spot. In
+    // production an address is only confirmed by its emailed link.
     await prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
   }
 
@@ -213,17 +200,10 @@ export async function requestPasswordReset(_state: AuthState, formData: FormData
 
   if (!user) return { notice };
 
-  const secret = await issueToken(user.id, "RESET_PASSWORD", 60 * 60 * 1000);
-  const url = appUrl(`/nouveau-mot-de-passe?token=${secret}`);
-  const result = await sendPasswordResetEmail(email, url);
-
-  if (result.status !== "sent") {
-    return {
-      notice,
-      fallbackLink: { url, label: "Ouvrir le lien de réinitialisation" },
-    };
-  }
-  return { notice };
+  // The link goes to the mailbox only: in production a failed send leaves the
+  // same answer on screen, never the link.
+  const fallbackLink = await sendPasswordLink(user.id, email, "Ouvrir le lien de réinitialisation");
+  return fallbackLink ? { notice, fallbackLink } : { notice };
 }
 
 export async function resetPassword(_state: AuthState, formData: FormData): Promise<AuthState> {
@@ -259,6 +239,10 @@ export async function resendVerification(): Promise<AuthState> {
   const secret = await issueToken(user.id, "VERIFY_EMAIL", 24 * 60 * 60 * 1000);
   const url = appUrl(`/verifier-email?token=${secret}`);
   const result = await sendVerificationEmail(user.email, url);
-  if (result.status !== "sent") return { fallbackLink: { url, label: "Confirmer mon adresse maintenant" } };
+  if (result.status !== "sent") {
+    if (mayShowLinkOnScreen()) return { fallbackLink: { url, label: "Confirmer mon adresse maintenant" } };
+    logUnsentLink("lien de confirmation", result.status === "failed" ? "échec SMTP" : result.reason);
+    return { error: "L'email n'a pas pu partir. Réessaie un peu plus tard." };
+  }
   return { notice: "Email envoyé." };
 }
