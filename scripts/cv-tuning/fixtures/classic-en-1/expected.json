@@ -1,0 +1,69 @@
+{
+  "firstName": "Samira",
+  "lastName": "Patel",
+  "email": "samira.patel@example.com",
+  "phone": "+12025550103",
+  "location": "Chicago",
+  "headline": "Public health graduate seeking a research coordinator position",
+  "summary": null,
+  "educationLevel": "BACHELOR",
+  "fieldOfStudy": "Public Health",
+  "graduationYear": 2025,
+  "yearsOfExperience": 1,
+  "skills": [
+    "REDCap",
+    "Excel",
+    "SPSS",
+    "Survey design",
+    "Literature review"
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Gujarati",
+      "level": "FLUENT",
+      "detail": null
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Program evaluation intern",
+      "company": "Lakeview Community Health",
+      "startDate": "2024-05",
+      "endDate": "2024-08",
+      "description": "Reviewed survey responses and prepared a concise summary for community program staff."
+    },
+    {
+      "title": "Student research assistant",
+      "company": "Midwest Public Health Center",
+      "startDate": "2023-09",
+      "endDate": "2024-04",
+      "description": "Screened research articles and maintained study tracking records."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Prairie City College",
+      "degree": "Bachelor of Science in Public Health",
+      "startDate": "2021",
+      "endDate": "2025",
+      "description": "Concentration in health promotion and community research."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Food access survey",
+      "description": "Course project analyzing barriers to accessing fresh food in three neighborhoods.",
+      "technologies": [
+        "Excel",
+        "SPSS"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}

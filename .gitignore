@@ -3,7 +3,12 @@
 # dependencies
 /node_modules
 /.pnp
-.pnp.js
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
 # testing
 /coverage
@@ -23,10 +28,11 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.pnpm-debug.log*
 
-# local env files
-.env*.local
-.env
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
 
 # vercel
 .vercel
@@ -34,3 +40,31 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# database
+# SQLite databases of earlier versions: kept out of git like any data.
+/prisma/dev.db
+/prisma/dev.db-journal
+/prisma/test.db*
+
+# user-uploaded documents (local personal files, never commit)
+/uploads/*
+!/uploads/.gitkeep
+
+# personal reference assets (cover letter...): kept on the host / mounted into
+# the container at deploy time, never committed to the public repository
+/local-assets/*
+!/local-assets/.gitkeep
+
+# editor
+.idea
+
+# deployment state (written by deploy.sh on the VPS)
+/.deployed-revision
+
+# agent screenshots and throwaway debugging scripts
+/.openchamber/
+/scripts/.tmp-*
+/scripts/cv-tuning/.dbg*
+# real CVs used to tune the parser: personal data, never committed
+/scripts/cv-tuning/fixtures-private/

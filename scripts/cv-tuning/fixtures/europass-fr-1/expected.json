@@ -1,0 +1,79 @@
+{
+  "firstName": "Lina",
+  "lastName": "Moreau",
+  "email": "lina.moreau@example.com",
+  "phone": null,
+  "location": "Lyon",
+  "headline": "Étudiante en ingénierie logicielle",
+  "summary": "Étudiante en master, intéressée par les applications web accessibles et les outils numériques utiles au quotidien.",
+  "educationLevel": "MASTER",
+  "fieldOfStudy": "Informatique",
+  "graduationYear": 2026,
+  "yearsOfExperience": 0.8,
+  "skills": [
+    "TypeScript",
+    "React",
+    "Node.js",
+    "PostgreSQL",
+    "Git",
+    "Figma",
+    "Tableaux de bord"
+  ],
+  "languages": [
+    {
+      "language": "Français",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Anglais",
+      "level": "ADVANCED",
+      "detail": "C1"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Développeuse web stagiaire",
+      "company": "Atelier Pixel",
+      "startDate": "2025-04",
+      "endDate": "2025-09",
+      "description": "Création de composants React accessibles et ajout de tests d interface. Participation aux revues de code."
+    },
+    {
+      "title": "Assistante de recherche",
+      "company": "Laboratoire des usages numériques",
+      "startDate": "2024-06",
+      "endDate": "2024-08",
+      "description": "Nettoyage de données d enquête et réalisation d un tableau de bord interne avec TypeScript."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Institut fictif des sciences numériques",
+      "degree": "Master Informatique",
+      "startDate": "2024",
+      "endDate": "2026",
+      "description": "Parcours ingénierie logicielle, projets en développement web et bases de données."
+    },
+    {
+      "institution": "Université des Deux-Rivières",
+      "degree": "Licence Informatique",
+      "startDate": "2021",
+      "endDate": "2024",
+      "description": "Fondamentaux de programmation, algorithmique et systèmes."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Planif Campus",
+      "description": "Application de planification de salles pour associations étudiantes.",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "PostgreSQL"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}
