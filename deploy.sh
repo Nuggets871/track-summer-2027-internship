@@ -3,7 +3,7 @@ set -eu
 
 cd "$(dirname "$0")"
 
-DEPLOY_BRANCH="${DEPLOY_BRANCH:-refactor/simplify-product}"
+DEPLOY_BRANCH="${DEPLOY_BRANCH:-main}"
 
 git fetch origin "$DEPLOY_BRANCH"
 remote_revision="$(git rev-parse FETCH_HEAD)"
