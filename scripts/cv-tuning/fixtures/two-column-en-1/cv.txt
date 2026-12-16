@@ -1,0 +1,33 @@
+Jordan Reed
+Computer science graduate seeking a software engineering role
+CONTACT
+Boston
+jordan.reed@example.com
+12025550101
+SKILLS
+Java
+Spring Boot
+TypeScript
+React
+PostgreSQL
+Docker
+LANGUAGES
+English: NATIVE
+Spanish: INTERMEDIATE (B1)
+PROFILE
+Recent graduate interested in dependable web services and developer tooling.
+EXPERIENCE
+Software engineering intern | Northstar Tools | 06/2024 - 09/2024
+Built API validation tests and improved internal documentation for a small product team.
+Peer programming tutor | Harbor State University | 09/2023 - 05/2024
+Helped students debug introductory Java assignments and practice code review.
+EDUCATION
+Bachelor of Science in Computer Science | Harbor State University | 2021 - 2025
+Coursework in algorithms, databases, software design and operating systems.
+PROJECTS
+Study group planner: Web app for coordinating study sessions and sharing course resources.
+Tools: React, TypeScript, PostgreSQL
+SYNTHETIC CV - TEST DATA
+
+-- 1 of 1 --
+

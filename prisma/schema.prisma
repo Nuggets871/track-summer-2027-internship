@@ -1,0 +1,566 @@
+// Internship Search Tracker, Prisma schema (PostgreSQL).
+// Status-like fields stay Strings rather than PostgreSQL enums, validated in
+// the application layer (see src/lib/constants.ts): people can define custom
+// statuses without a migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Geography
+// ---------------------------------------------------------------------------
+
+model Country {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cities       City[]
+  companies    Company[]
+  applications Application[]
+
+  @@index([name])
+}
+
+model City {
+  id        String   @id @default(cuid())
+  name      String
+  countryId String
+  country   Country  @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  lat       Float?
+  lng       Float?
+  createdAt DateTime @default(now())
+
+  applications Application[]
+
+  @@unique([name, countryId])
+}
+
+// ---------------------------------------------------------------------------
+// Companies
+// ---------------------------------------------------------------------------
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  countryId String?
+  country   Country? @relation(fields: [countryId], references: [id])
+  sector    String?
+  isDemo    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications Application[]
+  documents    Document[]
+  coverLetters CoverLetter[]
+  generatedCvs GeneratedCv[]
+
+  @@index([name])
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline / custom statuses
+// ---------------------------------------------------------------------------
+
+model PipelineStage {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  label     String
+  color     String   @default("#6366f1")
+  order     Int      @default(0)
+  isSystem  Boolean  @default(false) // seeded default stage, not deletable from UI
+  kind      String   @default("APPLICATION") // APPLICATION | NETWORKING
+  createdAt DateTime @default(now())
+
+  applications Application[]
+}
+
+// ---------------------------------------------------------------------------
+// Applications (the core tracker)
+// ---------------------------------------------------------------------------
+
+model Application {
+  id        String  @id @default(cuid())
+  title     String // intitulé du stage
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  countryId String?
+  country   Country? @relation(fields: [countryId], references: [id])
+  cityId    String?
+  city      City?    @relation(fields: [cityId], references: [id])
+
+  remotePossible Boolean @default(false)
+  sector         String?
+
+  jobUrl String?
+  source String? // LinkedIn, Site entreprise, Candidature spontanée, Networking, ...
+
+  discoveredAt       DateTime?
+  appliedAt          DateTime?
+  deadline           DateTime?
+  potentialStartDate DateTime?
+  durationMonths     Int?
+
+  salaryAmount   Float?
+  salaryCurrency String? @default("EUR")
+
+  statusId String
+  status   PipelineStage @relation(fields: [statusId], references: [id])
+
+  nextAction        String?
+  nextActionDate    DateTime?
+  followUpCount     Int       @default(0)
+  lastInteractionAt DateTime?
+
+  notes              String?
+  interviewPrepNotes String? // AI-generated "Prepare interview" output, rattaché directement à l'opportunité
+  interviewChecklist String? // JSON array of { id, label, done } — user-managed interview prep checklist
+  applicationType    String   @default("ADVERTISED") // ADVERTISED | SPONTANEOUS
+  outreachChannel    String? // EMAIL | LINKEDIN | WEBSITE | CONTACT | OTHER
+  recipientName      String?
+  recipientValue     String? // email address, profile URL or application URL
+  targetRole         String?
+  companyResearch    String?
+  messageDraft       String?
+  followUpAt         DateTime?
+  aiChatHistory      String? // JSON array of opportunity-scoped chat messages
+  deletedAt          DateTime? // soft delete — hidden everywhere, restorable from the trash
+  isDemo             Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents   Document[]
+  coverLetter CoverLetter?
+  generatedCv GeneratedCv?
+  jobAnalysis JobAnalysis?
+  activities  Activity[]
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([statusId])
+  @@index([deadline])
+  @@index([nextActionDate])
+  @@index([deletedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Activity — automatic, append-only timeline per application
+// ---------------------------------------------------------------------------
+
+model Activity {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  type          String // CREATED | STATUS_CHANGE | APPLIED | FOLLOW_UP | NOTE | DOCUMENT | INTERVIEW_PREP | COVER_LETTER
+  summary       String
+  createdAt     DateTime    @default(now())
+
+  @@index([applicationId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Leads — a lightweight capture inbox for URLs/companies to triage later
+// ---------------------------------------------------------------------------
+
+model Lead {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind         String   @default("ADVERTISED") // ADVERTISED | SPONTANEOUS
+  url          String?
+  company      String?
+  role         String?
+  note         String?
+  country      String?
+  city         String?
+  description  String? // ADVERTISED: job description
+  channel      String? // SPONTANEOUS: EMAIL | LINKEDIN | WEBSITE | CONTACT | OTHER
+  contactName  String? // SPONTANEOUS: person to reach out to
+  contactValue String? // SPONTANEOUS: email address, profile link or form URL
+  source       String? // "ChatGPT", "Manuel", "Recherche", ...
+  status       String   @default("NEW") // NEW | CONVERTED | DISCARDED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([kind])
+  @@index([createdAt])
+}
+
+// Append-only log of MCP tool calls, so the app can show what ChatGPT did
+// (last sync, counts) without exposing it to the caller.
+/// One assistant (ChatGPT, Claude, Cursor...) connected to an account's MCP
+/// endpoint. Its key is shown once, when it is created; only its hash is
+/// kept, so the database never holds a key that works. Revoking deletes it.
+model McpConnection {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  /// The assistant it was made for (chatgpt, claude, code, other): which
+  /// setup steps to show again when the key is renewed.
+  client     String    @default("other")
+  /// SHA-256 of the key, in hex: how a call finds its connection.
+  tokenHash  String    @unique
+  /// The key's last four characters, to tell two connections apart.
+  tokenHint  String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
+model McpActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The connection that made the call, by name at the time ("ChatGPT").
+  /// Null for the instance-wide token of an older setup.
+  connectionName String?
+  tool      String // addInternships | listInternships
+  created   Int      @default(0)
+  skipped   Int      @default(0)
+  rejected  Int      @default(0)
+  listed    Int?
+  detail    String? // JSON: per-offer summary
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Documents
+// ---------------------------------------------------------------------------
+
+model Document {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  category      String // CV | COVER_LETTER | TRANSCRIPT | PORTFOLIO | RECOMMENDATION | VISA | OTHER
+  version       String?
+  filePath      String // relative path under /uploads
+  fileSize      Int?
+  mimeType      String?
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  companyId     String?
+  company       Company?     @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  notes         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([category])
+}
+
+model CoverLetter {
+  id                   String      @id @default(cuid())
+  applicationId        String      @unique
+  application          Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  companyId            String?
+  company              Company?    @relation(fields: [companyId], references: [id])
+  status               String      @default("DRAFT") // DRAFT | TO_REVIEW | READY | SENT
+  version              String      @default("v1")
+  content              String?
+  tone                 String? // PROFESSIONAL | NATURAL | CONCISE | PERSONALIZED
+  language             String? // FR | EN
+  personalizedElements String?
+  documentId           String?
+  notes                String?
+  chatHistory          String? // JSON array of user/assistant refinement messages
+  revisionHistory      String? // JSON array of previous generated versions
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+}
+
+// A CV tailored to one opportunity, generated from the candidate profile and
+// the job posting, then editable and exportable (Word / PDF). Unlike the cover
+// letter's free text, the content is structured JSON (see src/lib/cv-content.ts)
+// so the export can lay out real sections and bullet points instead of a blob.
+model GeneratedCv {
+  id                   String      @id @default(cuid())
+  applicationId        String      @unique
+  application          Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  companyId            String?
+  company              Company?    @relation(fields: [companyId], references: [id])
+  status               String      @default("DRAFT") // DRAFT | TO_REVIEW | READY | SENT
+  version              String      @default("v1")
+  language             String? // FR | EN
+  content              String? // JSON CvContent — structured sections/entries
+  personalizedElements String? // skills matched against the offer, kept for transparency
+  documentId           String?
+  notes                String?
+  chatHistory          String? // JSON array of user/assistant refinement messages
+  revisionHistory      String? // JSON array of previous generated versions
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Accounts
+//
+// One User is one fully isolated space: its own credentials, candidate
+// identity, CV, opportunities, documents, leads, settings and progress.
+// Nothing is shared between two users except the reference tables above
+// (countries, cities, companies), which hold no personal data.
+// ---------------------------------------------------------------------------
+
+model User {
+  id String @id @default(cuid())
+
+  // Credentials. The email is what the person signs in with, and the address
+  // the app writes to (verification, password reset).
+  email        String  @unique
+  passwordHash String
+  name         String @default("")
+  emailVerifiedAt DateTime?
+  /** Account-level administrator. Set by the seed or by hand; the app never
+   * grants it from a request. Only another administrator can change it, and
+   * only from the admin screen (see src/lib/actions/admin.ts). */
+  isAdmin Boolean @default(false)
+  /** Set when an administrator suspends the account: its sessions are
+   * removed at once and sign-in is refused until it is lifted. */
+  suspendedAt DateTime?
+  /** Set when an administrator moves the account to the admin bin. It keeps
+   * its data for 30 days, then is erased for good; signing in revives it. */
+  adminDeletedAt DateTime?
+
+  // Personal
+  firstName String?
+  lastName  String?
+  phone     String?
+  location  String?
+  headline  String?
+  summary   String?
+
+  // Links most job applications ask for directly, kept at hand on the
+  // opportunity page's application section for quick copy.
+  linkedinUrl  String?
+  githubUrl    String?
+  portfolioUrl String?
+
+  // Education
+  educationLevel    String? // e.g. Licence, Bachelor, Master, MBA, PhD
+  fieldOfStudy      String?
+  graduationYear    Int?
+  yearsOfExperience Int     @default(0)
+
+  // Rich candidate history used to ground every AI workflow.
+  experiences      String?
+  educationHistory String? // JSON array of { institution, degree, startDate, endDate, description }
+  projects         String? // JSON array of { name, description, technologies, url, repositoryUrl }
+
+  // Skills & languages
+  skills    String? // JSON array of strings
+  languages String? // JSON array of { language, level }
+
+  // Preferences / logistics
+  workAuthorization String? // free-text personal note, NOT legal advice
+  availabilityNote  String?
+  availabilityStart DateTime?
+  availabilityEnd   DateTime?
+  minDurationWeeks  Int?
+  maxDurationWeeks  Int?
+
+  // CV: the source of truth the AI is grounded on. cvRawText is the extracted
+  // plain text (kept even if the Document is later deleted), so CV improvement,
+  // cover letters and interview prep always have it at hand.
+  cvDocumentId String?
+  cvRawText    String?
+  cvParsedAt   DateTime?
+
+  // Reference cover letter: the candidate's own past letter, used as the
+  // voice and structure anchor when drafting a new one.
+  coverLetterReference           String?
+  coverLetterReferenceDocumentId String?
+
+  // IDs of the derived alerts the user has already seen (bell badge). Alerts
+  // themselves stay computed live; only this read cursor is persisted.
+  readAlertIds String?
+
+  // First-run journey (src/lib/onboarding.ts). Its steps are read from the
+  // data itself (CV, AI key, an offer, a ready application); only these two
+  // moments are stored.
+  /** Set when the first application is ready (letter and CV generated). */
+  onboardingCompletedAt DateTime?
+  /** Set when the user hides the journey without finishing it. */
+  onboardingDismissedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions      Session[]
+  settings      Setting?
+  tokens        AuthToken[]
+  applications  Application[]
+  documents     Document[]
+  leads         Lead[]
+  mcpActivities McpActivity[]
+  mcpConnections McpConnection[]
+  adminActions  AdminAction[] @relation("AdminActionAdmin")
+  adminActionsOn AdminAction[] @relation("AdminActionTarget")
+}
+
+// What an administrator did from the admin screen, and to whom.
+//
+// Kept so the page can show its own history: who was suspended, promoted or
+// moved to the bin, by whom and when. The target's id is kept as a plain
+// string as well, so the log still reads after the account is gone.
+model AdminAction {
+  id              String   @id @default(cuid())
+  adminId         String
+  admin           User     @relation("AdminActionAdmin", fields: [adminId], references: [id], onDelete: Cascade)
+  targetUserId    String?
+  target          User?    @relation("AdminActionTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+  targetEmail     String
+  action          String // SUSPEND | RESUME | PROMOTE | DEMOTE | BIN | RESTORE | RENAME
+  detail          String?
+  createdAt       DateTime @default(now())
+
+  @@index([targetUserId])
+  @@index([createdAt])
+}
+
+// Sign-in sessions. The cookie holds a random opaque token; only its SHA-256
+// hash is stored here, so a database leak cannot be replayed as a login.
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Single-use secrets sent by email: address verification and password reset.
+// Stored hashed for the same reason as session tokens.
+model AuthToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String // VERIFY_EMAIL | RESET_PASSWORD
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// Throttle for sign-in, sign-up and password-reset attempts. Counted per key
+// (an IP or an email) in a rolling window, so an open sign-up form cannot be
+// used to brute-force passwords or flood an inbox.
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Settings, one row per user
+// ---------------------------------------------------------------------------
+
+model Setting {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  searchPeriodStart    DateTime?
+  searchPeriodEnd      DateTime?
+  preferredCountries   String? // JSON array of country names
+  preferredSectors     String? // JSON array
+  preferredCurrencies  String? // JSON array, default ["EUR","USD","GBP"]
+  sourceOptions        String? // JSON array of opportunity sources
+  theme                String    @default("system") // light | dark | system
+  // The colour of the tab icon: a palette id from src/lib/theme.ts, or null
+  // for the app's own rose. Kept per account so it survives a new browser.
+  iconPalette          String?
+  // The look of the whole app: an ambiance id from src/lib/ambiance.ts. The
+  // garden follows the palette and the mode; the three forest ambiances carry
+  // their own colours.
+  ambiance             String    @default("jardin")
+  followUpRuleDays     Int       @default(7)
+  staleOpportunityDays Int       @default(14)
+  deadlineWarningDays  Int       @default(3)
+
+  // The language a new cover letter or CV starts in (FR | EN). Each document
+  // can still be switched when it is created.
+  documentLanguage String @default("FR")
+
+  // AI provider config, per account: each person brings their own key (BYOK).
+  // The key lives in this database (never in source code, never logged). The
+  // provider layer (src/lib/ai) reads these four columns; `DEEPSEEK_API_KEY`
+  // stays supported as an instance-level fallback for a single-user setup.
+  aiProvider String  @default("deepseek")
+  aiApiKey   String?
+  aiModel    String?
+  /** Only for the "custom" provider: a full Chat Completions endpoint. */
+  aiBaseUrl  String?
+  /** Old single-provider column, kept so existing keys are not lost. */
+  deepseekApiKey String?
+
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Job posting import — extraction + match/eligibility analysis
+// ---------------------------------------------------------------------------
+
+model JobAnalysis {
+  id            String      @id @default(cuid())
+  applicationId String      @unique
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  sourceUrl        String?
+  extractionMethod String // STRUCTURED_DATA | HEURISTIC | MANUAL_PASTE
+  rawExtractedText String? // truncated readable text used for extraction, kept for transparency
+
+  responsibilities        String?
+  qualifications          String?
+  requiredSkills          String? // JSON array of strings
+  requiredLanguages       String? // JSON array of strings
+  requiredEducationLevel  String?
+  requiredExperienceYears Int?
+  requiredStartDate       DateTime?
+  requiredEndDate         DateTime?
+  requiredDurationWeeks   Int?
+  contractType            String?
+
+  matchScore     Int? // 0-100
+  matchBreakdown String? // JSON array of { key, label, weight, score, detail }
+  strengths      String? // JSON array of strings
+  watchouts      String? // JSON array of strings
+  missingSkills  String? // JSON array of strings
+  recommendation String?
+
+  eligibilityStatus String? // LIKELY_ELIGIBLE | POSSIBLY_NOT_ELIGIBLE | UNCLEAR
+  eligibilityNotes  String? // JSON array of strings
+
+  analyzedAt               DateTime  @default(now())
+  profileUpdatedAtSnapshot DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

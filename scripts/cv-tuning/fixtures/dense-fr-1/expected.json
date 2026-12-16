@@ -1,0 +1,99 @@
+{
+  "firstName": "Maël",
+  "lastName": "Garnier",
+  "email": "mael.garnier@example.com",
+  "phone": null,
+  "location": "Lille",
+  "headline": "Recherche un stage en cybersécurité défensive",
+  "summary": "Étudiant en informatique, orienté analyse de journaux, durcissement de systèmes et automatisation de contrôles.",
+  "educationLevel": "MASTER",
+  "fieldOfStudy": "Cybersécurité",
+  "graduationYear": 2026,
+  "yearsOfExperience": 1.3,
+  "skills": [
+    "Linux",
+    "Python",
+    "Bash",
+    "Docker",
+    "Git",
+    "Wireshark",
+    "SQL",
+    "Ansible",
+    "Tableaux de bord",
+    "Cybersécurité"
+  ],
+  "languages": [
+    {
+      "language": "Français",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Anglais",
+      "level": "ADVANCED",
+      "detail": "C1"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Assistant sécurité informatique",
+      "company": "Coopérative Nordique",
+      "startDate": "2025-01",
+      "endDate": "2025-08",
+      "description": "Inventaire de configurations, rédaction de scripts de vérification et suivi des alertes avec l équipe systèmes."
+    },
+    {
+      "title": "Technicien support étudiant",
+      "company": "Université du Nord fictive",
+      "startDate": "2024-09",
+      "endDate": "2025-01",
+      "description": "Diagnostic de postes Linux et Windows, documentation des incidents récurrents."
+    },
+    {
+      "title": "Stagiaire informatique",
+      "company": "Médiathèque des Flandres",
+      "startDate": "2023-06",
+      "endDate": "2023-08",
+      "description": "Déploiement de postes, gestion de comptes et mise à jour des consignes de sauvegarde."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Université du Nord fictive",
+      "degree": "Master Cybersécurité",
+      "startDate": "2024",
+      "endDate": "2026",
+      "description": "Sécurité des systèmes, réseaux et réponse aux incidents."
+    },
+    {
+      "institution": "Université du Nord fictive",
+      "degree": "Licence Informatique",
+      "startDate": "2021",
+      "endDate": "2024",
+      "description": "Systèmes, programmation et réseaux."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Audit local",
+      "description": "Scripts de contrôle de configuration pour un parc Linux de laboratoire.",
+      "technologies": [
+        "Python",
+        "Bash",
+        "Ansible"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    },
+    {
+      "name": "Tableau de bord incidents",
+      "description": "Prototype de suivi des incidents étudiants à partir de données anonymisées.",
+      "technologies": [
+        "Python",
+        "SQL"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}

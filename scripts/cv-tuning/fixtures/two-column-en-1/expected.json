@@ -1,0 +1,71 @@
+{
+  "firstName": "Jordan",
+  "lastName": "Reed",
+  "email": "jordan.reed@example.com",
+  "phone": "+12025550101",
+  "location": "Boston",
+  "headline": "Computer science graduate seeking a software engineering role",
+  "summary": "Recent graduate interested in dependable web services and developer tooling.",
+  "educationLevel": "BACHELOR",
+  "fieldOfStudy": "Computer Science",
+  "graduationYear": 2025,
+  "yearsOfExperience": 1.1,
+  "skills": [
+    "Java",
+    "Spring Boot",
+    "TypeScript",
+    "React",
+    "PostgreSQL",
+    "Docker"
+  ],
+  "languages": [
+    {
+      "language": "English",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Spanish",
+      "level": "INTERMEDIATE",
+      "detail": "B1"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Software engineering intern",
+      "company": "Northstar Tools",
+      "startDate": "2024-06",
+      "endDate": "2024-09",
+      "description": "Built API validation tests and improved internal documentation for a small product team."
+    },
+    {
+      "title": "Peer programming tutor",
+      "company": "Harbor State University",
+      "startDate": "2023-09",
+      "endDate": "2024-05",
+      "description": "Helped students debug introductory Java assignments and practice code review."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "Harbor State University",
+      "degree": "Bachelor of Science in Computer Science",
+      "startDate": "2021",
+      "endDate": "2025",
+      "description": "Coursework in algorithms, databases, software design and operating systems."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Study group planner",
+      "description": "Web app for coordinating study sessions and sharing course resources.",
+      "technologies": [
+        "React",
+        "TypeScript",
+        "PostgreSQL"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}

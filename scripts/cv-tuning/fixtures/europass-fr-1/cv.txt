@@ -1,0 +1,38 @@
+Lina Moreau
+Étudiante en ingénierie logicielle
+INFORMATIONS PERSONNELLES
+Ville
+Lyon
+Email
+lina.moreau@example.com
+COMPÉTENCES
+TypeScript
+React
+Node.js
+PostgreSQL
+Git
+Figma
+LANGUES
+Français: NATIVE
+Anglais: ADVANCED (C1)
+PROFIL
+Étudiante en master, intéressée par les applications web accessibles et les outils numériques
+utiles au quotidien.
+EXPÉRIENCE
+Développeuse web stagiaire | Atelier Pixel | 04/2025 - 09/2025
+Création de composants React accessibles et ajout de tests d interface. Participation aux revues de
+code.
+Assistante de recherche | Laboratoire des usages numériques | 06/2024 - 08/2024
+Nettoyage de données d enquête et réalisation d un tableau de bord interne avec TypeScript.
+FORMATION
+Master Informatique | Institut fictif des sciences numériques | 2024 - 2026
+Parcours ingénierie logicielle, projets en développement web et bases de données.
+Licence Informatique | Université des Deux-Rivières | 2021 - 2024
+Fondamentaux de programmation, algorithmique et systèmes.
+PROJETS
+Planif Campus: Application de planification de salles pour associations étudiantes.
+Tools: React, TypeScript, PostgreSQL
+CV FICTIF - DONNEES DE TEST
+
+-- 1 of 1 --
+

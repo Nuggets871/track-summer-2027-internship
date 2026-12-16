@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Connexion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Caveat:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--border-strong:oklch(0.83 0.025 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);--success:oklch(0.61 0.16 150);--success-soft:oklch(0.94 0.05 150);--success-foreground:oklch(0.35 0.1 150);--danger:oklch(0.58 0.19 28);--danger-soft:oklch(0.95 0.04 28);--danger-foreground:oklch(0.42 0.15 28);--accent:oklch(0.78 0.15 70);--accent-soft:oklch(0.96 0.05 80);--accent-foreground:oklch(0.4 0.1 60);--folder:oklch(0.86 0.08 350);--folder-front:oklch(0.9 0.06 350);--folder-edge:oklch(0.78 0.11 350);--ink:oklch(0.45 0.2 330);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t *{box-sizing:border-box}
+.t button,.t a{font-family:inherit;cursor:pointer}
+.t a{text-decoration:none;color:inherit}
+.t .hand{font-family:Caveat,cursive}
+.t .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;border:0;border-radius:14px;padding:0 22px;font-size:15px;font-weight:700;background:var(--primary);color:var(--primary-foreground);box-shadow:0 4px 0 var(--primary-shade);transition:transform .12s,box-shadow .12s}
+.t .btn:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--primary-shade)}
+.t .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--primary-shade)}
+.t .btn.soft{background:var(--surface-muted);color:var(--foreground);box-shadow:0 4px 0 var(--border-strong)}
+.t .link{border:0;background:transparent;padding:0;font-size:14px;font-weight:600;color:var(--primary)}
+.t .quiet{border:0;background:transparent;padding:6px 10px;border-radius:10px;font-size:13px;font-weight:500;color:var(--muted-foreground)}
+.t .quiet:hover{background:var(--surface-muted)}
+.t .field{display:flex;align-items:center;gap:10px;height:50px;border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:0 14px;font-size:14px}
+.t .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .chip.add{background:transparent;border:2px dashed var(--border-strong);color:var(--muted-foreground);padding:4px 10px}
+.t .blank{display:inline-flex;align-items:center;border-bottom:3px solid var(--primary);padding:0 4px 2px;font-weight:700;color:var(--primary-soft-foreground)}
+.t .blank.empty{border-bottom-style:dashed;border-bottom-color:var(--border-strong);color:var(--subtle-foreground);font-weight:500;min-width:110px}
+.t .stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:var(--primary-soft);background-image:radial-gradient(circle at 18% 22%,color-mix(in oklch,var(--primary) 20%,transparent) 0,transparent 42%),radial-gradient(circle at 82% 84%,color-mix(in oklch,var(--accent) 30%,transparent) 0,transparent 40%),radial-gradient(color-mix(in oklch,var(--primary) 16%,transparent) 1.2px,transparent 1.6px);background-size:auto,auto,22px 22px}
+.t .scene{position:relative;width:420px;height:400px;flex-shrink:0}
+.t .folder-back{position:absolute;left:30px;top:102px;width:360px;height:262px;border-radius:22px;background:var(--folder);box-shadow:0 30px 60px -20px color-mix(in oklch,var(--primary) 45%,transparent)}
+.t .tab{position:absolute;z-index:4;top:70px;width:78px;height:44px;border-radius:14px 14px 0 0;display:flex;justify-content:center;gap:5px;padding-top:7px;font-size:12px;font-weight:700;background:var(--folder);color:color-mix(in oklch,var(--foreground) 45%,var(--folder))}
+.t .tab.done{background:var(--primary);color:var(--primary-foreground)}
+.t .tab.current{background:var(--surface);color:var(--primary);box-shadow:0 -3px 0 var(--primary) inset;animation:tabwave 1.8s ease-in-out infinite}
+.t .folder-front{position:absolute;left:22px;top:218px;width:376px;height:160px;border-radius:12px 12px 24px 24px;background:linear-gradient(180deg,var(--folder-front),color-mix(in oklch,var(--folder-front) 80%,var(--folder-edge)));border-top:3px solid var(--folder-edge);display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 20px;z-index:5}
+.t .folder-label{font-size:26px;line-height:1;color:var(--primary-soft-foreground);transform:rotate(-3deg)}
+.t .sheet{position:absolute;width:176px;height:228px;border-radius:10px;background:#fff;box-shadow:0 14px 30px -12px rgb(90 20 60 / .35);padding:18px 16px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.t .line{display:block;height:6px;border-radius:3px;background:var(--border)}
+.t .line.title{height:9px;width:62%;background:var(--border-strong)}
+.t .line.ink{background:color-mix(in oklch,var(--ink) 55%,white);transform-origin:left;animation:write .7s ease-out both}
+.t .bubble{position:absolute;z-index:8;background:#fff;border-radius:18px;padding:10px 14px;font-size:22px;line-height:1.1;color:var(--foreground);box-shadow:0 10px 24px -10px rgb(90 20 60 / .35);white-space:nowrap;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.t .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.t .bob{animation:bob 3s ease-in-out infinite}
+.t .breathe{animation:breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
+.t .hop{animation:hop 1.4s cubic-bezier(.3,1.5,.6,1) infinite;transform-origin:50% 100%}
+.t .tilt{animation:tilt 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.t .zz{position:absolute;font-weight:800;color:var(--primary-soft-foreground);animation:zz 3s ease-in infinite}
+.t .ants{animation:ants 1s linear infinite}
+.t .scan{position:absolute;left:-10px;right:-10px;height:34px;background:linear-gradient(180deg,transparent,color-mix(in oklch,var(--primary) 30%,transparent) 70%,var(--primary) 100%);animation:scan 1.8s ease-in-out infinite alternate}
+.t .caret{display:inline-block;width:2px;height:1em;margin-left:2px;vertical-align:-2px;background:var(--primary);animation:blink 1s steps(1) infinite}
+.t .ring{--p:74;--n:74;position:relative;width:124px;height:124px;border-radius:50%;background:conic-gradient(var(--success) calc(var(--p) * 1%),color-mix(in oklch,var(--success) 14%,white) 0);display:flex;align-items:center;justify-content:center;animation:fill 1.2s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 18px 40px -16px color-mix(in oklch,var(--success) 70%,transparent)}
+.t .ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+.t .ring b{position:relative;font-size:32px;font-weight:800;letter-spacing:-0.03em;counter-reset:score var(--n)}
+.t .ring b::after{content:counter(score) "%"}
+.t .confetti{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 3.2s linear infinite}
+.t .plane{position:absolute;animation:fly 4.5s ease-in-out infinite}
+.t .stagger > *{animation:rise .55s cubic-bezier(.3,1.4,.5,1) both}
+.t .stagger > *:nth-child(2){animation-delay:.08s}.t .stagger > *:nth-child(3){animation-delay:.16s}.t .stagger > *:nth-child(4){animation-delay:.24s}.t .stagger > *:nth-child(5){animation-delay:.32s}.t .stagger > *:nth-child(6){animation-delay:.4s}
+.t .shake{animation:shake .5s ease-in-out both}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+@property --n{syntax:'<integer>';inherits:false;initial-value:0}
+@keyframes fill{from{--p:0;--n:0}}
+@keyframes tabwave{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes write{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(-1deg)}}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.08,.9)}40%{transform:translateY(-22px) scale(.95,1.06)}65%{transform:translateY(0) scale(1.05,.94)}}
+@keyframes tilt{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(-14deg)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(26px,-60px) scale(1.2)}}
+@keyframes ants{to{stroke-dashoffset:-20}}
+@keyframes scan{from{top:-30px}to{top:200px}}
+@keyframes blink{50%{opacity:0}}
+@keyframes fall{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(760px) rotate(540deg)}}
+@keyframes fly{0%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(60px,-40px) rotate(4deg)}100%{transform:translate(0,0) rotate(-8deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.t *,.t *::before,.t *::after{animation:none!important}}
+
+.t .panel-in{animation:rise .5s cubic-bezier(.3,1.3,.5,1) both}
+.t .form{display:flex;flex-direction:column;gap:16px}
+.t .label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--muted-foreground)}
+.t .input{width:100%;height:50px;border:2px solid var(--border);border-radius:14px;background:var(--surface);padding:0 14px;font-family:inherit;font-size:15px;color:var(--foreground);outline:none;transition:border-color .15s,box-shadow .15s}
+.t .input::placeholder{color:var(--subtle-foreground)}
+.t .input:focus{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in oklch,var(--primary) 18%,transparent)}
+.t .input.bad{border-color:var(--danger)}
+.t .see{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:13px;font-weight:600;color:var(--muted-foreground)}
+.t .switch{margin:4px 0 0;text-align:center;font-size:14px;color:var(--muted-foreground)}
+.t .switch a{font-weight:700;color:var(--primary)}
+.t .error{margin:6px 0 0;font-size:13px;font-weight:500;color:var(--danger-foreground)}
+</style>
+</helmet>
+<div class="t" style="position: relative; display: grid; grid-template-columns: {{columns}}; grid-template-rows: {{rows}}; width: 100%; min-height: 100vh">
+<div class="stage" style="min-height: {{stageHeight}}"><span style="position: absolute; left: {{gutter}}; top: 20px; z-index: 9; display: flex; align-items: center; gap: 8px"><span style="display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 11px; background: var(--primary); color: var(--primary-foreground)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/></svg></span><span style="font-size: 15px; font-weight: 700; letter-spacing: -0.01em">Stage Copilot</span></span><div class="scene" style="transform: scale({{sceneScale}}); margin-top: {{sceneOffset}}"><div class="folder-back"></div><span class="tab done" style="left: 44px">✓ CV</span><span class="tab done" style="left: 128px">✓ IA</span><span class="tab done" style="left: 212px">✓ Offre</span><span class="tab " style="left: 296px">4 Lettre</span><div class="sheet " style="left: 70px; top: 110px; z-index: 3; transform: rotate(-6deg); "><span class="line title"></span><span class="line" style="width: 40%"></span><span class="line" style="margin-top: 10px; width: 92%"></span><span class="line" style="width: 84%"></span><span class="line" style="width: 88%"></span><span class="line" style="margin-top: 10px; width: 70%"></span><span class="line" style="width: 90%"></span><span class="line" style="width: 76%"></span></div><div class="sheet " style="left: 150px; top: 100px; z-index: 3; transform: rotate(4deg); "><span class="line title"></span><span class="line" style="width: 40%"></span><span class="line" style="margin-top: 10px; width: 92%"></span><span class="line" style="width: 84%"></span><span class="line" style="width: 88%"></span><span class="line" style="margin-top: 10px; width: 70%"></span><span class="line" style="width: 90%"></span><span class="line" style="width: 76%"></span></div><sc-if value="{{wave}}" hint-placeholder-val="{{ true }}"><div class="hop" style="position: absolute; left: 236px; top: 84px; z-index: 6"><svg viewBox="-10 -14 140 150" width="130" height="139" aria-hidden="true" style="overflow: visible">
+<ellipse cx="60" cy="128" rx="36" ry="6" fill="rgb(80 20 50 / .14)"/>
+<path d="M62 14c-10 4-14 14-10 22 8-10 22-12 32-10-6-8-14-14-22-12z" fill="var(--accent)"/>
+<path d="M60 18C72 38 104 52 104 84c0 26-19 42-44 42S16 110 16 84c0-32 32-46 44-66z" fill="var(--primary)"/>
+<ellipse cx="60" cy="100" rx="26" ry="18" fill="#fff" opacity=".22"/>
+<ellipse cx="40" cy="60" rx="6" ry="11" transform="rotate(28 40 60)" fill="#fff" opacity=".4"/>
+<ellipse cx="34" cy="90" rx="7" ry="4" fill="oklch(0.8 0.12 20)" opacity=".7"/><ellipse cx="86" cy="90" rx="7" ry="4" fill="oklch(0.8 0.12 20)" opacity=".7"/>
+<circle cx="46" cy="76" r="6.5" fill="var(--foreground)"/><circle cx="74" cy="76" r="6.5" fill="var(--foreground)"/><circle cx="48.5" cy="73.5" r="2.2" fill="#fff"/><circle cx="76.5" cy="73.5" r="2.2" fill="#fff"/><path d="M52 91q8 9 16 0" fill="var(--foreground)"/><path d="M100 82q16-8 16-28" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round"/><path d="M20 84q-12 6-14 18" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round"/></svg></div><span class="bubble hand" style="left: 210px; top: 10px">Re-salut !</span></sc-if><sc-if value="{{hide}}" hint-placeholder-val="{{ false }}"><div class="breathe" style="position: absolute; left: 236px; top: 84px; z-index: 6"><svg viewBox="-10 -14 140 150" width="130" height="139" aria-hidden="true" style="overflow: visible">
+<ellipse cx="60" cy="128" rx="36" ry="6" fill="rgb(80 20 50 / .14)"/>
+<path d="M62 14c-10 4-14 14-10 22 8-10 22-12 32-10-6-8-14-14-22-12z" fill="var(--accent)"/>
+<path d="M60 18C72 38 104 52 104 84c0 26-19 42-44 42S16 110 16 84c0-32 32-46 44-66z" fill="var(--primary)"/>
+<ellipse cx="60" cy="100" rx="26" ry="18" fill="#fff" opacity=".22"/>
+<ellipse cx="40" cy="60" rx="6" ry="11" transform="rotate(28 40 60)" fill="#fff" opacity=".4"/>
+<ellipse cx="34" cy="90" rx="7" ry="4" fill="oklch(0.8 0.12 20)" opacity=".7"/><ellipse cx="86" cy="90" rx="7" ry="4" fill="oklch(0.8 0.12 20)" opacity=".7"/>
+<path d="M54 96q6 5 12 0" fill="none" stroke="var(--foreground)" stroke-width="3" stroke-linecap="round"/><path d="M20 98C22 80 34 72 56 76" fill="none" stroke="var(--primary-shade)" stroke-width="11" stroke-linecap="round"/><path d="M100 98C98 80 86 72 64 76" fill="none" stroke="var(--primary-shade)" stroke-width="11" stroke-linecap="round"/></svg></div><span class="bubble hand" style="left: 210px; top: 10px">je regarde pas !</span></sc-if><sc-if value="{{puzzled}}" hint-placeholder-val="{{ false }}"><div class="tilt" style="position: absolute; left: 236px; top: 84px; z-index: 6"><svg viewBox="-10 -14 140 150" width="130" height="139" aria-hidden="true" style="overflow: visible">
+<ellipse cx="60" cy="128" rx="36" ry="6" fill="rgb(80 20 50 / .14)"/>
+<path d="M62 14c-10 4-14 14-10 22 8-10 22-12 32-10-6-8-14-14-22-12z" fill="var(--accent)"/>
+<path d="M60 18C72 38 104 52 104 84c0 26-19 42-44 42S16 110 16 84c0-32 32-46 44-66z" fill="var(--primary)"/>
+<ellipse cx="60" cy="100" rx="26" ry="18" fill="#fff" opacity=".22"/>
+<ellipse cx="40" cy="60" rx="6" ry="11" transform="rotate(28 40 60)" fill="#fff" opacity=".4"/>
+<ellipse cx="34" cy="90" rx="7" ry="4" fill="oklch(0.8 0.12 20)" opacity=".7"/><ellipse cx="86" cy="90" rx="7" ry="4" fill="oklch(0.8 0.12 20)" opacity=".7"/>
+<circle cx="46" cy="77" r="6" fill="var(--foreground)"/><circle cx="74" cy="78" r="4.5" fill="var(--foreground)"/><path d="M66 64l14-4" stroke="var(--foreground)" stroke-width="3" stroke-linecap="round"/><path d="M52 95q4-4 8 0t8 0" fill="none" stroke="var(--foreground)" stroke-width="3" stroke-linecap="round"/><path d="M100 84q10 0 6-16" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round"/></svg></div><span class="bubble hand" style="left: 250px; top: 16px">hmm… ?</span></sc-if>
+<div class="folder-front"><span class="hand folder-label">Ton dossier</span><span class="hand" style="font-size: 18px; color: color-mix(in oklch, var(--primary-soft-foreground) 70%, transparent)">stage 2027</span></div></div></div>
+<section style="display: flex; flex-direction: column; justify-content: center; padding: {{panelPadding}}"><div class="panel-in" style="width: 100%; max-width: 420px"><h1 style="margin: 0 0 32px; font-size: {{h1Size}}; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02">Content de<br>te revoir.</h1>
+<form class="form {{formClass}}" onSubmit="{{submit}}">
+<sc-if value="{{failed}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; border-radius: 14px; background: var(--danger-soft); padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--danger-foreground)">Adresse ou mot de passe incorrect.</p></sc-if>
+<div><label class="label" for="email">Adresse email</label><input class="input" id="email" type="email" placeholder="toi@exemple.com" value="{{email}}"></div>
+<div><label class="label" for="password">Mot de passe <a href="Comptes.dc.html" style="font-weight: 700; color: var(--primary)">Oublié ?</a></label><div style="position: relative"><input class="input {{passwordClass}}" id="password" type="password" value="{{password}}" onFocus="{{coverEyes}}" onBlur="{{openEyes}}" style="padding-right: 80px"><button type="button" class="see"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -3px; margin-right: 4px"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Voir</button></div></div>
+<button type="submit" class="btn" style="margin-top: 8px; width: 100%; height: 52px; font-size: 16px">Se connecter</button>
+<p class="switch">Pas encore de compte ? <a href="Inscription.dc.html">Créer un compte</a></p>
+</form></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant": {"editor": "enum", "options": ["vide", "erreur"], "default": "vide"}, "mobile": {"editor": "boolean", "default": false}, "$preview": {"width": 1440, "height": 900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'vide';
+    const mobile = this.props.mobile ?? false;
+    const failed = variant === 'erreur';
+    const hiding = !!(this.state && this.state.hiding);
+    return {
+      failed, email: failed ? 'claire.dupont@example.com' : '', password: failed ? 'motdepasse' : '',
+      passwordClass: failed ? 'bad' : '', formClass: failed ? 'shake' : '',
+      wave: !hiding && !failed, hide: hiding, puzzled: !hiding && failed,
+      coverEyes: () => this.setState({ hiding: true }),
+      openEyes: () => this.setState({ hiding: false }),
+      submit: (event) => event.preventDefault(),
+      columns: mobile ? '1fr' : 'minmax(0, 1.1fr) minmax(0, 1fr)',
+      rows: mobile ? '340px auto' : 'auto',
+      stageHeight: mobile ? '340px' : '100vh',
+      sceneScale: mobile ? '0.6' : '1.18',
+      sceneOffset: mobile ? '110px' : '40px',
+      gutter: mobile ? '16px' : '28px',
+      panelPadding: mobile ? '32px 20px 48px' : '72px 64px',
+      h1Size: mobile ? '32px' : '46px',
+    };
+  }
+}
+</script>
+</body>
+</html>

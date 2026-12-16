@@ -1,0 +1,662 @@
+<title>Maquette Stage Copilot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.4"></script>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+<!--
+  Maquette statique de Stage Copilot.
+
+  Mode d'emploi pour qui ajoute un écran (voir docs/maquette-brief.md) :
+  1. Les classes Tailwind du code de l'app (src/...) se recopient telles
+     quelles : les tokens de couleur sont déclarés dans le bloc @theme
+     ci-dessous, sous les mêmes noms que dans src/app/globals.css.
+  2. Les icônes : <i data-lucide="nom-en-kebab"></i>, le même nom que
+     l'import lucide-react (ChevronRight -> chevron-right).
+  3. Un écran = une entrée dans SCREENS (script en bas de page) : son hash,
+     son libellé, son lot et sa fonction render() qui rend du HTML. Les
+     données fictives sont dans DATA, à compléter plutôt qu'à dupliquer.
+  4. Un écran pas encore fait affiche une page d'attente avec ses fichiers
+     sources : la remplacer par le vrai rendu.
+  La palette passe par data-palette (et non data-theme, que l'hôte des
+  artefacts utilise pour le mode clair ou sombre).
+-->
+
+<style type="text/tailwindcss">
+/* Same tokens as src/app/globals.css: a palette is five numbers, everything else derives from them. */
+:root, :root[data-palette="rose"] { --hue: 350; --tone-l: 0.63; --tone-c: 0.21; --tone-hover: 0.58; --tone-shade: 0.5; }
+:root[data-palette="violet"] { --hue: 295; --tone-l: 0.58; --tone-c: 0.22; --tone-hover: 0.53; --tone-shade: 0.45; }
+:root[data-palette="indigo"] { --hue: 265; --tone-l: 0.55; --tone-c: 0.18; --tone-hover: 0.5; --tone-shade: 0.42; }
+:root[data-palette="ocean"] { --hue: 235; --tone-l: 0.58; --tone-c: 0.15; --tone-hover: 0.53; --tone-shade: 0.45; }
+:root[data-palette="sauge"] { --hue: 165; --tone-l: 0.56; --tone-c: 0.13; --tone-hover: 0.51; --tone-shade: 0.43; }
+:root[data-palette="foret"] { --hue: 145; --tone-l: 0.54; --tone-c: 0.16; --tone-hover: 0.49; --tone-shade: 0.41; }
+:root[data-palette="ambre"] { --hue: 60; --tone-l: 0.6; --tone-c: 0.14; --tone-hover: 0.54; --tone-shade: 0.45; }
+:root[data-palette="corail"] { --hue: 30; --tone-l: 0.62; --tone-c: 0.19; --tone-hover: 0.57; --tone-shade: 0.49; }
+
+:root {
+  --radius: 1rem;
+  --primary: oklch(var(--tone-l) var(--tone-c) var(--hue));
+  --primary-hover: oklch(var(--tone-hover) var(--tone-c) var(--hue));
+  --primary-shade: oklch(var(--tone-shade) var(--tone-c) var(--hue));
+  --ring: oklch(var(--tone-l) var(--tone-c) var(--hue) / 0.45);
+  --background: oklch(0.99 0.008 var(--hue));
+  --foreground: oklch(0.27 0.03 var(--hue));
+  --surface: oklch(1 0 0);
+  --surface-hover: oklch(0.975 0.012 var(--hue));
+  --surface-muted: oklch(0.955 0.018 var(--hue));
+  --border: oklch(0.91 0.018 var(--hue));
+  --border-strong: oklch(0.83 0.025 var(--hue));
+  --muted-foreground: oklch(0.52 0.025 var(--hue));
+  --subtle-foreground: oklch(0.64 0.02 var(--hue));
+  --primary-foreground: oklch(from var(--primary) clamp(0, (0.62 - l) * 1000, 1) 0.008 h);
+  --primary-soft: oklch(0.95 0.035 var(--hue));
+  --primary-soft-foreground: oklch(from var(--primary) 0.4 0.15 h);
+  --accent: oklch(0.78 0.15 70);
+  --accent-soft: oklch(0.96 0.05 80);
+  --accent-foreground: oklch(0.4 0.1 60);
+  --success-hue: 150;
+  --success: oklch(0.61 0.16 var(--success-hue));
+  --success-soft: oklch(0.94 0.05 var(--success-hue));
+  --success-foreground: oklch(0.35 0.1 var(--success-hue));
+  --warning: oklch(0.78 0.15 70);
+  --warning-soft: oklch(0.96 0.05 80);
+  --warning-foreground: oklch(0.42 0.1 60);
+  --danger: oklch(0.58 0.19 28);
+  --danger-soft: oklch(0.95 0.04 28);
+  --danger-foreground: oklch(0.42 0.15 28);
+  --info: oklch(0.6 0.13 240);
+  --info-soft: oklch(0.95 0.03 240);
+  --info-foreground: oklch(0.38 0.1 240);
+  --sidebar: oklch(0.975 0.012 var(--hue));
+  --sidebar-foreground: oklch(0.37 0.03 var(--hue));
+  --sidebar-border: oklch(0.915 0.018 var(--hue));
+  --sidebar-active: oklch(0.94 0.04 var(--hue));
+  --button-edge: 0.25rem;
+}
+:root[data-palette="sauge"], :root[data-palette="foret"] { --success-hue: 195; }
+
+.dark {
+  --primary: oklch(calc(var(--tone-l) + 0.09) calc(var(--tone-c) * 0.95) var(--hue));
+  --primary-hover: oklch(calc(var(--tone-l) + 0.14) var(--tone-c) var(--hue));
+  --primary-shade: oklch(calc(var(--tone-l) - 0.11) var(--tone-c) var(--hue));
+  --ring: oklch(var(--tone-l) var(--tone-c) var(--hue) / 0.5);
+  --background: oklch(0.19 0.015 var(--hue));
+  --foreground: oklch(0.94 0.01 var(--hue));
+  --surface: oklch(0.23 0.018 var(--hue));
+  --surface-hover: oklch(0.27 0.02 var(--hue));
+  --surface-muted: oklch(0.26 0.019 var(--hue));
+  --border: oklch(0.33 0.022 var(--hue));
+  --border-strong: oklch(0.42 0.025 var(--hue));
+  --muted-foreground: oklch(0.72 0.02 var(--hue));
+  --subtle-foreground: oklch(0.6 0.02 var(--hue));
+  --primary-foreground: oklch(0.18 0.03 var(--hue));
+  --primary-soft: oklch(0.31 0.07 var(--hue));
+  --primary-soft-foreground: oklch(0.88 0.09 var(--hue));
+  --accent: oklch(0.8 0.14 75);
+  --accent-soft: oklch(0.32 0.06 70);
+  --accent-foreground: oklch(0.9 0.1 80);
+  --success: oklch(0.72 0.15 var(--success-hue));
+  --success-soft: oklch(0.3 0.06 var(--success-hue));
+  --success-foreground: oklch(0.86 0.1 var(--success-hue));
+  --warning: oklch(0.8 0.14 75);
+  --warning-soft: oklch(0.32 0.06 70);
+  --warning-foreground: oklch(0.9 0.1 80);
+  --danger: oklch(0.68 0.18 28);
+  --danger-soft: oklch(0.32 0.07 28);
+  --danger-foreground: oklch(0.88 0.1 28);
+  --info: oklch(0.7 0.12 240);
+  --info-soft: oklch(0.3 0.05 240);
+  --info-foreground: oklch(0.86 0.08 240);
+  --sidebar: oklch(0.17 0.015 var(--hue));
+  --sidebar-foreground: oklch(0.8 0.015 var(--hue));
+  --sidebar-border: oklch(0.29 0.02 var(--hue));
+  --sidebar-active: oklch(0.31 0.07 var(--hue));
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-shade: var(--primary-shade);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-foreground: var(--info-foreground);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-active: var(--sidebar-active);
+  --radius-sm: calc(var(--radius) - 0.5rem);
+  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  a[href], button:not(:disabled), select:not(:disabled), summary, label[for] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  [data-lucide] { display: inline-block; }
+}
+
+/* The press: a solid action sits on a darker edge and moves down when clicked. */
+.btn-press, .btn-default { box-shadow: 0 var(--button-edge) 0 0 var(--color-primary-shade); transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease; }
+.btn-press:active:not(:disabled), .btn-default:active:not(:disabled) { transform: translateY(var(--button-edge)); box-shadow: none; }
+
+/* Same primitives as src/components/ui: one class each, so screens stay short. */
+.btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-colors h-10 px-4; }
+.btn svg { @apply size-4 shrink-0; }
+.btn-sm { @apply h-8 rounded-lg px-3 text-[13px]; }
+.btn-sm svg { @apply size-3.5; }
+.btn-icon { @apply size-10 px-0; }
+.btn-icon svg { @apply size-[18px]; }
+.btn-default { @apply bg-primary text-primary-foreground hover:bg-primary-hover; }
+.btn-secondary { @apply border border-border-strong bg-surface text-foreground hover:bg-surface-hover; }
+.btn-outline { @apply border border-border bg-transparent text-foreground hover:bg-surface-hover; }
+.btn-ghost { @apply text-foreground hover:bg-surface-hover; }
+.input { @apply flex h-9 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/80 hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-ring; }
+.badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium border bg-surface-muted text-foreground border-border; }
+.section-link { @apply flex shrink-0 items-center gap-0.5 rounded-lg px-2 py-1 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground; }
+.section-link svg { @apply size-3.5; }
+</style>
+
+<div id="app" class="flex h-dvh overflow-hidden bg-background text-foreground">
+  <!-- Sidebar: src/components/layout/sidebar.tsx -->
+  <aside class="hidden h-dvh w-[252px] shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+    <div class="flex h-16 items-center gap-2.5 px-4">
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"><i data-lucide="compass" class="size-[18px]"></i></span>
+      <span class="truncate text-[15px] font-bold tracking-tight">Stage Copilot</span>
+    </div>
+    <nav class="flex-1 overflow-y-auto px-3"><ul class="flex flex-col gap-1" data-nav="main"></ul></nav>
+    <div class="flex flex-col gap-1 border-t border-sidebar-border p-3 pb-2">
+      <ul class="flex flex-col gap-1" data-nav="bottom"></ul>
+      <div class="mt-1" data-slot="user-menu"></div>
+    </div>
+  </aside>
+
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Top bar: src/components/layout/topbar.tsx -->
+    <header class="shrink-0 border-b border-border bg-background/80 backdrop-blur">
+      <div class="flex h-16 w-full items-center gap-2 px-3 md:gap-3 md:px-8">
+        <button type="button" class="btn btn-ghost btn-icon md:hidden" aria-label="Menu" id="mobile-menu-button"><i data-lucide="menu"></i></button>
+        <div class="flex min-w-0 flex-1 items-center md:max-w-md">
+          <button type="button" class="hidden h-9 w-full items-center gap-2 rounded-xl border border-border bg-surface px-3 text-sm text-subtle-foreground transition-colors hover:border-border-strong md:flex">
+            <i data-lucide="search" class="size-4"></i><span class="flex-1 text-left">Rechercher...</span>
+            <kbd class="rounded border border-border bg-surface-muted px-1.5 text-[11px] font-medium text-muted-foreground">⌘</kbd><kbd class="rounded border border-border bg-surface-muted px-1.5 text-[11px] font-medium text-muted-foreground">K</kbd>
+          </button>
+          <button type="button" class="btn btn-ghost btn-icon md:hidden" aria-label="Rechercher"><i data-lucide="search"></i></button>
+        </div>
+        <div class="ml-auto flex shrink-0 items-center gap-0.5 md:gap-1">
+          <button type="button" class="btn btn-ghost btn-icon relative" aria-label="Alertes"><i data-lucide="bell"></i><span class="absolute right-2 top-2 size-2 rounded-full bg-danger"></span></button>
+          <div class="relative">
+            <button type="button" class="btn btn-ghost btn-icon" aria-label="Changer de thème" id="theme-button"><i data-lucide="monitor" id="theme-button-icon"></i></button>
+            <div id="theme-popover" hidden class="absolute right-0 top-12 z-40 w-[272px] rounded-2xl border border-border bg-surface p-3 shadow-xl"></div>
+          </div>
+          <div class="hidden items-center md:flex">
+            <button type="button" class="btn btn-sm btn-default rounded-r-none"><i data-lucide="plus"></i> Ajouter</button>
+            <button type="button" class="btn btn-sm btn-default rounded-l-none border-l border-primary-foreground/20 px-2" aria-label="Autres façons d'ajouter"><i data-lucide="ellipsis"></i></button>
+          </div>
+          <button type="button" class="btn btn-sm btn-default md:hidden"><i data-lucide="plus"></i> Ajouter</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto">
+      <div class="w-full px-5 py-8 md:px-8" id="screen"></div>
+    </main>
+  </div>
+
+  <!-- Mobile drawer: src/components/layout/mobile-nav.tsx -->
+  <div id="mobile-drawer" hidden class="fixed inset-0 z-50 md:hidden">
+    <div class="absolute inset-0 bg-black/40" data-close-drawer></div>
+    <div class="absolute inset-y-0 left-0 flex w-[280px] flex-col gap-2 bg-sidebar p-3">
+      <div class="flex h-12 items-center gap-2.5 px-1">
+        <span class="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground"><i data-lucide="compass" class="size-[18px]"></i></span>
+        <span class="text-[15px] font-bold tracking-tight">Stage Copilot</span>
+      </div>
+      <ul class="flex flex-col gap-1" data-nav="drawer"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  // ---------------------------------------------------------------- data
+  // Fictional account. Extend DATA rather than inventing per-screen data.
+  const STATUSES = {
+    SAVED: { label: "Sauvegardée", color: "#94a3b8" },
+    PREPARING: { label: "En préparation", color: "#818cf8" },
+    APPLIED: { label: "Envoyée", color: "#38bdf8" },
+    INTERVIEW: { label: "Entretien", color: "#4ade80" },
+    OFFER: { label: "Offre", color: "#22c55e" },
+    REJECTED: { label: "Refusée", color: "#f87171" },
+    ARCHIVED: { label: "Archivée", color: "#71717a" },
+  };
+
+  const DATA = {
+    user: { firstName: "Claire", name: "Claire Dupont", email: "claire.dupont@example.com", isAdmin: true },
+    progress: {
+      streak: 6, doneToday: true, weeklyDone: 3, weeklyGoal: 5,
+      xp: 412, level: 4, levelName: "Régulier", nextXp: 700,
+      week: ["L", "M", "M", "J", "V", "S", "D"].map((day, index) => ({ day, active: index < 5 && index !== 1, isToday: index === 4 })),
+      earned: { name: "Cinq sur le feu", description: "Envoyer cinq candidatures." },
+      next: { name: "Une semaine", description: "Sept jours d'affilée." },
+      badgesEarned: 5,
+    },
+    profileSteps: { profile: true, cv: true, letter: false },
+    applications: [
+      { id: 1, company: "Helio Énergie", title: "Stage data analyst, transition énergétique", city: "Lyon", country: "France", match: 86, status: "INTERVIEW", deadline: "2026-12-09", next: "Préparer l'entretien technique", cv: true, letter: true, updated: 1 },
+      { id: 2, company: "Atelier Nova", title: "Stage UX research", city: "Paris", country: "France", match: 78, status: "APPLIED", deadline: "2026-12-12", next: "Relancer la RH", cv: true, letter: true, updated: 2 },
+      { id: 3, company: "Banque Lumen", title: "Stage analyste risques", city: "Luxembourg", country: "Luxembourg", match: 64, status: "PREPARING", deadline: "2026-12-06", next: "Finir la lettre", cv: true, letter: false, updated: 0 },
+      { id: 4, company: "Orbital Labs", title: "Internship, machine learning", city: "Berlin", country: "Allemagne", match: 91, status: "APPLIED", deadline: "2026-12-20", next: "Attendre la réponse", cv: true, letter: true, updated: 3 },
+      { id: 5, company: "Verdure Bio", title: "Stage chef de projet RSE", city: "Nantes", country: "France", match: 72, status: "SAVED", deadline: "2026-12-30", next: "Analyser l'offre", cv: false, letter: false, updated: 4 },
+      { id: 6, company: "Datacraft", title: "Stage data engineer", city: "Toulouse", country: "France", match: 81, status: "OFFER", deadline: null, next: "Répondre avant lundi", cv: true, letter: true, updated: 5 },
+      { id: 7, company: "Studio Pixelle", title: "Stage product designer", city: "Bordeaux", country: "France", match: 58, status: "REJECTED", deadline: null, next: "", cv: true, letter: true, updated: 9 },
+      { id: 8, company: "Mobilis Transport", title: "Stage optimisation des flux", city: "Lille", country: "France", match: 69, status: "APPLIED", deadline: "2026-12-04", next: "Relance prévue aujourd'hui", cv: true, letter: true, updated: 6 },
+      { id: 9, company: "Clinique des Tilleuls", title: "Stage analyste données de santé", city: "Rennes", country: "France", match: null, status: "SAVED", deadline: "2027-01-08", next: "", cv: false, letter: false, updated: 7 },
+      { id: 10, company: "Cartographe", title: "Stage développeur SIG", city: "Grenoble", country: "France", match: 74, status: "PREPARING", deadline: "2026-12-15", next: "Adapter le CV", cv: false, letter: false, updated: 8 },
+      { id: 11, company: "Port Atlantique", title: "Stage supply chain", city: "Le Havre", country: "France", match: 47, status: "ARCHIVED", deadline: null, next: "", cv: false, letter: false, updated: 12 },
+      { id: 12, company: "Fintech Azur", title: "Stage business analyst", city: "Nice", country: "France", match: 83, status: "INTERVIEW", deadline: "2026-12-11", next: "Entretien jeudi 14 h", cv: true, letter: true, updated: 1 },
+    ],
+  };
+
+  // ---------------------------------------------------------------- helpers
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const icon = (name, cls = "size-4") => `<i data-lucide="${name}" class="${cls}"></i>`;
+  const today = new Date(2026, 11, 4);
+  const daysUntil = (iso) => Math.round((new Date(iso + "T00:00:00") - today) / 86400000);
+  const shortDate = (iso) => (iso ? new Date(iso + "T00:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : "·");
+  const matchColor = (score) => (score == null ? "text-muted-foreground" : score >= 70 ? "text-success-foreground" : score >= 40 ? "text-warning-foreground" : "text-danger-foreground");
+
+  // src/components/ui/page.tsx (SectionList)
+  const sectionList = ({ title, iconName, count, description, actions = "", muted = false, body }) => `
+    <section class="flex min-w-0 flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-0.5">
+        <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <h2 class="flex shrink-0 items-center gap-2 text-sm font-semibold text-foreground">
+            ${iconName ? icon(iconName, "size-4 text-muted-foreground") : ""}${esc(title)}
+            ${count !== undefined ? `<span class="text-xs font-medium tabular-nums text-muted-foreground">${count}</span>` : ""}
+          </h2>
+          ${description ? `<p class="truncate text-xs text-muted-foreground">${esc(description)}</p>` : ""}
+        </div>
+        ${actions ? `<div class="flex shrink-0 flex-wrap items-center gap-2">${actions}</div>` : ""}
+      </div>
+      <div class="overflow-hidden rounded-2xl ${muted ? "border border-transparent" : "border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.03)]"}">${body}</div>
+    </section>`;
+
+  // src/components/progress/progress-visuals.tsx
+  const goalRing = (ratio, label, caption, size = 96) => {
+    const stroke = 9, radius = (size - stroke) / 2, circumference = 2 * Math.PI * radius;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    return `<div class="relative inline-flex shrink-0 items-center justify-center" style="width:${size}px;height:${size}px">
+      <svg width="${size}" height="${size}" class="-rotate-90" aria-hidden="true">
+        <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="none" stroke="var(--color-surface-muted)" stroke-width="${stroke}"/>
+        <circle cx="${size / 2}" cy="${size / 2}" r="${radius}" fill="none" stroke="${clamped >= 1 ? "var(--color-accent)" : "var(--color-primary)"}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - clamped)}"/>
+      </svg>
+      <div class="absolute inset-0 flex flex-col items-center justify-center">
+        <span class="text-lg font-bold tabular-nums leading-none">${label}</span>
+        <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">${caption}</span>
+      </div>
+    </div>`;
+  };
+  const streakFlame = (days) => `<div class="flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-[13px] font-bold tabular-nums text-accent-foreground" title="Série tenue aujourd'hui">
+      <svg viewBox="0 0 24 24" class="size-4 text-accent" aria-hidden="true"><path fill="currentColor" d="M12 2c.5 3.2-1.1 4.4-2.3 5.8C8.3 9.4 7 10.9 7 13.4A5 5 0 0 0 17 13.5c0-1.6-.6-2.9-1.4-4.1-.4-.6-.3-1.2.2-1.6.9-.7 1.4-1.7 1.4-2.8-1.3.6-2.3 1.5-3 2.4C13.6 5.1 12.8 3.4 12 2Z"/><path fill="currentColor" opacity=".55" d="M12 22a3.4 3.4 0 0 0 3.4-3.4c0-2-1.6-3.2-2.2-4.6-.6 1.4-2.2 2.6-2.2 4.6A3.4 3.4 0 0 0 12 22Z"/></svg>${days}
+    </div>`;
+  const levelBar = (p) => `<div class="flex flex-col gap-1.5">
+      <div class="flex items-baseline justify-between gap-2">
+        <span class="min-w-0 truncate text-[13px] font-semibold">Niveau ${p.level} · ${esc(p.levelName)}</span>
+        <span class="shrink-0 whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">${p.xp} / ${p.nextXp} XP</span>
+      </div>
+      <div class="h-2.5 overflow-hidden rounded-full bg-surface-muted"><div class="h-full rounded-full bg-primary" style="width:${Math.round((p.xp - 350) / (p.nextXp - 350) * 100)}%"></div></div>
+    </div>`;
+
+  // ---------------------------------------------------------------- screens
+  // Accueil: src/app/(app)/page.tsx
+  function renderHome() {
+    const p = DATA.progress;
+    const hour = new Date().getHours();
+    const greeting = hour < 5 ? "Bonsoir" : hour < 18 ? "Bonjour" : "Bonsoir";
+    const lessons = [
+      { key: "profile", label: "Compléter ton profil", description: "Formation, compétences, expériences" },
+      { key: "cv", label: "Ajouter ton CV", description: "Le socle des lettres et du CV sur mesure" },
+      { key: "letter", label: "Importer une lettre de référence", description: "Pour garder ta voix dans les lettres générées" },
+    ];
+    const remaining = lessons.filter((lesson) => !DATA.profileSteps[lesson.key]);
+    const todayItems = DATA.applications
+      .filter((a) => a.deadline && daysUntil(a.deadline) <= 7 && !["REJECTED", "ARCHIVED", "OFFER"].includes(a.status))
+      .sort((a, b) => daysUntil(a.deadline) - daysUntil(b.deadline));
+    const recent = [...DATA.applications].sort((a, b) => a.updated - b.updated).slice(0, 5);
+    const active = DATA.applications.filter((a) => !["REJECTED", "ARCHIVED"].includes(a.status));
+    const count = (keys) => DATA.applications.filter((a) => keys.includes(a.status)).length;
+
+    const todayRow = (a) => {
+      const days = daysUntil(a.deadline);
+      const followUp = a.next.startsWith("Relance");
+      const label = days < 0 ? `En retard de ${-days} j` : days === 0 ? "Aujourd'hui" : `Dans ${days} j`;
+      const tone = days < 0 ? "bg-danger-soft text-danger-foreground" : followUp ? "bg-primary-soft text-primary-soft-foreground" : "bg-warning-soft text-warning-foreground";
+      const iconTone = days < 0 ? "text-danger" : followUp ? "text-primary" : "text-warning";
+      return `<li><a href="#opportunite" class="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-hover">
+        ${icon(followUp ? "clock" : "circle-alert", `size-4 shrink-0 ${iconTone}`)}
+        <span class="min-w-0 flex-1"><span class="block truncate text-[14px] font-semibold">${esc(a.company)}</span><span class="block truncate text-[12px] text-muted-foreground">${esc(a.next || a.title)}</span></span>
+        <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${tone}">${label}</span>
+        ${icon("chevron-right", "size-4 shrink-0 text-subtle-foreground opacity-0 transition-opacity group-hover:opacity-100")}
+      </a></li>`;
+    };
+
+    return `<div class="flex w-full flex-col gap-6">
+      <header class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div class="min-w-0">
+          <p class="text-[12px] font-semibold text-muted-foreground">vendredi 4 décembre</p>
+          <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight">${greeting}, ${esc(DATA.user.firstName)}</h1>
+          <p class="mt-0.5 text-[13px] text-muted-foreground">Encore ${p.weeklyGoal - p.weeklyDone} candidatures cette semaine pour ton objectif.</p>
+        </div>
+        ${streakFlame(p.streak)}
+      </header>
+
+      <div class="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section class="flex items-center gap-5 rounded-2xl border border-border bg-surface p-5">
+          ${goalRing(p.weeklyDone / p.weeklyGoal, `${p.weeklyDone}/${p.weeklyGoal}`, "cette semaine")}
+          <div class="min-w-0 flex-1">
+            ${levelBar(p)}
+            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+              ${p.week.map((d) => `<span title="${d.day}" class="flex size-6 items-center justify-center rounded-full text-[10px] font-bold ${d.active ? "bg-primary text-primary-foreground" : d.isToday ? "border border-dashed border-primary text-primary" : "bg-surface-muted text-subtle-foreground"}">${d.active ? "✓" : ""}</span>`).join("")}
+              <span class="ml-1 text-[11px] text-muted-foreground">Série tenue aujourd'hui</span>
+            </div>
+          </div>
+        </section>
+        <!-- src/components/home/quick-add-button.tsx -->
+        <section class="rounded-2xl border border-border bg-surface p-4">
+          <button type="button" class="btn-press flex w-full items-center gap-3 rounded-xl bg-primary px-4 py-3.5 text-left text-primary-foreground hover:bg-primary-hover">
+            ${icon("link-2", "size-5 shrink-0")}<span class="text-[15px] font-semibold">Coller le lien d'une offre</span>
+          </button>
+          <div class="mt-2 flex gap-2">
+            <button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground">${icon("file-text", "size-3.5")} Coller une description</button>
+            <button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium text-muted-foreground hover:bg-surface-hover hover:text-foreground">${icon("send", "size-3.5")} Candidature spontanée</button>
+          </div>
+        </section>
+      </div>
+
+      ${remaining.length === 0 ? "" : `<section class="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary-soft/70 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-2.5">
+            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-primary-soft-foreground">${icon("sparkles")}</span>
+            <div class="min-w-0"><h2 class="text-[14px] font-bold text-primary-soft-foreground">Pour bien démarrer</h2><p class="text-[12px] text-muted-foreground">${lessons.length - remaining.length}/${lessons.length} étapes · des scores et des documents justes</p></div>
+          </div>
+          <a href="#profil" class="btn-press flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-[13px] font-bold text-primary-foreground hover:bg-primary-hover">${esc(remaining[0].label)} ${icon("chevron-right", "size-3.5")}</a>
+        </div>
+        <ul class="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+          ${lessons.map((lesson) => {
+            const done = DATA.profileSteps[lesson.key];
+            return `<li><a href="#profil" class="flex h-full items-start gap-2 rounded-xl px-2.5 py-2 transition-colors ${done ? "bg-surface/70 text-muted-foreground hover:bg-surface" : "border border-primary/40 bg-surface text-foreground hover:border-primary"}">
+              <span class="mt-px flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${done ? "bg-primary text-primary-foreground" : "border-2 border-primary/50"}" aria-hidden="true">${done ? "✓" : ""}</span>
+              <span class="min-w-0"><span class="block text-[12.5px] font-semibold">${lesson.label}</span><span class="block text-[11px] leading-snug text-muted-foreground">${lesson.description}</span></span>
+            </a></li>`;
+          }).join("")}
+        </ul>
+      </section>`}
+
+      ${sectionList({
+        title: "Aujourd'hui", iconName: "clock", count: todayItems.length, description: "Ce qui n'attend plus que toi.",
+        actions: `<a href="#opportunites" class="section-link">Tout voir ${icon("chevron-right")}</a>`,
+        body: `<ul class="divide-y divide-border">${todayItems.map(todayRow).join("")}</ul>`,
+      })}
+
+      <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        ${sectionList({
+          title: "Reprendre", iconName: "clipboard-list", count: recent.length, description: "Tes candidatures les plus récentes.",
+          actions: `<a href="#opportunites" class="section-link">Tout voir ${icon("chevron-right")}</a>`,
+          body: `<ul class="divide-y divide-border">${recent.map((a) => `<li><a href="#opportunite" class="group flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-surface-hover">
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-[14px] font-semibold">${esc(a.company)} <span class="font-normal text-muted-foreground">· ${esc(a.title)}</span></span>
+              <span class="flex items-center gap-2 text-[12px]"><span class="font-semibold" style="color:${STATUSES[a.status].color}">${STATUSES[a.status].label}</span>${a.match != null ? `<span class="text-muted-foreground">Match ${a.match}%</span>` : ""}</span>
+            </span>
+            ${icon("chevron-right", "size-4 shrink-0 text-subtle-foreground opacity-0 transition-opacity group-hover:opacity-100")}
+          </a></li>`).join("")}</ul>`,
+        })}
+        <div class="flex flex-col gap-6">
+          ${sectionList({
+            title: "Tes chiffres", iconName: "trophy", count: active.length, description: "candidatures actives",
+            body: `<ul class="grid grid-cols-2 gap-px bg-border">${[
+              ["Envoyées", count(["APPLIED", "INTERVIEW", "OFFER", "REJECTED"])],
+              ["Entretiens", count(["INTERVIEW", "OFFER"])],
+              ["Offres", count(["OFFER"])],
+              ["Série", p.streak],
+            ].map(([label, value]) => `<li class="bg-surface px-3 py-2.5"><p class="text-lg font-extrabold tabular-nums leading-none">${value}</p><p class="mt-1 text-[11px] font-medium text-muted-foreground">${label}</p></li>`).join("")}</ul>`,
+          })}
+          ${sectionList({
+            title: "Récompenses", iconName: "flame", count: p.badgesEarned, muted: true,
+            body: `<ul class="flex flex-col">
+              <li class="flex items-start gap-2.5 px-1.5 py-1.5"><span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">★</span><span class="min-w-0"><span class="block truncate text-[13px] font-semibold">${esc(p.earned.name)}</span><span class="block text-[11px] text-muted-foreground">${esc(p.earned.description)}</span></span></li>
+              <li class="flex items-start gap-2.5 px-1.5 py-1.5"><span class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-muted text-subtle-foreground">○</span><span class="min-w-0"><span class="block truncate text-[13px] font-medium">${esc(p.next.name)} <span class="font-normal text-muted-foreground">· à débloquer</span></span><span class="block text-[11px] text-muted-foreground">${esc(p.next.description)}</span></span></li>
+            </ul>`,
+          })}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Opportunités: src/app/(app)/opportunities/page.tsx, src/components/opportunities/opportunities-table.tsx
+  const tableState = { search: "", status: "ALL", quick: "all", sort: "updated", direction: "asc" };
+  function renderOpportunities() {
+    const s = tableState;
+    const quickFilters = [["all", "Toutes"], ["match80", "Match ≥ 80 %"], ["match70", "Match ≥ 70 %"], ["deadline", "Deadline < 14 j"], ["unscored", "Non analysées"]];
+    let rows = DATA.applications.filter((a) => {
+      const text = (a.company + " " + a.title).toLowerCase();
+      if (s.search && !text.includes(s.search.toLowerCase())) return false;
+      if (s.status !== "ALL" && a.status !== s.status) return false;
+      if (s.quick === "match80" && !(a.match >= 80)) return false;
+      if (s.quick === "match70" && !(a.match >= 70)) return false;
+      if (s.quick === "deadline" && !(a.deadline && daysUntil(a.deadline) >= 0 && daysUntil(a.deadline) < 14)) return false;
+      if (s.quick === "unscored" && a.match != null) return false;
+      return true;
+    });
+    const key = { company: (a) => a.company, match: (a) => a.match ?? -1, deadline: (a) => a.deadline ?? "9999", updated: (a) => a.updated }[s.sort];
+    rows = rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * (s.direction === "asc" ? 1 : -1));
+    const activeFilters = (s.search ? 1 : 0) + (s.status !== "ALL" ? 1 : 0) + (s.quick !== "all" ? 1 : 0);
+    const sortIcon = (column) => icon(column !== s.sort ? "arrow-up-down" : s.direction === "asc" ? "arrow-up" : "arrow-down", "size-3");
+    const th = (label, width, sortKey) => `<th class="h-9 px-2 text-left align-middle text-xs font-medium text-muted-foreground ${width} ${sortKey ? "cursor-pointer select-none" : ""}" ${sortKey ? `data-sort="${sortKey}"` : ""}>${sortKey ? `<span class="inline-flex items-center gap-1">${label} ${sortIcon(sortKey)}</span>` : label}</th>`;
+
+    return `<div class="flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-2xl font-bold tracking-tight">Opportunités <span class="ml-2 align-middle text-[13px] font-medium text-muted-foreground">${DATA.applications.length}</span></h1>
+        <button type="button" class="btn btn-sm btn-secondary">${icon("file-spreadsheet")} Exporter</button>
+      </div>
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-2.5 rounded-lg border border-border bg-surface p-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative w-full min-w-[200px] sm:w-auto sm:max-w-xs sm:flex-1">
+              ${icon("search", "pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground")}
+              <input id="opportunity-search" class="input pl-8" placeholder="Entreprise ou poste…" value="${esc(s.search)}" aria-label="Rechercher une opportunité">
+            </div>
+            <select id="opportunity-status" class="input w-auto flex-1 sm:w-44 sm:flex-none" aria-label="Statut">
+              <option value="ALL">Tous les statuts</option>
+              ${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${s.status === k ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
+            <div class="ml-auto flex items-center gap-1.5">
+              <button type="button" class="btn btn-outline justify-start gap-2 font-normal">${icon("calendar-range", "size-4 text-muted-foreground")}<span class="text-muted-foreground">Période</span></button>
+              ${activeFilters ? `<button type="button" class="btn btn-sm btn-ghost text-muted-foreground" data-reset>${icon("x")} Réinitialiser</button>` : ""}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex max-w-full flex-wrap rounded-md border border-border bg-surface-muted/50 p-0.5">
+              ${quickFilters.map(([k, label]) => `<button type="button" data-quick="${k}" aria-pressed="${s.quick === k}" class="h-7 whitespace-nowrap rounded px-2.5 text-xs font-medium transition-colors ${s.quick === k ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}">${label}</button>`).join("")}
+            </div>
+            ${activeFilters ? `<span class="ml-auto text-xs text-muted-foreground">${rows.length} sur ${DATA.applications.length}</span>` : ""}
+          </div>
+        </div>
+        ${rows.length === 0
+          ? `<div class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-14 text-center"><p class="text-sm font-semibold">Aucune opportunité</p><p class="max-w-sm text-[13px] text-muted-foreground">Ajuste tes filtres ou ajoute une offre avec le bouton Ajouter.</p></div>`
+          : `<div class="overflow-x-auto rounded-2xl border border-border bg-surface">
+          <table class="w-full min-w-[860px] text-sm lg:table-fixed">
+            <thead class="border-b border-border"><tr>
+              ${th("Entreprise", "w-[15%]", "company")}${th("Poste", "w-[22%]")}${th("Localisation", "w-[11%]")}${th("Match", "w-[8%]", "match")}${th("Statut", "w-[13%]")}${th("Deadline", "w-[9%]", "deadline")}${th("Prochaine action", "w-[14%]")}${th("Documents", "w-[8%]")}
+            </tr></thead>
+            <tbody>${rows.map((a) => `<tr class="group border-b border-border last:border-0">
+              <td class="px-2 py-2.5"><a href="#opportunite" class="block truncate font-medium text-foreground hover:underline" title="${esc(a.company)}">${esc(a.company)}</a></td>
+              <td class="px-2 py-2.5"><a href="#opportunite" class="block truncate text-muted-foreground group-hover:text-foreground" title="${esc(a.title)}">${esc(a.title)}</a></td>
+              <td class="px-2 py-2.5 text-muted-foreground"><span class="block truncate">${esc(a.city)}, ${esc(a.country)}</span></td>
+              <td class="px-2 py-2.5">${a.match != null ? `<span class="font-semibold tabular-nums ${matchColor(a.match)}">${a.match}%</span>` : `<span class="text-muted-foreground" title="Non analysée">·</span>`}</td>
+              <td class="px-2 py-2.5"><span class="flex h-7 w-full min-w-0 items-center gap-1.5 rounded-md border border-border px-2 text-xs"><span class="size-1.5 shrink-0 rounded-full" style="background:${STATUSES[a.status].color}"></span><span class="truncate">${STATUSES[a.status].label}</span>${icon("chevron-down", "ml-auto size-3.5 shrink-0 text-muted-foreground")}</span></td>
+              <td class="whitespace-nowrap px-2 py-2.5 text-muted-foreground">${shortDate(a.deadline)}</td>
+              <td class="px-2 py-2.5 text-muted-foreground"><span class="block truncate" title="${esc(a.next)}">${esc(a.next) || "·"}</span></td>
+              <td class="px-2 py-2.5"><span class="flex gap-1">${a.cv ? `<span class="badge">CV</span>` : ""}${a.letter ? `<span class="badge">Lettre</span>` : ""}${!a.cv && !a.letter ? `<span class="text-muted-foreground">·</span>` : ""}</span></td>
+            </tr>`).join("")}</tbody>
+          </table>
+        </div>`}
+      </div>
+    </div>`;
+  }
+
+  // A screen not drawn yet: says which batch it belongs to and what to read.
+  const pending = (screen) => () => `<div class="flex flex-col gap-5">
+      <h1 class="text-2xl font-bold tracking-tight">${esc(screen.label)}</h1>
+      <div class="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border px-4 py-14 text-center">
+        <div class="mb-1 flex size-10 items-center justify-center rounded-full bg-surface-muted text-muted-foreground">${icon("pencil-ruler", "size-5")}</div>
+        <p class="text-sm font-semibold">Écran prévu au lot ${screen.batch}</p>
+        <p class="max-w-md text-[13px] text-muted-foreground">Sources : ${screen.sources.map((source) => `<code class="font-mono text-[12px]">${esc(source)}</code>`).join(", ")}</p>
+      </div>
+    </div>`;
+
+  // ---------------------------------------------------------------- registry
+  // nav: "main" or "bottom" puts the screen in the sidebar. Order follows src/lib/nav.ts.
+  const SCREENS = [
+    { hash: "accueil", label: "Accueil", icon: "house", nav: "main", batch: 1, render: renderHome },
+    { hash: "opportunites", label: "Opportunités", icon: "briefcase", nav: "main", batch: 1, render: renderOpportunities },
+    { hash: "opportunite", label: "Fiche opportunité", batch: 1, sources: ["src/app/(app)/opportunities/[id]/page.tsx", "src/components/opportunities/opportunity-*.tsx"] },
+    { hash: "calendrier", label: "Calendrier", icon: "calendar", nav: "main", batch: 2, sources: ["src/components/calendar/month-calendar.tsx", "src/components/calendar/export-menu.tsx"] },
+    { hash: "stats", label: "Statistiques", icon: "chart-column", nav: "main", batch: 2, sources: ["src/app/(app)/stats/page.tsx"] },
+    { hash: "pistes", label: "Pistes", icon: "inbox", nav: "main", batch: 2, sources: ["src/app/(app)/inbox/page.tsx", "src/components/inbox/inbox-view.tsx"] },
+    { hash: "profil", label: "Profil", icon: "user", nav: "main", batch: 3, sources: ["src/app/(app)/profile/page.tsx", "src/components/profile/profile-form.tsx"] },
+    { hash: "studio-cv", label: "Studio CV", batch: 3, sources: ["src/components/opportunities/cv-studio.tsx"] },
+    { hash: "studio-lettre", label: "Studio lettre", batch: 3, sources: ["src/components/opportunities/cover-letter-studio.tsx"] },
+    { hash: "admin", label: "Administration", icon: "shield-check", nav: "bottom", batch: 4, sources: ["src/app/(app)/admin/page.tsx", "src/components/admin/*"] },
+    { hash: "parametres", label: "Paramètres", icon: "settings", nav: "bottom", batch: 4, sources: ["src/app/(app)/settings/page.tsx", "src/components/settings/*"] },
+    { hash: "connexion", label: "Connexion", batch: 4, sources: ["src/components/auth/auth-frame.tsx", "src/app/(auth)/connexion/sign-in-form.tsx"] },
+  ];
+  SCREENS.forEach((screen) => { if (!screen.render) screen.render = pending(screen); });
+
+  // ---------------------------------------------------------------- shell
+  const navItem = (screen, active) => `<li><a href="#${screen.hash}" ${active ? 'aria-current="page"' : ""} class="group flex items-center gap-3 rounded-xl px-3 py-2 text-[14px] font-medium transition-colors ${active ? "bg-sidebar-active text-primary-soft-foreground" : "text-sidebar-foreground hover:bg-surface-hover"}">
+      ${icon(screen.icon, `size-[19px] shrink-0 ${active ? "text-primary" : "text-subtle-foreground group-hover:text-foreground"}`)}<span class="truncate">${screen.label}</span></a></li>`;
+
+  const userMenu = () => `<div class="flex items-center gap-2.5 rounded-xl px-2 py-1.5">
+      <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[13px] font-bold text-primary-soft-foreground">${DATA.user.name[0]}</span>
+      <div class="min-w-0 flex-1" title="${esc(DATA.user.email)}">
+        <p class="flex items-center gap-1.5 text-[13px] font-semibold leading-tight"><span class="truncate">${esc(DATA.user.name)}</span>${DATA.user.isAdmin ? `<span title="Administrateur" class="shrink-0 text-primary">${icon("shield-check", "size-3.5")}</span>` : ""}</p>
+        <p class="truncate text-[11px] leading-tight text-muted-foreground">${esc(DATA.user.email)}</p>
+      </div>
+      <a href="#parametres" aria-label="Réglages du compte" class="text-subtle-foreground hover:text-foreground">${icon("settings-2")}</a>
+      <button type="button" aria-label="Se déconnecter" class="text-subtle-foreground hover:text-foreground">${icon("log-out")}</button>
+    </div>`;
+
+  // Theme picker: src/components/layout/theme-picker.tsx
+  const PALETTES = [["rose", "Rose", 350, 0.63, 0.21], ["violet", "Violet", 295, 0.58, 0.22], ["indigo", "Indigo", 265, 0.55, 0.18], ["ocean", "Océan", 235, 0.58, 0.15], ["sauge", "Sauge", 165, 0.56, 0.13], ["foret", "Forêt", 145, 0.54, 0.16], ["ambre", "Ambre", 60, 0.6, 0.14], ["corail", "Corail", 30, 0.62, 0.19]];
+  const MODES = [["light", "Clair", "sun"], ["dark", "Sombre", "moon"], ["system", "Système", "monitor"]];
+  const look = { palette: "rose", mode: "system" };
+  try { Object.assign(look, JSON.parse(localStorage.getItem("maquette-look") || "{}")); } catch (error) { /* private mode */ }
+
+  function applyLook() {
+    const root = document.documentElement;
+    root.dataset.palette = look.palette;
+    const hostTheme = root.getAttribute("data-theme");
+    const systemDark = hostTheme ? hostTheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.classList.toggle("dark", look.mode === "dark" || (look.mode === "system" && systemDark));
+    document.body.style.background = "var(--background)";
+    const modeIcon = MODES.find(([value]) => value === look.mode)[2];
+    document.getElementById("theme-button").innerHTML = icon(modeIcon);
+    document.getElementById("theme-popover").innerHTML = `
+      <p class="mb-2 text-xs font-semibold text-muted-foreground">Couleur</p>
+      <div class="grid grid-cols-4 gap-2">${PALETTES.map(([id, label, hue, l, c]) => `<button type="button" data-palette-choice="${id}" title="${label}" class="flex flex-col items-center gap-1 rounded-xl p-1.5 text-[11px] ${look.palette === id ? "bg-surface-muted font-semibold" : "text-muted-foreground hover:bg-surface-hover"}">
+        <span class="flex size-7 items-center justify-center rounded-full text-white" style="background:oklch(${l} ${c} ${hue})">${look.palette === id ? icon("check", "size-3.5") : ""}</span>${label}</button>`).join("")}</div>
+      <p class="mb-2 mt-3 text-xs font-semibold text-muted-foreground">Luminosité</p>
+      <div class="grid grid-cols-3 gap-0.5 rounded-xl border border-border bg-surface-muted/50 p-0.5">${MODES.map(([id, label, name]) => `<button type="button" data-mode-choice="${id}" class="flex h-8 items-center justify-center gap-1.5 rounded-lg text-xs font-medium ${look.mode === id ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}">${icon(name, "size-3.5")}${label}</button>`).join("")}</div>`;
+    try { localStorage.setItem("maquette-look", JSON.stringify(look)); } catch (error) { /* private mode */ }
+    lucide.createIcons();
+  }
+
+  function render() {
+    const hash = location.hash.slice(1) || "accueil";
+    const current = SCREENS.find((screen) => screen.hash === hash) || SCREENS[0];
+    const activeHash = current.hash === "opportunite" ? "opportunites" : current.hash;
+    for (const place of ["main", "bottom"]) {
+      document.querySelector(`[data-nav="${place}"]`).innerHTML = SCREENS.filter((screen) => screen.nav === place).map((screen) => navItem(screen, screen.hash === activeHash)).join("");
+    }
+    document.querySelector('[data-nav="drawer"]').innerHTML = SCREENS.filter((screen) => screen.nav).map((screen) => navItem(screen, screen.hash === activeHash)).join("");
+    document.querySelector('[data-slot="user-menu"]').innerHTML = userMenu();
+    document.getElementById("screen").innerHTML = current.render();
+    document.getElementById("mobile-drawer").hidden = true;
+    lucide.createIcons();
+  }
+
+  // ---------------------------------------------------------------- events
+  document.addEventListener("click", (event) => {
+    const target = event.target.closest("button, [data-close-drawer], th[data-sort]");
+    if (!target) {
+      if (!event.target.closest("#theme-popover")) document.getElementById("theme-popover").hidden = true;
+      return;
+    }
+    if (target.id === "theme-button") { const pop = document.getElementById("theme-popover"); pop.hidden = !pop.hidden; return; }
+    if (target.dataset.paletteChoice) { look.palette = target.dataset.paletteChoice; applyLook(); return; }
+    if (target.dataset.modeChoice) { look.mode = target.dataset.modeChoice; applyLook(); return; }
+    if (target.id === "mobile-menu-button") { document.getElementById("mobile-drawer").hidden = false; return; }
+    if (target.hasAttribute("data-close-drawer")) { document.getElementById("mobile-drawer").hidden = true; return; }
+    if (target.dataset.quick) { tableState.quick = target.dataset.quick; render(); return; }
+    if (target.hasAttribute("data-reset")) { Object.assign(tableState, { search: "", status: "ALL", quick: "all" }); render(); return; }
+    if (target.dataset.sort) {
+      const sortKey = target.dataset.sort;
+      if (tableState.sort === sortKey) tableState.direction = tableState.direction === "asc" ? "desc" : "asc";
+      else Object.assign(tableState, { sort: sortKey, direction: sortKey === "company" || sortKey === "deadline" ? "asc" : "desc" });
+      render();
+    }
+    if (!target.closest("#theme-popover")) document.getElementById("theme-popover").hidden = true;
+  });
+  document.addEventListener("input", (event) => {
+    if (event.target.id === "opportunity-search") {
+      tableState.search = event.target.value;
+      const caret = event.target.selectionStart;
+      render();
+      const field = document.getElementById("opportunity-search");
+      field.focus();
+      field.setSelectionRange(caret, caret);
+    }
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target.id === "opportunity-status") { tableState.status = event.target.value; render(); }
+  });
+  window.addEventListener("hashchange", render);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyLook);
+  new MutationObserver(applyLook).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  render();
+  applyLook();
+}
+</script>

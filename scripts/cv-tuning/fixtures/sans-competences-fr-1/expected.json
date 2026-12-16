@@ -1,0 +1,73 @@
+{
+  "firstName": "Yanis",
+  "lastName": "Roux",
+  "email": "yanis.roux@example.com",
+  "phone": null,
+  "location": "Toulouse",
+  "headline": "Élève ingénieur en systèmes embarqués",
+  "summary": null,
+  "educationLevel": "MASTER",
+  "fieldOfStudy": "Systèmes embarqués",
+  "graduationYear": 2027,
+  "yearsOfExperience": 0.3,
+  "skills": [
+    "C",
+    "C++",
+    "Python",
+    "FreeRTOS",
+    "Git",
+    "KiCad",
+    "Temps réel",
+    "Maquettage"
+  ],
+  "languages": [
+    {
+      "language": "Français",
+      "level": "NATIVE",
+      "detail": null
+    },
+    {
+      "language": "Anglais",
+      "level": "ADVANCED",
+      "detail": "C1"
+    }
+  ],
+  "experiences": [
+    {
+      "title": "Stagiaire firmware",
+      "company": "Orbite Instruments",
+      "startDate": "2025-06",
+      "endDate": "2025-08",
+      "description": "Développement en C de pilotes pour capteurs, intégration FreeRTOS et tests sur carte de prototypage."
+    },
+    {
+      "title": "Projet tutoré, télémétrie",
+      "company": "École supérieure fictive de Toulouse",
+      "startDate": "2024-09",
+      "endDate": "2025-01",
+      "description": "Acquisition de données avec Python et liaison série; conception d une carte simple sous KiCad."
+    }
+  ],
+  "educationHistory": [
+    {
+      "institution": "École supérieure fictive de Toulouse",
+      "degree": "Diplôme ingénieur, systèmes embarqués",
+      "startDate": "2022",
+      "endDate": "2027",
+      "description": "Formation en électronique, programmation bas niveau et systèmes temps réel."
+    }
+  ],
+  "projects": [
+    {
+      "name": "Balise de mesure",
+      "description": "Prototype basse consommation qui enregistre température et humidité puis exporte les mesures en série.",
+      "technologies": [
+        "C",
+        "FreeRTOS",
+        "KiCad"
+      ],
+      "url": null,
+      "repositoryUrl": null
+    }
+  ]
+}

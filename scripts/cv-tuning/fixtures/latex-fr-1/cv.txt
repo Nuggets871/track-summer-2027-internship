@@ -1,0 +1,25 @@
+Émile Faure
+Étudiant en génie civil
+Bordeaux | emile.faure@example.com
+EXPÉRIENCE
+Assistant études techniques | Bureau Bâtir | 05/2025 - 07/2025
+Mise à jour de plans et vérification de métrés pour des projets de rénovation.
+FORMATION
+Licence professionnelle Génie civil | Institut des constructions de Bordeaux | 2023 - 2026
+Conception, matériaux et outils de modélisation du bâtiment.
+COMPÉTENCES
+AutoCAD
+Revit
+Python
+Excel
+QGIS
+LANGUES
+Français: NATIVE
+Anglais: INTERMEDIATE (B2)
+PROJETS
+Réhabilitation d une halle: Étude académique des matériaux et proposition de phasage de rénovation.
+Tools: AutoCAD, Revit, Excel
+CV FICTIF - DONNEES DE TEST
+
+-- 1 of 1 --
+

@@ -1,0 +1,49 @@
+import * as React from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * A table that fits its container. The scroll container is the caller's
+ * decision (a wide table on a narrow screen), not something every table
+ * forces by wrapping itself in another scroll box.
+ */
+export function Table({ className, ...props }: React.HTMLAttributes<HTMLTableElement>) {
+  return <table className={cn("w-full caption-bottom text-sm border-collapse", className)} {...props} />;
+}
+
+export function TableHeader({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
+  return <thead className={cn("[&_tr]:border-b [&_tr]:border-border", className)} {...props} />;
+}
+
+export function TableBody({ className, ...props }: React.HTMLAttributes<HTMLTableSectionElement>) {
+  return <tbody className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
+}
+
+export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
+  return (
+    <tr
+      className={cn("border-b border-border transition-colors", className)}
+      {...props}
+    />
+  );
+}
+
+export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTableCellElement>) {
+  return (
+    <th
+      className={cn(
+        "h-10 whitespace-nowrap px-3 text-left align-middle text-[12px] font-medium text-muted-foreground first:pl-5 last:pr-5",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function TableCell({ className, ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) {
+  return (
+    <td
+      className={cn("whitespace-nowrap px-3 py-3 align-middle first:pl-5 last:pr-5", className)}
+      {...props}
+    />
+  );
+}

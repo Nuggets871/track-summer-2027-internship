@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Pistes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.t{--primary:oklch(0.63 0.21 350);--primary-shade:oklch(0.5 0.21 350);--primary-foreground:oklch(0 0.008 350);--primary-soft:oklch(0.95 0.035 350);--primary-soft-foreground:oklch(0.4 0.15 350);--background:oklch(0.99 0.008 350);--foreground:oklch(0.27 0.03 350);--surface:#ffffff;--surface-muted:oklch(0.955 0.018 350);--surface-hover:oklch(0.975 0.012 350);--border:oklch(0.91 0.018 350);--muted-foreground:oklch(0.52 0.025 350);--subtle-foreground:oklch(0.64 0.02 350);font-family:Geist,system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+.t button,.t a{cursor:pointer;font-family:inherit}
+.t a{text-decoration:none}
+.t .ghost{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--foreground)}
+.t .ghost:hover{background:var(--surface-hover)}
+.t .badge{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-size:12px;font-weight:500;color:var(--muted-foreground)}
+.t .badge.primary{border-color:transparent;background:var(--primary-soft);color:var(--primary-soft-foreground)}
+.t .meta{display:inline-flex;align-items:center;gap:4px}
+</style>
+</helmet>
+<div class="t" style="display: flex; width: 100%; min-height: 100vh; box-sizing: border-box">
+<dc-import name="Sidebar" active="pistes" hint-size="252px,100%"></dc-import>
+<div style="display: flex; flex-direction: column; flex: 1 1 0; min-width: 0">
+<dc-import name="Topbar" hint-size="100%,64px"></dc-import>
+<main style="display: flex; width: 100%; box-sizing: border-box; flex-direction: column; gap: 24px; padding: 32px">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em">Pistes</h1>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--muted-foreground)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"></path></svg>{{monitor.status}}</span>
+<sc-if value="{{monitor.hasDeposits}}" hint-placeholder-val="{{ true }}"><span>· {{monitor.deposits}}</span></sc-if>
+<sc-if value="{{monitor.hasPending}}" hint-placeholder-val="{{ true }}"><span class="badge primary">{{monitor.pending}} à trier</span></sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: inline-flex; width: fit-content; border: 1px solid var(--border); border-radius: 12px; background: color-mix(in oklch, var(--surface-muted) 50%, transparent); padding: 4px">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{tab.pressed}}" onClick="{{tab.pick}}" style="border: 0; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 500; {{tab.style}}">{{tab.label}} <span style="font-variant-numeric: tabular-nums; color: var(--subtle-foreground)">{{tab.count}}</span></button>
+</sc-for>
+</div>
+
+<sc-if value="{{noLeads}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; border-radius: 16px; background: color-mix(in oklch, var(--surface-muted) 60%, transparent); padding: 32px 16px; text-align: center; font-size: 13px; color: var(--muted-foreground)">Rien en attente. Les pistes déposées par ChatGPT apparaissent ici.</p>
+</sc-if>
+
+<sc-if value="{{hasLeads}}" hint-placeholder-val="{{ true }}">
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{leads}}" as="lead" hint-placeholder-count="6">
+<li style="display: flex; align-items: flex-start; gap: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); padding: 12px 16px">
+<div style="min-width: 0; flex: 1">
+<p style="margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; font-weight: 500">{{lead.title}}</p>
+<div style="margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 12px; color: var(--muted-foreground)">
+<span class="meta"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"></path></svg>{{lead.place}}</span>
+<span style="display: {{lead.roleDisplay}}">{{lead.role}}</span>
+<span class="meta" style="display: {{lead.contactDisplay}}"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"></path></svg>{{lead.contact}}</span>
+<span class="badge" style="display: {{lead.channelDisplay}}">{{lead.channel}}</span>
+<span class="{{lead.sourceClass}}">{{lead.source}}</span>
+<a href="#lien" class="meta" style="max-width: 220px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--primary)"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>{{lead.url}}</a>
+</div>
+<p style="margin: 6px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; color: var(--muted-foreground)">{{lead.note}}</p>
+</div>
+<div style="display: flex; flex-shrink: 0; align-items: center; gap: 4px">
+<button type="button" style="display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: 32px; border: 0; border-radius: 8px; background: var(--primary); box-shadow: 0 3px 0 var(--primary-shade); padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--primary-foreground)">Convertir<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 m12 5 7 7-7 7"></path></svg></button>
+<button type="button" class="ghost" aria-label="Écarter"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18 M6 6l12 12"></path></svg></button>
+<button type="button" class="ghost" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18 M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6 M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2 M10 11v6 M14 11v6"></path></svg></button>
+</div>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["toutes","spontanees","vide"],"default":"toutes"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'toutes';
+    const empty = variant === 'vide';
+    const kind = this.state?.kind ?? (variant === 'spontanees' ? 'SPONTANEOUS' : 'ALL');
+    // Pistes fictives de Claire Dupont : 4 offres et 2 candidatures spontanées.
+    const all = empty ? [] : [
+      { spontaneous: false, company: 'Orion Télécom', role: 'Stage ingénieur réseau', place: 'Toulouse, France', source: 'ChatGPT', url: 'orion-telecom.example/stages/ingenieur-reseau', note: 'Stage de 6 mois dans l’équipe réseau : supervision, automatisation et indicateurs de qualité de service.' },
+      { spontaneous: false, company: 'Maison Delmas', role: 'Stage marketing digital', place: 'Bordeaux, France', source: 'ChatGPT', url: 'maison-delmas.example/carrieres/stage-marketing', note: 'Animation des réseaux sociaux, newsletter et suivi des campagnes pour une maison de vins.' },
+      { spontaneous: false, company: 'Quantica', role: 'Internship, data science', place: 'Zurich, Suisse', source: 'LinkedIn', url: 'quantica.example/jobs/internship-data-science', note: 'Modélisation de séries temporelles, anglais courant demandé, début en juin 2027.' },
+      { spontaneous: false, company: 'Ville de Rennes', role: 'Stage open data', place: 'Rennes, France', source: 'Site de la ville', url: 'rennes-metropole.example/emploi/stage-open-data', note: 'Valorisation des jeux de données publics et visualisation pour le portail citoyen.' },
+      { spontaneous: true, company: 'Atelier Brume', role: 'Stage assistant de production', place: 'Nantes, France', source: 'ChatGPT', url: '', contact: 'Service recrutement · recrutement@atelier-brume.example', channel: 'E-mail', note: 'Studio indépendant de design sonore pour le jeu vidéo, repéré lors d’un salon à Nantes.' },
+      { spontaneous: true, company: 'Cartes et Territoires', role: 'Stage développeur SIG', place: 'Grenoble, France', source: 'Saisie manuelle', url: 'linkedin.example/company/cartes-territoires', contact: 'Équipe technique · page LinkedIn', channel: 'LinkedIn', note: 'Bureau d’études en cartographie, proche de ton projet SIG du semestre.' },
+    ];
+    const advertised = all.filter((lead) => !lead.spontaneous);
+    const spontaneous = all.filter((lead) => lead.spontaneous);
+    const shown = (kind === 'SPONTANEOUS' ? [] : advertised).concat(kind === 'ADVERTISED' ? [] : spontaneous);
+    const leads = shown.map((lead) => ({
+      title: lead.spontaneous ? lead.company : lead.company + ' · ' + lead.role,
+      place: lead.place,
+      role: lead.spontaneous ? 'Rôle visé : ' + lead.role : '',
+      contact: lead.spontaneous ? lead.contact : '', contactDisplay: lead.spontaneous ? 'inline-flex' : 'none', roleDisplay: lead.spontaneous ? 'inline' : 'none',
+      channel: lead.spontaneous ? lead.channel : '', channelDisplay: lead.spontaneous ? 'inline-flex' : 'none',
+      source: lead.source, sourceClass: lead.source === 'ChatGPT' ? 'badge primary' : lead.source ? 'badge' : '',
+      url: lead.url, note: lead.note,
+    }));
+    const tabs = [['ALL', 'Toutes', all.length], ['ADVERTISED', 'Offres', advertised.length], ['SPONTANEOUS', 'Spontanées', spontaneous.length]].map(([key, label, count]) => ({
+      label, count, pressed: kind === key ? 'true' : 'false',
+      style: kind === key ? 'background: var(--surface); color: var(--foreground); box-shadow: 0 1px 2px rgba(0,0,0,0.08)' : 'background: transparent; color: var(--muted-foreground)',
+      pick: () => this.setState({ kind: key }),
+    }));
+    const monitor = empty
+      ? { status: 'ChatGPT non connecté', hasDeposits: false, deposits: '', hasPending: false, pending: 0 }
+      : { status: 'ChatGPT · 04 déc. 2026, 09:12', hasDeposits: true, deposits: '3 pistes déposées', hasPending: true, pending: all.length };
+    return { monitor, tabs, leads, hasLeads: leads.length > 0, noLeads: leads.length === 0 };
+  }
+}
+</script>
+</body>
+</html>
