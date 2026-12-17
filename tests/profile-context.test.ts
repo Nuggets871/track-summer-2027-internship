@@ -33,6 +33,8 @@ describe("AI profile context harness", () => {
       cvParsedAt: null,
       coverLetterReference: null,
       coverLetterReferenceDocumentId: null,
+      spontaneousMessageReference: null,
+      cvTemplateDocumentId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     } satisfies AppProfile;

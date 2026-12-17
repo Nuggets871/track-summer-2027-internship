@@ -5,6 +5,7 @@ import { isAiConfigured } from "@/lib/ai/provider";
 import { getDocumentLanguage } from "@/lib/data/settings";
 import { parseCvContent } from "@/lib/cv-content";
 import { CvStudio } from "@/components/opportunities/cv-studio";
+import { parseTemplateContent } from "@/lib/docx-template";
 
 export const metadata = { title: "CV adapté" };
 
@@ -26,6 +27,11 @@ export default async function CvPage({ params }: PageProps<"/opportunities/[id]/
   const linkLines = [profile.linkedinUrl, profile.githubUrl, profile.portfolioUrl].filter(
     (value): value is string => Boolean(value && value.trim()),
   );
+
+  // A CV written into an older model no longer matches the lines of the current one.
+  const generated = application.generatedCv;
+  const templateEdits =
+    profile.cvTemplateDocumentId && generated?.templateDocumentId === profile.cvTemplateDocumentId ? parseTemplateContent(generated.templateContent) : null;
 
   return (
     <CvStudio
@@ -49,6 +55,7 @@ export default async function CvPage({ params }: PageProps<"/opportunities/[id]/
       candidateName={candidateName}
       contactLines={contactLines}
       linkLines={linkLines}
+      template={{ available: Boolean(profile.cvTemplateDocumentId), edits: templateEdits }}
     />
   );
 }

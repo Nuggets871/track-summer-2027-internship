@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, FileText, FolderOpen, Mail, Paperclip } from "lucide-react";
+import { Download, FileText, Mail, Paperclip, Stamp } from "lucide-react";
 import { getDocumentsLibrary, type GeneratedDocumentRow } from "@/lib/data/documents";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -7,6 +7,7 @@ import { SectionList } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { Hint } from "@/components/ui/tooltip";
 import { DOCUMENT_CATEGORIES, labelFor } from "@/lib/constants";
+import { DocumentModels } from "@/components/documents/document-models";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Documents" };
@@ -51,16 +52,27 @@ function GeneratedRow({ row, kind }: { row: GeneratedDocumentRow; kind: Kind }) 
         </span>
       </Link>
       <span className="flex shrink-0 items-center">
-        <Hint label="Télécharger en PDF">
-          <a href={`${api}/pdf`} className={ICON_LINK} download>
-            <Download className="size-3.5" /> PDF
-          </a>
-        </Hint>
-        <Hint label="Télécharger en Word">
-          <a href={`${api}/docx`} className={ICON_LINK} download>
-            <Download className="size-3.5" /> Word
-          </a>
-        </Hint>
+        {row.inAppLayout && (
+          <Hint label="Télécharger en PDF">
+            <a href={`${api}/pdf`} className={ICON_LINK} download>
+              <Download className="size-3.5" /> PDF
+            </a>
+          </Hint>
+        )}
+        {row.inAppLayout && (
+          <Hint label="Télécharger en Word">
+            <a href={`${api}/docx`} className={ICON_LINK} download>
+              <Download className="size-3.5" /> Word
+            </a>
+          </Hint>
+        )}
+        {row.inModel && (
+          <Hint label="Télécharger dans ton modèle Word">
+            <a href={`${api}/docx?model=1`} className={ICON_LINK} download>
+              <Download className="size-3.5" /> Mon modèle
+            </a>
+          </Hint>
+        )}
       </span>
     </li>
   );
@@ -72,24 +84,15 @@ function GeneratedRow({ row, kind }: { row: GeneratedDocumentRow; kind: Kind }) 
  * without reopening the application it was written for.
  */
 export default async function DocumentsPage() {
-  const { cvs, letters, files } = await getDocumentsLibrary();
-
-  if (cvs.length + letters.length + files.length === 0) {
-    return (
-      <div className="flex flex-col gap-6">
-        <PageHeader title="Documents" />
-        <EmptyState
-          icon={FolderOpen}
-          title="Aucun document"
-          description="Les CV et lettres que tu prépares pour une candidature, et les fichiers que tu importes, se rangent ici."
-        />
-      </div>
-    );
-  }
+  const { models, cvs, letters, files } = await getDocumentsLibrary();
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Documents" count={cvs.length + letters.length + files.length} />
+      <PageHeader title="Documents" count={cvs.length + letters.length + files.length || undefined} />
+
+      <SectionList id="mes-modeles" title="Mes modèles" icon={Stamp}>
+        <DocumentModels {...models} />
+      </SectionList>
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <SectionList title="CV adaptés" icon={FileText} count={cvs.length}>

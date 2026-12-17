@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
@@ -59,4 +59,23 @@ export async function storeApplicationDocument(input: StoredDocumentInput): Prom
 
   await logActivity(input.applicationId, "DOCUMENT", `Document ajouté : ${document.name}`);
   return document;
+}
+
+const UPLOADS_DIRECTORY = path.resolve(process.cwd(), "uploads");
+
+/**
+ * The bytes of a stored file of the account, or null when it is not there.
+ * The stored path is confined to /uploads: a backup import could otherwise
+ * carry a "../../etc/passwd" value and turn a read into any local file.
+ */
+export async function readStoredDocument(userId: string, documentId: string): Promise<Buffer | null> {
+  const document = await prisma.document.findFirst({ where: { id: documentId, userId }, select: { filePath: true } });
+  if (!document) return null;
+  const resolved = path.resolve(UPLOADS_DIRECTORY, document.filePath);
+  if (!resolved.startsWith(UPLOADS_DIRECTORY + path.sep)) return null;
+  try {
+    return await readFile(resolved);
+  } catch {
+    return null;
+  }
 }
