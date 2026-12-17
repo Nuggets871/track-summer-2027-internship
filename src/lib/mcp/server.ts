@@ -18,6 +18,9 @@ import {
   markSent,
   setApplicationStatus,
 } from "@/lib/mcp/application-tools";
+import { hasFullMcpAccess } from "@/lib/auth/request-user";
+import { registerFullAccessTools } from "@/lib/mcp/full-access-server";
+import { textResult, errorResult } from "@/lib/mcp/results";
 
 /**
  * MCP server exposed to ChatGPT / coding agents at /mcp. Tools are intentionally
@@ -26,22 +29,12 @@ import {
  * The database is never exposed directly.
  */
 
-function textResult(data: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
-}
-
-function errorResult(prefix: string, error: unknown) {
-  return {
-    isError: true,
-    content: [{ type: "text" as const, text: `${prefix} : ${error instanceof Error ? error.message : "erreur inconnue"}` }],
-  };
-}
-
 export async function buildMcpServer(): Promise<McpServer> {
   // Built inside the account the call acts on: the instructions speak of
   // that person, so the assistant knows whose search it works on.
   const [profile, settings] = await Promise.all([getProfile(), getSettings()]);
-  const server = new McpServer({ name: "stage-copilot", version: "1.0.0" }, { instructions: mcpInstructions(profile, settings) });
+  const fullAccess = hasFullMcpAccess();
+  const server = new McpServer({ name: "stage-copilot", version: "1.0.0" }, { instructions: mcpInstructions(profile, settings, fullAccess) });
 
   // --- Ingestion (Pistes inbox) ------------------------------------------
 
@@ -344,6 +337,10 @@ export async function buildMcpServer(): Promise<McpServer> {
       }
     },
   );
+
+  // Only for a connection its owner raised to full access: the others never
+  // see these tools listed.
+  if (fullAccess) registerFullAccessTools(server);
 
   return server;
 }
