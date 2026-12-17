@@ -13,7 +13,11 @@ import { availabilityLine } from "@/lib/ai/profile-context";
  * the email, the phone and the address stay behind getCandidateProfile, which
  * the assistant calls when a form needs them.
  */
-export function mcpInstructions(profile: AppProfile, settings: Pick<AppSettings, "preferredCountries" | "preferredSectors">): string {
+export function mcpInstructions(
+  profile: AppProfile,
+  settings: Pick<AppSettings, "preferredCountries" | "preferredSectors">,
+  fullAccess = false,
+): string {
   const name = profile.firstName?.trim() || null;
   const who = name ?? "la personne connectée";
   const highest = profile.educationHistory.find((entry) => entry.highest) ?? profile.educationHistory[0] ?? null;
@@ -45,6 +49,15 @@ export function mcpInstructions(profile: AppProfile, settings: Pick<AppSettings,
     "- Avant d'ajouter, appelle listInternships pour ne pas proposer ce qui est déjà suivi.",
     "- Pour postuler, getApplicationPack donne l'offre, l'analyse et les réponses prêtes pour un formulaire ; generateCv et generateCoverLetter préparent les documents.",
     "- Une coordonnée (email, téléphone, adresse) ne sert qu'à remplir une candidature : demande-la avec getCandidateProfile au moment d'en avoir besoin.",
+    ...(fullAccess
+      ? [
+          "",
+          `${who} a donné l'accès complet à cette connexion : tu peux aussi gérer son profil (updateCandidateProfile, setReferenceCoverLetter, updateSearchPreferences), ses candidatures (updateApplication, deleteApplication, restoreApplication), ses documents (listDocuments, uploadDocument, deleteDocument) et la compatibilité (saveCompatibility, recalculateCompatibility).`,
+          "- Écris toi-même le CV et la lettre avec ta propre IA : getDraftingContext donne la matière, saveCv et saveCoverLetter les enregistrent. generateCv et generateCoverLetter restent là pour passer par l'IA de l'application.",
+          "- Estime toi-même la compatibilité d'une offre avec le profil et enregistre-la avec saveCompatibility.",
+          `- Avant de modifier le profil ou de supprimer quoi que ce soit, dis à ${who} ce que tu vas changer et attends son accord. N'invente jamais une expérience, un diplôme ou une compétence.`,
+        ]
+      : []),
     "- Écris en français et tutoie, comme le fait l'application.",
   ].join("\n");
 }

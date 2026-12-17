@@ -20,6 +20,20 @@ export const MCP_CLIENTS = ["chatgpt", "claude", "code", "other"] as const;
 export type McpClient = (typeof MCP_CLIENTS)[number];
 export const MAX_CONNECTION_NAME = 40;
 
+/**
+ * What a connection may do. STANDARD is the default and what every older
+ * connection keeps: find offers, read, move a status, prepare documents with
+ * the app's AI. FULL adds the editing tools (profile, applications,
+ * documents, compatibility) so the assistant can run the search with its own
+ * AI. Only the owner grants it, from the app, never through the MCP server.
+ */
+export const MCP_ACCESS_LEVELS = ["STANDARD", "FULL"] as const;
+export type McpAccess = (typeof MCP_ACCESS_LEVELS)[number];
+
+export function readMcpAccess(value: string | null | undefined): McpAccess {
+  return value === "FULL" ? "FULL" : "STANDARD";
+}
+
 export function hashMcpKey(key: string): string {
   return createHash("sha256").update(key).digest("hex");
 }
@@ -34,7 +48,7 @@ export function looksLikeMcpKey(value: string | null | undefined): value is stri
 }
 
 export type ResolvedConnection = {
-  connection: { id: string; name: string };
+  connection: { id: string; name: string; access: McpAccess };
   account: { id: string; email: string };
 };
 
@@ -46,12 +60,12 @@ export async function resolveMcpConnection(key: string): Promise<ResolvedConnect
   if (!looksLikeMcpKey(key)) return null;
   const found = await prisma.mcpConnection.findUnique({
     where: { tokenHash: hashMcpKey(key) },
-    select: { id: true, name: true, lastUsedAt: true, user: { select: { id: true, email: true, suspendedAt: true, adminDeletedAt: true } } },
+    select: { id: true, name: true, access: true, lastUsedAt: true, user: { select: { id: true, email: true, suspendedAt: true, adminDeletedAt: true } } },
   });
   // A suspended or binned account answers to none of its keys.
   if (!found || found.user.suspendedAt || found.user.adminDeletedAt) return null;
   if (!found.lastUsedAt || Date.now() - found.lastUsedAt.getTime() > 60_000) {
     await prisma.mcpConnection.update({ where: { id: found.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
   }
-  return { connection: { id: found.id, name: found.name }, account: { id: found.user.id, email: found.user.email } };
+  return { connection: { id: found.id, name: found.name, access: readMcpAccess(found.access) }, account: { id: found.user.id, email: found.user.email } };
 }

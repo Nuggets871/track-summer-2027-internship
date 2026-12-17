@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
-import { MCP_CLIENTS, type McpClient } from "@/lib/mcp/connections";
+import { MCP_CLIENTS, readMcpAccess, type McpAccess, type McpClient } from "@/lib/mcp/connections";
 
 export type McpActivityRow = {
   id: string;
@@ -19,6 +19,8 @@ export type McpConnectionRow = {
   id: string;
   name: string;
   client: McpClient;
+  access: McpAccess;
+  accessChangedAt: Date | null;
   /** Leads this assistant brought in, sorted or not. */
   leads: number;
   tokenHint: string;
@@ -46,7 +48,7 @@ export async function getMcpConnections(): Promise<McpConnectionRow[]> {
   const connections = await prisma.mcpConnection.findMany({
     where: { userId },
     orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, client: true, tokenHint: true, createdAt: true, lastUsedAt: true },
+    select: { id: true, name: true, client: true, access: true, accessChangedAt: true, tokenHint: true, createdAt: true, lastUsedAt: true },
   });
   if (connections.length === 0) return [];
   // A lead carries the name of the connection that brought it as its source.
@@ -58,6 +60,7 @@ export async function getMcpConnections(): Promise<McpConnectionRow[]> {
   const leads = new Map(bySource.map((group) => [group.source, group._count._all]));
   return connections.map((connection) => ({
     ...connection,
+    access: readMcpAccess(connection.access),
     client: (MCP_CLIENTS as readonly string[]).includes(connection.client) ? (connection.client as McpClient) : "other",
     leads: leads.get(connection.name) ?? 0,
   }));
