@@ -1,7 +1,6 @@
 import { getProfile } from "@/lib/data/profile";
 import { profileDraft } from "@/lib/profile-draft";
 import { ProfileForm } from "@/components/profile/profile-form";
-import { ReferenceLetterPanel } from "@/components/profile/reference-letter-panel";
 import { hasCv } from "@/lib/profile-onboarding";
 import { sectionToReviewAfterCv } from "@/lib/profile-form";
 import { CvEntryButton } from "@/components/profile/cv-entry-button";
@@ -42,7 +41,6 @@ export default async function ProfilePage({
         actions={
           <>
             <CvEntryButton hasCv={hasCv(profile)} parsedAt={profile.cvParsedAt} />
-            <ReferenceLetterPanel hasLetter={Boolean(profile.coverLetterReference)} />
           </>
         }
       />

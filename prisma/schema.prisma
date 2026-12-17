@@ -309,6 +309,11 @@ model GeneratedCv {
   version              String      @default("v1")
   language             String? // FR | EN
   content              String? // JSON CvContent — structured sections/entries
+  // The CV written into the candidate's own Word model instead: JSON
+  // TemplateParagraph[] (src/lib/docx-template.ts), and the model it was made
+  // from. Null when the CV uses the app's layout.
+  templateContent      String?
+  templateDocumentId   String?
   personalizedElements String? // skills matched against the offer, kept for transparency
   documentId           String?
   notes                String?
@@ -395,6 +400,12 @@ model User {
   // voice and structure anchor when drafting a new one.
   coverLetterReference           String?
   coverLetterReferenceDocumentId String?
+
+  // The other two models: a spontaneous application email the candidate
+  // actually sent (its tone, length and structure guide each new message), and
+  // a Word CV whose layout is kept as is while only its text is adapted.
+  spontaneousMessageReference String?
+  cvTemplateDocumentId        String?
 
   // IDs of the derived alerts the user has already seen (bell badge). Alerts
   // themselves stay computed live; only this read cursor is persisted.

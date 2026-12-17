@@ -6,6 +6,7 @@ import { Providers } from "@/components/providers";
 import { getCurrentTheme } from "@/lib/data/theme";
 import { TopNav } from "@/components/layout/top-nav";
 import { ForestTrunks } from "@/components/layout/forest-trunks";
+import { ForestFloor } from "@/components/home/forest-undergrowth";
 import { CritterTouch } from "@/components/layout/critter-touch";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { QuickAddDialog } from "@/components/layout/quick-add-dialog";
@@ -17,6 +18,7 @@ import { getSettings } from "@/lib/data/settings";
 import { resolvePalette } from "@/lib/theme";
 import { iconColor } from "@/lib/theme-icon";
 import { getAmbiance , isForestAmbiance } from "@/lib/ambiance";
+import { cn } from "@/lib/utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -130,11 +132,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh bg-background text-foreground" suppressHydrationWarning>
         <Providers mode={look.mode} forcedMode={ambiance.forcedMode ?? undefined}>
           {isForestAmbiance(ambiance.id) && <ForestTrunks ambiance={ambiance.id} />}
+          {isForestAmbiance(ambiance.id) && <ForestFloor ambiance={ambiance.id} />}
           {ambiance.liveScene && <CritterTouch />}
           <TopNav userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} badges={badges} />
           {/* The page takes the whole width, with a gutter that widens in a
-              forest ambiance to leave the sides to the trunks. */}
-          <main className="app-gutter relative pb-12 pt-4">{children}</main>
+              forest ambiance to leave the sides to the trunks. On a phone
+              its end keeps room for the forest floor, fixed at the bottom. */}
+          <main className={cn("app-gutter relative pb-12 pt-4", isForestAmbiance(ambiance.id) && "max-md:pb-32")}>{children}</main>
           <CommandPalette items={searchIndex} />
           <QuickAddDialog />
         </Providers>

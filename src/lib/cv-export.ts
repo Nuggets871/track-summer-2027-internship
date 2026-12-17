@@ -10,6 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { countCvWords, fitCvToOnePage, isCvEmpty, parseCvContent, type CvContent } from "@/lib/cv-content";
+import { fillTemplate, parseTemplateContent } from "@/lib/docx-template";
+import { readStoredDocument } from "@/lib/document-storage";
 
 export type CvExportContext = {
   candidateName: string;
@@ -63,6 +65,26 @@ export async function loadCvExportContext(applicationId: string): Promise<CvExpo
     content,
     language: application.generatedCv?.language === "EN" ? "EN" : "FR",
   };
+}
+
+/**
+ * The CV written into the candidate's own Word model, ready to download, or
+ * null when this application has none (or the model file is gone).
+ */
+export async function buildTemplateCvDocx(applicationId: string): Promise<{ buffer: Buffer; fileName: string } | null> {
+  const { id: userId } = await requireUser();
+  const [application, profile] = await Promise.all([
+    prisma.application.findFirst({ where: { id: applicationId, userId }, include: { company: true, generatedCv: true } }),
+    getProfile(),
+  ]);
+  const edits = parseTemplateContent(application?.generatedCv?.templateContent);
+  const documentId = application?.generatedCv?.templateDocumentId;
+  if (!application || !edits || !documentId) return null;
+  const model = await readStoredDocument(userId, documentId);
+  if (!model) return null;
+  const changed = edits.filter((edit) => edit.segments === null || edit.segments.join("\u0000") !== edit.original.join("\u0000"));
+  const candidateName = [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Candidat";
+  return { buffer: await fillTemplate(model, changed), fileName: cvFileName({ candidateName, companyName: application.company.name }, "docx") };
 }
 
 // --- Word -------------------------------------------------------------------

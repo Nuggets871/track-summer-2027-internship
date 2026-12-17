@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
@@ -17,6 +18,10 @@ import { buildCvFromProfile } from "@/lib/cv-from-profile";
 import { normalizeCvContent, parseCvContent, type CvContent } from "@/lib/cv-content";
 import { selectRelevantCvContent } from "@/lib/cv-selection";
 import { logActivity } from "@/lib/data/activity";
+import { adaptCvTemplate } from "@/lib/ai/prompts/cv-template";
+import { readTemplateParagraphs, type TemplateParagraphEdit } from "@/lib/docx-template";
+import { readStoredDocument } from "@/lib/document-storage";
+import { wrapUntrusted, UNTRUSTED_DATA_RULE } from "@/lib/ai/prompts/shared";
 
 async function buildProfileSummary() {
   const profile = await getProfile();
@@ -171,19 +176,25 @@ export async function askOpportunityAssistantAction(applicationId: string, rawMe
   return { reply, history: nextHistory };
 }
 
+/** How the example email guides a new message: its manner, never its facts. */
+const SPONTANEOUS_REFERENCE_RULE = `
+
+Le candidat fournit un mail de candidature spontanée qu'il a déjà envoyé, entre balises <reference_message>. Prends-le comme modèle de forme : même ton, même registre (tutoiement ou vouvoiement), même longueur à peu près, même ordre des idées, mêmes façons d'ouvrir et de conclure. Le contenu, lui, vient de cette entreprise et du profil : ne reprends aucun fait propre à l'entreprise du modèle, et garde les règles de longueur du canal. ${UNTRUSTED_DATA_RULE}`;
+
 export async function generateSpontaneousMessage(applicationId: string) {
   const [application, profile] = await Promise.all([getApplicationContext(applicationId), getProfile()]);
   if (application.applicationType !== "SPONTANEOUS") throw new Error("Cette candidature n'est pas spontanée.");
   const channel = application.outreachChannel ?? "EMAIL";
   const limit = channel === "LINKEDIN" ? "600 caractères maximum" : "180 mots maximum";
+  const reference = profile.spontaneousMessageReference?.trim() || null;
   const reply = await aiChat([
     {
       role: "system",
-      content: `Tu rédiges un premier message de candidature spontanée en français pour le canal ${channel}. ${limit}. Pas de tiret cadratin, pas de formule « ce n'est pas X, c'est Y », pas de liste mécanique de qualités ni de cliché. N'invente rien. Le message doit préciser le rôle recherché, une raison propre à l'entreprise et une preuve concrète de valeur issue du profil. N'ajoute pas d'objet d'e-mail ni de signature.`,
+      content: `Tu rédiges un premier message de candidature spontanée en français pour le canal ${channel}. ${limit}. Pas de tiret cadratin, pas de formule « ce n'est pas X, c'est Y », pas de liste mécanique de qualités ni de cliché. N'invente rien. Le message doit préciser le rôle recherché, une raison propre à l'entreprise et une preuve concrète de valeur issue du profil. N'ajoute pas d'objet d'e-mail ni de signature.${reference ? SPONTANEOUS_REFERENCE_RULE : ""}`,
     },
     {
       role: "user",
-      content: `ENTREPRISE : ${application.company.name}\nRÔLE VISÉ : ${application.targetRole ?? application.title}\nDESTINATAIRE : ${application.recipientName ?? "non précisé"}\nRECHERCHE ENTREPRISE : ${application.companyResearch ?? "non renseignée"}\nPROFIL :\n${buildProfileContext(profile, { includeContact: false, includeCv: false })}`,
+      content: `ENTREPRISE : ${application.company.name}\nRÔLE VISÉ : ${application.targetRole ?? application.title}\nDESTINATAIRE : ${application.recipientName ?? "non précisé"}\nRECHERCHE ENTREPRISE : ${application.companyResearch ?? "non renseignée"}\nPROFIL :\n${buildProfileContext(profile, { includeContact: false, includeCv: false })}${reference ? `\n\nMAIL MODÈLE DU CANDIDAT :\n${wrapUntrusted("reference_message", reference.slice(0, 6_000))}` : ""}`,
     },
   ], { temperature: 0.4 });
   if (!reply) throw new Error("L'IA n'est pas disponible.");
@@ -363,6 +374,64 @@ export async function saveCvContent(applicationId: string, content: CvContent) {
     update: { content: JSON.stringify(normalized) },
   });
   revalidatePath(`/opportunities/${applicationId}`);
+  revalidatePath(`/opportunities/${applicationId}/cv`);
+}
+
+// --- CV written into the candidate's Word model --------------------------
+
+/** The Word model of the account, read; throws a readable error without one. */
+async function loadCvTemplate(profile: Awaited<ReturnType<typeof getProfile>>) {
+  if (!profile.cvTemplateDocumentId) throw new Error("Ajoute d'abord ton CV Word dans Documents > Mes modèles.");
+  const bytes = await readStoredDocument(profile.id, profile.cvTemplateDocumentId);
+  if (!bytes) throw new Error("Ton modèle de CV est introuvable : importe-le de nouveau dans Documents.");
+  return { documentId: profile.cvTemplateDocumentId, paragraphs: await readTemplateParagraphs(bytes) };
+}
+
+export async function generateCvFromTemplate(applicationId: string, language: CvLanguage) {
+  const application = await getApplicationContext(applicationId);
+  const profile = await getProfile();
+  if (!(await isAiConfigured())) throw new Error("Configure une clé dans Paramètres > IA pour adapter ton modèle.");
+  const template = await loadCvTemplate(profile);
+  const { matchedSkills, input } = await cvInput(application, profile, language);
+
+  const changes = await adaptCvTemplate({ ...input, paragraphs: template.paragraphs });
+  if (!changes) throw new Error("L'IA n'a pas répondu, réessaie dans un instant.");
+  const edits: TemplateParagraphEdit[] = template.paragraphs.map((paragraph) => ({
+    id: paragraph.id,
+    original: paragraph.segments,
+    segments: changes.has(paragraph.id) ? (changes.get(paragraph.id) ?? null) : paragraph.segments,
+  }));
+  const templateContent = JSON.stringify(edits);
+
+  await prisma.generatedCv.upsert({
+    where: { applicationId },
+    create: {
+      applicationId,
+      companyId: application.companyId,
+      status: "DRAFT",
+      version: "v1",
+      language,
+      templateContent,
+      templateDocumentId: template.documentId,
+      personalizedElements: matchedSkills.join(", "),
+    },
+    update: { language, templateContent, templateDocumentId: template.documentId, personalizedElements: matchedSkills.join(", ") },
+  });
+  await logActivity(applicationId, "CV", `CV adapté dans ton modèle Word (${changes.size} ligne${changes.size > 1 ? "s" : ""} modifiée${changes.size > 1 ? "s" : ""})`);
+  revalidatePath(`/opportunities/${applicationId}/cv`);
+  revalidatePath("/documents");
+  return { edits, changed: changes.size };
+}
+
+const templateEditsSchema = z
+  .array(z.object({ id: z.number().int().positive(), original: z.array(z.string().max(4_000)), segments: z.array(z.string().max(4_000)).nullable() }))
+  .max(2_000);
+
+/** Saves the lines corrected by hand in the editor. */
+export async function saveCvTemplateContent(applicationId: string, edits: TemplateParagraphEdit[]) {
+  await assertActiveApplication(applicationId);
+  const parsed = templateEditsSchema.parse(edits);
+  await prisma.generatedCv.update({ where: { applicationId }, data: { templateContent: JSON.stringify(parsed) } });
   revalidatePath(`/opportunities/${applicationId}/cv`);
 }
 

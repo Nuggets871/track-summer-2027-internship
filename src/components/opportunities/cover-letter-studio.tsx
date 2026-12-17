@@ -238,7 +238,7 @@ export function CoverLetterStudio({
               <CardDescription>
                 {hasReference
                   ? "Ancrée sur ta lettre de référence et ton profil."
-                  : "Basée sur ton profil · ajoute une lettre de référence dans Profil pour caler la voix."}
+                  : "Basée sur ton profil · ajoute une lettre de référence dans Documents pour caler la voix."}
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
