@@ -37,7 +37,7 @@ export function LetterSketch() {
         <div>
           <p className="mb-3 text-[14px] text-muted-foreground lg:mt-2.5">Plume gardera ta voix.</p>
           <Link
-            href="/profile#lettre-reference"
+            href="/documents#mes-modeles"
             className="inline-flex h-[38px] items-center rounded-full bg-primary-soft px-4 text-[14px] font-semibold text-primary-soft-foreground transition-colors hover:bg-nav-active"
           >
             Importer

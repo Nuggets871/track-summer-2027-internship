@@ -14,14 +14,11 @@ import {
 } from "@/lib/actions/profile";
 
 /**
- * The reference letter, behind one button in the page header.
- *
- * It used to be a card at the foot of a long page: most people never scrolled
- * that far, and the profile itself is what the page is about. Here it is a
- * tool opened on demand, with the same three states in one dialog: none yet,
+ * The reference letter, behind one button among the models of the Documents
+ * page: a tool opened on demand, with three states in one dialog: none yet,
  * one stored (read or replace it), and the text editor.
  */
-export function ReferenceLetterPanel({ hasLetter }: { hasLetter: boolean }) {
+export function ReferenceLetterPanel({ hasLetter, label = "Lettre de référence", size = "default" }: { hasLetter: boolean; label?: string; size?: "default" | "sm" }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
@@ -91,10 +88,10 @@ export function ReferenceLetterPanel({ hasLetter }: { hasLetter: boolean }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={buttonVariants({ variant: "soft", shape: "pill" })}
+        className={buttonVariants({ variant: "soft", shape: "pill", size })}
       >
         <FileSignature />
-        Lettre de référence
+        {label}
       </button>
 
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
