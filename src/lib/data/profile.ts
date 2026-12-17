@@ -38,6 +38,8 @@ export type AppProfile = ProfileForMatching & {
   cvParsedAt: Date | null;
   coverLetterReference: string | null;
   coverLetterReferenceDocumentId: string | null;
+  spontaneousMessageReference: string | null;
+  cvTemplateDocumentId: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -91,6 +93,8 @@ export async function getProfile(): Promise<AppProfile> {
     cvParsedAt: row.cvParsedAt,
     coverLetterReference: row.coverLetterReference,
     coverLetterReferenceDocumentId: row.coverLetterReferenceDocumentId,
+    spontaneousMessageReference: row.spontaneousMessageReference,
+    cvTemplateDocumentId: row.cvTemplateDocumentId,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
