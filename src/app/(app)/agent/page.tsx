@@ -32,9 +32,11 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
     <div className="flex w-full flex-col gap-6">
       <PageHeader title="Agent IA" meta={<McpMonitor summary={summary} />} />
 
-      {/* Keyed on the tab so a link to ?tab=… switches it on a client
-          navigation too: Radix only reads defaultValue when it mounts. */}
-      <Tabs key={openTab} defaultValue={openTab}>
+      {/* Keyed on the tab asked in the link, so a link to ?tab=… switches it
+          on a client navigation too: Radix only reads defaultValue when it
+          mounts. Not on the fallback: the first connection flips it to
+          "pistes", and a remount would close the window showing its key. */}
+      <Tabs key={tab && TABS.includes(tab) ? tab : "default"} defaultValue={openTab}>
         <TabsList>
           <TabsTrigger value="pistes">
             Pistes <span className="tabular-nums text-subtle-foreground">{leadCount}</span>

@@ -22,6 +22,7 @@ type JobAnalysisView = {
   eligibilityNotesList: string[];
   recommendation: string | null;
   analyzedAt: Date;
+  extractionMethod?: string;
 } | null;
 
 export function OpportunityFit({
@@ -40,7 +41,11 @@ export function OpportunityFit({
       <CardHeader className="flex flex-row items-center justify-between space-y-0">
         <div>
           <CardTitle>Compatibilité</CardTitle>
-          <CardDescription>Match Score & éligibilité, calculés à partir de ton profil.</CardDescription>
+          <CardDescription>
+            {jobAnalysis?.extractionMethod === "ASSISTANT"
+              ? "Estimés par ton assistant connecté, à partir de ton profil."
+              : "Match Score & éligibilité, calculés à partir de ton profil."}
+          </CardDescription>
         </div>
         <Button
           size="sm"
