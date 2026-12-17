@@ -14,7 +14,7 @@ type RequestUser = {
   email: string;
   /** The assistant connection an MCP call came through, to name it in the
    * activity log. Absent in the browser and for the instance-wide token. */
-  mcpConnection?: { id: string; name: string };
+  mcpConnection?: { id: string; name: string; access?: "STANDARD" | "FULL" };
 };
 
 const storage = new AsyncLocalStorage<RequestUser>();
@@ -27,6 +27,13 @@ export function runAsUser<T>(user: RequestUser, callback: () => T): T {
 /** The account bound to the current request, if any. */
 export function currentRequestUser(): RequestUser | undefined {
   return storage.getStore();
+}
+
+/** Whether the current MCP call may use the editing tools: only a personal
+ * connection its owner raised to full access. The instance-wide token of an
+ * older setup, and the browser, never. */
+export function hasFullMcpAccess(): boolean {
+  return currentRequestUser()?.mcpConnection?.access === "FULL";
 }
 
 /** The label a lead brought by an assistant carries: the connection's name,

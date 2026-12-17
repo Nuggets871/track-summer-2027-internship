@@ -2,21 +2,24 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Copy, MessageCircle, Plug, Plus, RefreshCw, Sparkles, SquareTerminal, Unplug, type LucideIcon } from "lucide-react";
+import { Check, Copy, KeyRound, MessageCircle, Plug, Plus, RefreshCw, ShieldCheck, Sparkles, SquareTerminal, Unplug, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Hint } from "@/components/ui/tooltip";
+import { Badge } from "@/components/ui/badge";
+import { AccessChoice, ACCESS_LEVELS } from "@/components/inbox/access-choice";
 import {
   createMcpConnection,
   mcpConnectionLastUse,
   renewMcpConnection,
   revokeMcpConnection,
+  setMcpConnectionAccess,
   type CreatedMcpConnection,
 } from "@/lib/actions/mcp-connections";
 import type { McpConnectionRow } from "@/lib/data/mcp";
-import type { McpClient } from "@/lib/mcp/connections";
+import type { McpAccess, McpClient } from "@/lib/mcp/connections";
 import { cn, formatDate } from "@/lib/utils";
 
 const MAX_CONNECTIONS = 10;
@@ -31,11 +34,18 @@ const CLIENTS: Record<McpClient, { label: string; hint: string; icon: LucideIcon
 const CLIENT_ORDER: McpClient[] = ["chatgpt", "claude", "code", "other"];
 
 /** What to ask once it is plugged in: the first sentence is the hardest. */
-const FIRST_REQUESTS = [
-  "Trouve-moi 10 offres de stage qui collent à mon profil et ajoute-les à mes pistes.",
-  "Liste 5 entreprises à qui envoyer une candidature spontanée.",
-  "Prépare le CV et la lettre de ma candidature la plus récente.",
-];
+const FIRST_REQUESTS: Record<McpAccess, string[]> = {
+  STANDARD: [
+    "Trouve-moi 10 offres de stage qui collent à mon profil et ajoute-les à mes pistes.",
+    "Liste 5 entreprises à qui envoyer une candidature spontanée.",
+    "Prépare le CV et la lettre de ma candidature la plus récente.",
+  ],
+  FULL: [
+    "Relis mon profil et propose-moi ce qu'il faudrait compléter, puis mets-le à jour avec mon accord.",
+    "Estime ma compatibilité avec chacune de mes candidatures sans analyse.",
+    "Écris toi-même le CV et la lettre de ma candidature la plus récente.",
+  ],
+};
 
 function since(date: Date): string {
   const minutes = Math.round((Date.now() - new Date(date).getTime()) / 60_000);
@@ -243,7 +253,7 @@ function SetupDialog({ connection, onClose }: { connection: CreatedMcpConnection
 
               <div className="flex flex-col gap-1.5">
                 <span className="text-[13px] font-semibold text-foreground">Pour commencer, demande-lui</span>
-                {FIRST_REQUESTS.map((request) => (
+                {FIRST_REQUESTS[connection.access].map((request) => (
                   <button
                     key={request}
                     type="button"
@@ -271,14 +281,17 @@ function SetupDialog({ connection, onClose }: { connection: CreatedMcpConnection
 function ConnectionRow({
   connection,
   pending,
+  onAccess,
   onRenew,
   onRevoke,
 }: {
   connection: McpConnectionRow;
   pending: boolean;
+  onAccess: () => void;
   onRenew: () => void;
   onRevoke: () => void;
 }) {
+  const full = connection.access === "FULL";
   const { icon: Icon, tint } = CLIENTS[connection.client];
   const live = connection.lastUsedAt !== null;
   return (
@@ -292,6 +305,10 @@ function ConnectionRow({
           <Hint label={`Clé se terminant par ${connection.tokenHint}, créée le ${formatDate(connection.createdAt)}`}>
             <span className="font-mono text-[11px] font-normal text-subtle-foreground">…{connection.tokenHint}</span>
           </Hint>
+          <Badge variant={full ? "warning" : "outline"} className="h-5 px-2 text-[11px]">
+            {full ? <KeyRound className="size-3" /> : <ShieldCheck className="size-3" />}
+            {ACCESS_LEVELS[connection.access].label}
+          </Badge>
         </p>
         <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
           <span className={cn("inline-flex items-center gap-1.5 font-medium", live ? "text-success" : "text-warning")}>
@@ -307,6 +324,11 @@ function ConnectionRow({
         </p>
       </div>
       <div className="flex items-center gap-1">
+        <Hint label={full && connection.accessChangedAt ? `Accès complet depuis le ${formatDate(connection.accessChangedAt)}` : "Choisir ce que cet assistant peut faire"}>
+          <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={onAccess}>
+            {full ? <KeyRound /> : <ShieldCheck />} Accès
+          </Button>
+        </Hint>
         <Hint label={live ? "Remplacer la clé, si elle a fuité ou que tu l'as perdue" : "Afficher une nouvelle clé à coller"}>
           <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={onRenew}>
             <RefreshCw /> Nouvelle clé
@@ -321,6 +343,89 @@ function ConnectionRow({
 }
 
 /**
+ * The access of a new connection, chosen before its key is made: standard by
+ * default, full only when the person picks it and confirms with the button.
+ */
+function CreateDialog({
+  client,
+  pending,
+  onCreate,
+  onClose,
+}: {
+  client: McpClient | null;
+  pending: boolean;
+  onCreate: (client: McpClient, access: McpAccess) => void;
+  onClose: () => void;
+}) {
+  const [access, setAccess] = useState<McpAccess>("STANDARD");
+  return (
+    <Dialog open={client !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent size="lg">
+        {client && (
+          <>
+            <DialogHeader>
+              <DialogTitle>Que peut faire {CLIENTS[client].label.split(",")[0]} ?</DialogTitle>
+              <DialogDescription>Tu pourras changer cet accès à tout moment depuis la liste des connexions.</DialogDescription>
+            </DialogHeader>
+            <DialogBody className="pb-5">
+              <AccessChoice value={access} onChange={setAccess} disabled={pending} />
+            </DialogBody>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
+                Annuler
+              </Button>
+              <Button type="button" onClick={() => onCreate(client, access)} disabled={pending}>
+                {access === "FULL" ? "Créer avec l'accès complet" : "Créer la connexion"}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Changes what an existing connection may do. */
+function AccessDialog({
+  connection,
+  pending,
+  onSave,
+  onClose,
+}: {
+  connection: McpConnectionRow | null;
+  pending: boolean;
+  onSave: (connection: McpConnectionRow, access: McpAccess) => void;
+  onClose: () => void;
+}) {
+  const [access, setAccess] = useState<McpAccess>(connection?.access ?? "STANDARD");
+  return (
+    <Dialog open={connection !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent size="lg">
+        {connection && (
+          <>
+            <DialogHeader>
+              <DialogTitle>Accès de {connection.name}</DialogTitle>
+              <DialogDescription>Le changement vaut dès son prochain appel, sans nouvelle clé.</DialogDescription>
+            </DialogHeader>
+            <DialogBody className="pb-5">
+              <AccessChoice value={access} onChange={setAccess} disabled={pending} />
+            </DialogBody>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={onClose} disabled={pending}>
+                Annuler
+              </Button>
+              <Button type="button" onClick={() => onSave(connection, access)} disabled={pending || access === connection.access}>
+                Enregistrer
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
  * Agent IA > Connexions. With nothing connected, it explains what an
  * assistant does here and lets the person pick one; once connected, each
  * assistant has its status and can get a new key or be cut off.
@@ -328,6 +433,8 @@ function ConnectionRow({
 export function AgentConnections({ connections }: { connections: McpConnectionRow[] }) {
   const [setup, setSetup] = useState<CreatedMcpConnection | null>(null);
   const [picking, setPicking] = useState(false);
+  const [choosingFor, setChoosingFor] = useState<McpClient | null>(null);
+  const [editingAccess, setEditingAccess] = useState<McpConnectionRow | null>(null);
   const [pending, startTransition] = useTransition();
   const { confirm, confirmDialog } = useConfirm();
 
@@ -337,10 +444,38 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
       return;
     }
     setPicking(false);
+    setChoosingFor(null);
     setSetup(result.connection);
   };
 
-  const create = (client: McpClient) => startTransition(async () => open(await createMcpConnection(CLIENTS[client].label.split(",")[0], client)));
+  const choose = (client: McpClient) => {
+    setPicking(false);
+    setChoosingFor(client);
+  };
+
+  const create = (client: McpClient, access: McpAccess) =>
+    startTransition(async () => open(await createMcpConnection(CLIENTS[client].label.split(",")[0], client, access)));
+
+  const changeAccess = async (connection: McpConnectionRow, access: McpAccess) => {
+    if (access === "FULL") {
+      const accepted = await confirm({
+        title: "Donner l'accès complet",
+        message: `${connection.name} pourra modifier ton profil, tes candidatures et tes documents depuis sa propre IA. Tu peux revenir à l'accès standard à tout moment.`,
+        confirmLabel: "Donner l'accès complet",
+        destructive: false,
+      });
+      if (!accepted) return;
+    }
+    startTransition(async () => {
+      const result = await setMcpConnectionAccess(connection.id, access);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      setEditingAccess(null);
+      toast.success(access === "FULL" ? `${connection.name} a l'accès complet` : `${connection.name} revient à l'accès standard`);
+    });
+  };
 
   const renew = async (connection: McpConnectionRow) => {
     if (connection.lastUsedAt) {
@@ -371,6 +506,8 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
   const dialogs = (
     <>
       <SetupDialog key={setup?.key ?? "none"} connection={setup} onClose={() => setSetup(null)} />
+      <CreateDialog key={`create-${choosingFor ?? "none"}`} client={choosingFor} pending={pending} onCreate={create} onClose={() => setChoosingFor(null)} />
+      <AccessDialog key={`access-${editingAccess?.id ?? "none"}`} connection={editingAccess} pending={pending} onSave={changeAccess} onClose={() => setEditingAccess(null)} />
       {confirmDialog}
     </>
   );
@@ -401,8 +538,8 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
           </div>
         </div>
         <div className="border-t border-border p-6 md:px-8">
-          <ClientTiles onPick={create} disabled={pending} />
-          <p className="mt-3 text-[12px] text-muted-foreground">Il ne voit que ton compte, et tu peux le déconnecter à tout moment.</p>
+          <ClientTiles onPick={choose} disabled={pending} />
+          <p className="mt-3 text-[12px] text-muted-foreground">Il ne voit que ton compte, avec l&apos;accès que tu choisis, et tu peux le déconnecter à tout moment.</p>
         </div>
         {dialogs}
       </section>
@@ -413,7 +550,7 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
     <div className="flex flex-col gap-4">
       <ul className="overflow-hidden rounded-[22px] border border-border/70 bg-surface shadow-[var(--panel-shadow)]">
         {connections.map((connection) => (
-          <ConnectionRow key={connection.id} connection={connection} pending={pending} onRenew={() => renew(connection)} onRevoke={() => revoke(connection)} />
+          <ConnectionRow key={connection.id} connection={connection} pending={pending} onAccess={() => setEditingAccess(connection)} onRenew={() => renew(connection)} onRevoke={() => revoke(connection)} />
         ))}
       </ul>
       <Button type="button" variant="soft" shape="pill" className="self-start" disabled={pending || connections.length >= MAX_CONNECTIONS} onClick={() => setPicking(true)}>
@@ -426,7 +563,7 @@ export function AgentConnections({ connections }: { connections: McpConnectionRo
             <DialogTitle>Quel assistant brancher ?</DialogTitle>
           </DialogHeader>
           <DialogBody className="pb-5">
-            <ClientTiles onPick={create} disabled={pending} />
+            <ClientTiles onPick={choose} disabled={pending} />
           </DialogBody>
         </DialogContent>
       </Dialog>

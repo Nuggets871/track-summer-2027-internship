@@ -217,6 +217,13 @@ model McpConnection {
   tokenHash  String    @unique
   /// The key's last four characters, to tell two connections apart.
   tokenHint  String
+  /// What the assistant may do: STANDARD (find offers, read, prepare with
+  /// the app's AI) or FULL (also edit the profile, the applications, the
+  /// documents and the compatibility with its own AI). FULL is only ever set
+  /// by the owner, from Agent IA > Connexions.
+  access     String    @default("STANDARD")
+  /// When the access was last changed, to show since when it holds.
+  accessChangedAt DateTime?
   createdAt  DateTime  @default(now())
   lastUsedAt DateTime?
 
@@ -534,7 +541,7 @@ model JobAnalysis {
   application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
 
   sourceUrl        String?
-  extractionMethod String // STRUCTURED_DATA | HEURISTIC | MANUAL_PASTE
+  extractionMethod String // STRUCTURED_DATA | AI_ENHANCED | HEURISTIC | MANUAL_PASTE | ASSISTANT
   rawExtractedText String? // truncated readable text used for extraction, kept for transparency
 
   responsibilities        String?

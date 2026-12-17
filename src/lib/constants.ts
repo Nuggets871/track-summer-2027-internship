@@ -353,6 +353,7 @@ export const EXTRACTION_METHODS = [
   { value: "AI_ENHANCED", label: "Analyse IA + données structurées" },
   { value: "HEURISTIC", label: "Analyse du texte de la page" },
   { value: "MANUAL_PASTE", label: "Texte collé manuellement" },
+  { value: "ASSISTANT", label: "Estimée par ton assistant" },
 ] as const;
 
 export const ELIGIBILITY_STATUSES = [
