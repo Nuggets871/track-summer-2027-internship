@@ -6,13 +6,14 @@ import { JourneyCard } from "@/components/onboarding/journey-card";
 import { getSessionUser } from "@/lib/auth/session";
 import { profileDisplayName } from "@/lib/data/profile";
 import { getCurrentTheme } from "@/lib/data/theme";
-import { getAmbiance, type Ambiance } from "@/lib/ambiance";
+import { getAmbiance, isForestAmbiance, type Ambiance } from "@/lib/ambiance";
 import { buildSceneModel, type SceneModel } from "@/lib/scenes/pipeline";
 import { renderHomeScene, type SceneDetails, type SceneVariant } from "@/lib/scenes";
 import { daysUntil } from "@/lib/utils";
 import { PasteField } from "@/components/home/paste-field";
 import { SceneLinks } from "@/components/home/scene-links";
 import { LetterSketch } from "@/components/home/letter-sketch";
+import { HeroUndergrowth, RecentUndergrowth } from "@/components/home/forest-undergrowth";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Accueil" };
@@ -167,8 +168,10 @@ function Hero({ data, ambiance, palette, model }: { data: HomeData; ambiance: Am
         )}
       </div>
       {/* Below a wide laptop width the scene comes under the text. Where it does
-          not fit, it scrolls sideways, starting from its right, where the figures are. */}
-      <div dir="rtl" className="@container overflow-x-auto [scrollbar-width:thin] xl:hidden">
+          not fit, it scrolls sideways, starting from its right, where the figures are.
+          On a phone a forest leaves it out: the forest grows around the card
+          instead (forest-undergrowth.tsx). */}
+      <div dir="rtl" className={cn("@container overflow-x-auto [scrollbar-width:thin] xl:hidden", isForestAmbiance(ambiance.id) && "max-md:hidden")}>
         <Layer dir="ltr" className="flex w-max">
           <SceneLayer variants={variants} view="narrow" />
         </Layer>
@@ -177,7 +180,7 @@ function Hero({ data, ambiance, palette, model }: { data: HomeData; ambiance: Am
   );
 }
 
-function Recent({ items }: { items: HomeData["recent"] }) {
+function Recent({ items, ambiance }: { items: HomeData["recent"]; ambiance: Ambiance }) {
   return (
     <section aria-labelledby="titre-reprendre" className="min-w-0">
       <div className="mb-1.5 flex items-baseline justify-between">
@@ -191,29 +194,32 @@ function Recent({ items }: { items: HomeData["recent"] }) {
       {items.length === 0 ? (
         <p className="border-t border-border py-3 text-[14px] text-muted-foreground">Colle le lien d&apos;une offre pour commencer.</p>
       ) : (
-        <ul>
-          {items.map((item) => {
-            const faded = item.statusKey === "REJECTED" || item.statusKey === "ARCHIVED";
-            return (
-              <li key={item.id}>
-                <Link
-                  href={`/opportunities/${item.applicationId}`}
-                  className={cn("group grid min-h-11 grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3.5 border-t border-border py-2 text-[14px] sm:grid-cols-[200px_minmax(0,1fr)_auto_auto_16px]")}
-                >
-                  <span className={cn("truncate", faded ? "text-muted-foreground" : "font-semibold")}>{item.company}</span>
-                  <span className="hidden truncate text-muted-foreground sm:block">{item.title}</span>
-                  <span className="hidden text-[12px] tabular-nums text-muted-foreground sm:block">
-                    {item.matchScore !== null ? `Match ${item.matchScore} %` : ""}
-                  </span>
-                  <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-medium", STATUS_PILL[item.statusKey] ?? STATUS_PILL.SAVED)}>
-                    {item.status}
-                  </span>
-                  <ChevronRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="relative">
+          {isForestAmbiance(ambiance.id) && <RecentUndergrowth ambiance={ambiance.id} />}
+          <ul>
+            {items.map((item) => {
+              const faded = item.statusKey === "REJECTED" || item.statusKey === "ARCHIVED";
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={`/opportunities/${item.applicationId}`}
+                    className={cn("group grid min-h-11 grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-x-3.5 border-t border-border py-2 text-[14px] sm:grid-cols-[200px_minmax(0,1fr)_auto_auto_16px]")}
+                  >
+                    <span className={cn("truncate", faded ? "text-muted-foreground" : "font-semibold")}>{item.company}</span>
+                    <span className="hidden truncate text-muted-foreground sm:block">{item.title}</span>
+                    <span className="hidden text-[12px] tabular-nums text-muted-foreground sm:block">
+                      {item.matchScore !== null ? `Match ${item.matchScore} %` : ""}
+                    </span>
+                    <span className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-medium", STATUS_PILL[item.statusKey] ?? STATUS_PILL.SAVED)}>
+                      {item.status}
+                    </span>
+                    <ChevronRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </section>
   );
@@ -226,7 +232,14 @@ export default async function HomePage() {
   const ambiance = getAmbiance(look.ambiance);
 
   const greetingRow = (
-    <p className={cn("mb-3 flex flex-wrap items-center gap-2.5 text-[17px] font-medium tracking-[-0.01em]", ambiance.id === "cercle" && "justify-center")}>
+    <p
+      className={cn(
+        "mb-3 flex flex-wrap items-center gap-2.5 text-[17px] font-medium tracking-[-0.01em]",
+        ambiance.id === "cercle" && "justify-center",
+        // on a phone, room for the moss and mushrooms on the card's top edge
+        isForestAmbiance(ambiance.id) && "max-md:mb-9",
+      )}
+    >
       {greeting()}
       {firstName ? `, ${firstName}` : ""}
       <span className="inline-flex h-6 items-center rounded-full bg-primary-soft px-2.5 text-[12px] font-medium text-primary-soft-foreground">{todayLabel()}</span>
@@ -252,12 +265,15 @@ export default async function HomePage() {
   return (
     <div className="flex w-full flex-col">
       {greetingRow}
-      <Hero data={data} ambiance={ambiance} palette={look.palette} model={model} />
+      <div className="relative">
+        <Hero data={data} ambiance={ambiance} palette={look.palette} model={model} />
+        {isForestAmbiance(ambiance.id) && <HeroUndergrowth ambiance={ambiance.id} />}
+      </div>
       <div className={cn("mt-4", ambiance.id === "cercle" ? "xl:mx-auto xl:-mt-9 xl:w-full xl:max-w-[880px]" : "xl:mx-10 xl:-mt-9")}>
         <PasteField prominent={data.today.length === 0} />
       </div>
       <div className={cn("mt-8 grid gap-10 px-1.5", !data.hasCoverLetter && "lg:grid-cols-[minmax(0,1fr)_260px]")}>
-        <Recent items={data.recent} />
+        <Recent items={data.recent} ambiance={ambiance} />
         {!data.hasCoverLetter && <LetterSketch />}
       </div>
     </div>
