@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AutoTextarea } from "@/components/profile/auto-textarea";
+import { Textarea } from "@/components/ui/textarea";
 import {
   clearReferenceCoverLetter,
   importReferenceCoverLetter,
@@ -95,7 +95,7 @@ export function ReferenceLetterPanel({ hasLetter, label = "Lettre de référence
       </button>
 
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
-        <DialogContent size="lg">
+        <DialogContent size={editingText ? "xl" : "lg"} className={editingText ? "flex h-[92dvh] max-h-[92dvh] flex-col" : undefined}>
           <DialogHeader>
             <DialogTitle>Lettre de motivation de référence</DialogTitle>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
@@ -104,15 +104,14 @@ export function ReferenceLetterPanel({ hasLetter, label = "Lettre de référence
             </p>
           </DialogHeader>
 
-          <DialogBody className="pb-3">
+          <DialogBody className={editingText ? "min-h-0 flex-1 pb-3" : "pb-3"}>
             {editingText ? (
-              <div className="flex flex-col gap-2">
+              <div className="flex h-full flex-col gap-2">
                 <p className="text-[11.5px] text-muted-foreground">
                   Le texte extrait du fichier. Corrige-le si l&apos;extraction a laissé des artefacts.
                 </p>
-                <AutoTextarea
-                  minRows={14}
-                  maxHeight={520}
+                <Textarea
+                  className="min-h-0 flex-1 resize-none overflow-y-auto leading-relaxed"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   aria-label="Texte de la lettre de référence"
