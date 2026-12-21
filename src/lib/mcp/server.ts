@@ -6,13 +6,17 @@ import * as z from "zod/v4";
 import { addInternships, listInternships, MAX_INTERNSHIPS_PER_CALL } from "@/lib/internships";
 import { addSpontaneousTargets, MAX_SPONTANEOUS_TARGETS_PER_CALL } from "@/lib/spontaneous-targets";
 import {
+  adaptCvToTemplateTool,
   appendNote,
   buildApplicationPack,
   convertLeadTool,
   discardLeadTool,
   generateCoverLetterTool,
   generateCvTool,
+  generateSpontaneousMessageTool,
   getCandidateProfile,
+  getDocumentModels,
+  getTodayAgenda,
   listApplications,
   listPipelineStages,
   markSent,
@@ -21,6 +25,7 @@ import {
 import { hasFullMcpAccess } from "@/lib/auth/request-user";
 import { registerFullAccessTools } from "@/lib/mcp/full-access-server";
 import { textResult, errorResult } from "@/lib/mcp/results";
+import { createdLeads, trackChanges } from "@/lib/mcp/change-log";
 
 /**
  * MCP server exposed to ChatGPT / coding agents at /mcp. Tools are intentionally
@@ -63,7 +68,7 @@ export async function buildMcpServer(): Promise<McpServer> {
     },
     async ({ internships }) => {
       try {
-        return textResult({ results: await addInternships(internships) });
+        return textResult({ results: await trackChanges("addInternships", [], () => addInternships(internships), { created: createdLeads }) });
       } catch (error) {
         return errorResult("Ajout impossible", error);
       }
@@ -100,7 +105,7 @@ export async function buildMcpServer(): Promise<McpServer> {
     },
     async ({ targets }) => {
       try {
-        return textResult({ results: await addSpontaneousTargets(targets) });
+        return textResult({ results: await trackChanges("addSpontaneousTargets", [], () => addSpontaneousTargets(targets), { created: createdLeads }) });
       } catch (error) {
         return errorResult("Ajout impossible", error);
       }
@@ -281,6 +286,73 @@ export async function buildMcpServer(): Promise<McpServer> {
         return textResult(await generateCvTool(applicationId, language ?? "FR"));
       } catch (error) {
         return errorResult("Génération impossible", error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "generateSpontaneousMessage",
+    {
+      description:
+        "Rédige avec l'IA de l'app le premier message d'une candidature spontanée (applicationType SPONTANEOUS), dans le ton, la longueur et la structure du mail modèle de l'utilisateur s'il en a un. Le message est enregistré comme brouillon de la candidature et renvoyé.",
+      inputSchema: z.object({ applicationId: z.string().describe("Identifiant de la candidature spontanée") }),
+    },
+    async ({ applicationId }) => {
+      try {
+        return textResult(await generateSpontaneousMessageTool(applicationId));
+      } catch (error) {
+        return errorResult("Rédaction impossible", error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "adaptCvToTemplate",
+    {
+      description:
+        "Adapte à une candidature le CV Word modèle de l'utilisateur avec l'IA de l'app : la mise en page reste la sienne, seul le texte des lignes change. Nécessite un CV Word modèle (voir getDocumentModels). Renvoie le nombre de lignes modifiées et le lien de téléchargement Word.",
+      inputSchema: z.object({
+        applicationId: z.string().describe("Identifiant de la candidature"),
+        language: z.enum(["FR", "EN"]).optional().describe("Langue du CV (défaut FR)"),
+      }),
+    },
+    async ({ applicationId, language }) => {
+      try {
+        return textResult(await adaptCvToTemplateTool(applicationId, language ?? "FR"));
+      } catch (error) {
+        return errorResult("Adaptation impossible", error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "getDocumentModels",
+    {
+      description:
+        "Indique quels modèles l'utilisateur a fournis : lettre de référence, mail de candidature spontanée, CV Word dont la mise en page est gardée. Avec l'accès complet, renvoie aussi le texte des deux premiers.",
+      inputSchema: z.object({}),
+    },
+    async () => {
+      try {
+        return textResult(await getDocumentModels());
+      } catch (error) {
+        return errorResult("Lecture impossible", error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "getTodayAgenda",
+    {
+      description:
+        "Ce qu'il y a à faire aujourd'hui, le plus urgent d'abord : dates limites proches des candidatures pas encore envoyées, prochaines actions arrivées à échéance, relances dues, candidatures dont la lettre et le CV sont prêts mais pas envoyées, candidatures sans réponse depuis trop longtemps, et nombre de pistes à trier. Chaque élément porte l'identifiant de sa candidature. À appeler en début de conversation quand l'utilisateur demande quoi faire.",
+      inputSchema: z.object({}),
+    },
+    async () => {
+      try {
+        return textResult(await getTodayAgenda());
+      } catch (error) {
+        return errorResult("Lecture impossible", error);
       }
     },
   );

@@ -45,14 +45,16 @@ export function mcpInstructions(
     facts.length ? `\n${facts.join("\n")}` : `\nSon profil est encore vide : propose-lui de le remplir dans Stage Copilot avant de chercher des offres en son nom.`,
     "",
     "Pour travailler avec ces outils :",
+    `- Quand ${who} demande quoi faire, commence par getTodayAgenda : dates limites, actions dues, relances et candidatures prêtes à envoyer.`,
     `- Cherche des offres qui correspondent à ce profil et dépose-les avec addInternships (offres publiées) ou addSpontaneousTargets (entreprises à contacter). Elles arrivent dans les Pistes de son Agent IA, où ${who} les trie.`,
     "- Avant d'ajouter, appelle listInternships pour ne pas proposer ce qui est déjà suivi.",
-    "- Pour postuler, getApplicationPack donne l'offre, l'analyse et les réponses prêtes pour un formulaire ; generateCv et generateCoverLetter préparent les documents.",
+    "- Pour postuler, getApplicationPack donne l'offre, l'analyse et les réponses prêtes pour un formulaire ; generateCv et generateCoverLetter préparent les documents. S'il a fourni ses modèles (getDocumentModels), adaptCvToTemplate garde la mise en page de son CV Word et generateSpontaneousMessage écrit comme son mail de candidature spontanée.",
+    `- Chaque modification que tu fais est visible par ${who} dans Agent IA > Historique, qui peut l'annuler.`,
     "- Une coordonnée (email, téléphone, adresse) ne sert qu'à remplir une candidature : demande-la avec getCandidateProfile au moment d'en avoir besoin.",
     ...(fullAccess
       ? [
           "",
-          `${who} a donné l'accès complet à cette connexion : tu peux aussi gérer son profil (updateCandidateProfile, setReferenceCoverLetter, updateSearchPreferences), ses candidatures (updateApplication, deleteApplication, restoreApplication), ses documents (listDocuments, uploadDocument, deleteDocument) et la compatibilité (saveCompatibility, recalculateCompatibility).`,
+          `${who} a donné l'accès complet à cette connexion : tu peux aussi gérer son profil (updateCandidateProfile, setReferenceCoverLetter, setSpontaneousMessageReference, updateSearchPreferences), ses candidatures (updateApplication, deleteApplication, restoreApplication), ses documents (listDocuments, uploadDocument, deleteDocument) et la compatibilité (saveCompatibility, recalculateCompatibility).`,
           "- Écris toi-même le CV et la lettre avec ta propre IA : getDraftingContext donne la matière, saveCv et saveCoverLetter les enregistrent. generateCv et generateCoverLetter restent là pour passer par l'IA de l'application.",
           "- Estime toi-même la compatibilité d'une offre avec le profil et enregistre-la avec saveCompatibility.",
           `- Avant de modifier le profil ou de supprimer quoi que ce soit, dis à ${who} ce que tu vas changer et attends son accord. N'invente jamais une expérience, un diplôme ou une compétence.`,

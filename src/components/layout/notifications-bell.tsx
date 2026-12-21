@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import Link from "next/link";
-import { Bell, AlertTriangle, Info, Clock } from "lucide-react";
+import { Bell, AlertTriangle, Info, Clock, History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,6 +32,7 @@ export function NotificationsBell({ alerts }: { alerts: SmartAlert[] }) {
   const unread = alerts.filter((alert) => !alert.read);
   const unreadCount = unread.length;
   const criticalCount = unread.filter((alert) => alert.severity === "critical").length;
+  const onlyAssistant = unread.every((alert) => alert.category === "assistant");
 
   // Opening the panel is what marks everything read: the badge clears right
   // away, while the list stays available for reading.
@@ -51,7 +52,7 @@ export function NotificationsBell({ alerts }: { alerts: SmartAlert[] }) {
             <span
               className={cn(
                 "absolute right-1 top-1 flex size-4 items-center justify-center rounded-full text-[10px] font-semibold text-white",
-                criticalCount > 0 ? "bg-danger" : "bg-warning",
+                criticalCount > 0 ? "bg-danger" : onlyAssistant ? "bg-primary" : "bg-warning",
               )}
             >
               {unreadCount > 9 ? "9+" : unreadCount}
@@ -69,14 +70,15 @@ export function NotificationsBell({ alerts }: { alerts: SmartAlert[] }) {
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">Rien à signaler. 🎉</p>
           )}
           {alerts.slice(0, 30).map((alert) => {
-            const Icon = SEVERITY_ICON[alert.severity];
+            const assistant = alert.category === "assistant";
+            const Icon = assistant ? History : SEVERITY_ICON[alert.severity];
             return (
               <Link
                 key={alert.id}
                 href={alert.href}
                 className="flex items-start gap-2.5 px-3 py-2 text-sm hover:bg-surface-hover"
               >
-                <Icon className={cn("mt-0.5 size-4 shrink-0", SEVERITY_STYLES[alert.severity])} />
+                <Icon className={cn("mt-0.5 size-4 shrink-0", assistant ? "text-primary" : SEVERITY_STYLES[alert.severity])} />
                 <span className="flex-1 text-foreground">{alert.message}</span>
                 <span className="shrink-0 text-xs text-subtle-foreground">{formatDate(alert.date)}</span>
               </Link>

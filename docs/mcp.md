@@ -41,6 +41,10 @@ tables `Application` / `Company` / `Country` / `City` que le reste de l'app).
 | `appendApplicationNote` | Ajoute une note horodatée et, si fournis, met à jour la prochaine action et sa date. |
 | `generateCoverLetter` | Génère / régénère la **lettre de motivation** via l'IA de l'app (`tone`, `language`) et renvoie le contenu + les liens PDF/DOCX. |
 | `generateCv` | Génère / régénère le **CV personnalisé** pour l'offre via l'IA de l'app, puis le trie pour tenir sur une page ; renvoie les liens PDF/DOCX. |
+| `generateSpontaneousMessage` | Rédige via l'IA de l'app le premier message d'une **candidature spontanée**, dans le ton et la longueur du **mail modèle** de l'utilisateur s'il en a un, et l'enregistre comme brouillon. |
+| `adaptCvToTemplate` | Adapte le **CV Word modèle** de l'utilisateur à une offre via l'IA de l'app : la mise en page reste la sienne, seul le texte change. Renvoie le lien `/api/cv/<id>/docx?model=1`. |
+| `getDocumentModels` | Dit quels modèles existent (lettre de référence, mail spontané, CV Word). Le texte des deux premiers n'est renvoyé qu'à une connexion en accès complet. |
+| `getTodayAgenda` | **Ce qu'il y a à faire aujourd'hui**, le plus urgent d'abord : dates limites proches (candidatures pas encore envoyées), prochaines actions dues, relances dues, lettre et CV prêts mais pas envoyés, candidatures sans réponse, et nombre de pistes à trier. Chaque élément porte son `applicationId`. |
 | `getCandidateProfile` | Renvoie le profil candidat tel qu'un formulaire externe en a besoin (identité, contact, liens, formation, expériences, compétences, langues, disponibilité, autorisation de travail). Ne contient jamais la lettre de référence ni le texte brut du CV. |
 
 ## Suivi sur le site
@@ -51,6 +55,25 @@ une ligne de statut : l'assistant qui a appelé en dernier et quand, le nombre
 d'offres déposées et celles à trier. Chaque piste porte en **source** le nom de
 la connexion qui l'a déposée. Agent IA, onglet Connexions, montre pour chaque
 connexion sa date de création et son dernier appel.
+
+Chaque **écriture** d'un assistant (outil standard ou d'accès complet) est
+aussi gardée dans `McpChange` (`src/lib/mcp/change-log.ts`) : la ligne touchée,
+les seules colonnes changées, leur valeur avant et après. Jamais la clé IA, le
+mot de passe ni l'email de connexion. **Agent IA, Historique** les regroupe par
+session (même connexion, moins de 30 minutes entre deux modifications) et
+permet d'**annuler** une modification ou toute une session :
+
+- une valeur modifiée reprend sa valeur d'avant ;
+- une ligne créée par l'assistant est retirée (une candidature part à la
+  corbeille, restaurable) ;
+- un document supprimé par l'assistant revient (son fichier n'est jamais
+  effacé du disque).
+
+Si la ligne a changé depuis (par toi ou par une autre modification),
+l'annulation s'arrête et demande confirmation avant d'écraser. Seul le
+propriétaire annule, depuis le site ; un assistant ne le peut pas. L'historique
+garde 90 jours. La cloche signale chaque session d'un assistant, avec un lien
+vers l'historique.
 
 Pour un ajout **quotidien** : crée une tâche planifiée dans l'assistant qui
 cherche des offres et appelle `addInternships`, et/ou qui identifie des

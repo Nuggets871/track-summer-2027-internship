@@ -13,6 +13,7 @@ import {
   saveCoverLetterTool,
   saveCvTool,
   setReferenceCoverLetterTool,
+  setSpontaneousMessageReferenceTool,
   updateApplicationTool,
   updateCandidateProfileTool,
   updateSearchPreferencesTool,
@@ -136,6 +137,22 @@ export function registerFullAccessTools(server: McpServer) {
     async ({ text }) => {
       try {
         return textResult(await setReferenceCoverLetterTool(text));
+      } catch (error) {
+        return errorResult("Enregistrement impossible", error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "setSpontaneousMessageReference",
+    {
+      description:
+        "ACCÈS COMPLET. Remplace le mail modèle de candidature spontanée (un mail que l'utilisateur a vraiment envoyé : son ton, sa longueur et sa structure guident generateSpontaneousMessage). Un texte vide le retire.",
+      inputSchema: z.object({ text: z.string().max(20_000) }),
+    },
+    async ({ text }) => {
+      try {
+        return textResult(await setSpontaneousMessageReferenceTool(text));
       } catch (error) {
         return errorResult("Enregistrement impossible", error);
       }
