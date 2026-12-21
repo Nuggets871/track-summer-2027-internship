@@ -19,7 +19,8 @@ function downloadText(filename: string, content: string, mime: string) {
   URL.revokeObjectURL(url);
 }
 
-export function DataBackupPanel() {
+/** showDemoData: the demo data exists in development only (see demo-data.ts). */
+export function DataBackupPanel({ showDemoData }: { showDemoData: boolean }) {
   const [pending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { confirm, confirmDialog } = useConfirm();
@@ -57,8 +58,8 @@ export function DataBackupPanel() {
   };
 
   return (
-    // One panel, three lines: each says what it does and carries its action,
-    // the irreversible one last and in red.
+    // One panel, a line per tool: each says what it does and carries its
+    // action, the irreversible one last and in red.
     <Card>
       <CardHeader>
         <CardTitle>Tes données</CardTitle>
@@ -90,11 +91,13 @@ export function DataBackupPanel() {
         >
           <DatabaseBackup className="size-4 text-display-accent" aria-hidden />
         </DataLine>
-        <DataLine title="Données de démonstration" description="Les candidatures, entreprises, contacts et tâches d'exemple sont marquées comme telles.">
-          <Button variant="destructive" shape="pill" size="sm" onClick={handleClearDemo} disabled={pending}>
-            <Trash2 /> Supprimer les données de démo
-          </Button>
-        </DataLine>
+        {showDemoData && (
+          <DataLine title="Données de démonstration" description="Les candidatures, entreprises, contacts et tâches d'exemple sont marquées comme telles.">
+            <Button variant="destructive" shape="pill" size="sm" onClick={handleClearDemo} disabled={pending}>
+              <Trash2 /> Supprimer les données de démo
+            </Button>
+          </DataLine>
+        )}
       </CardContent>
       {confirmDialog}
     </Card>
