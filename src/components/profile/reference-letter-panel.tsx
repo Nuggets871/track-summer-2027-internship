@@ -18,7 +18,8 @@ import {
  * page: a tool opened on demand, with three states in one dialog: none yet,
  * one stored (read or replace it), and the text editor.
  */
-export function ReferenceLetterPanel({ hasLetter, label = "Lettre de référence", size = "default" }: { hasLetter: boolean; label?: string; size?: "default" | "sm" }) {
+export function ReferenceLetterPanel({ letter, label = "Lettre de référence", size = "default" }: { letter: string | null; label?: string; size?: "default" | "sm" }) {
+  const hasLetter = Boolean(letter);
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
@@ -155,7 +156,7 @@ export function ReferenceLetterPanel({ hasLetter, label = "Lettre de référence
                   <Button
                     variant="outline"
                     onClick={() => {
-                      setDraft("");
+                      setDraft(letter ?? "");
                       setEditingText(true);
                     }}
                     disabled={pending}

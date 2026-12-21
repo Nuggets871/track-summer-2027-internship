@@ -29,7 +29,7 @@ export type UploadedDocumentRow = {
 /** The models the documents are written from. */
 export type DocumentModelsState = {
   cvTemplateName: string | null;
-  hasLetter: boolean;
+  referenceLetter: string | null;
   spontaneousReference: string | null;
 };
 
@@ -83,7 +83,7 @@ export async function getDocumentsLibrary(): Promise<DocumentsLibrary> {
   return {
     models: {
       cvTemplateName: cvTemplate?.name.replace(/ \(modèle de CV\)$/, "") ?? null,
-      hasLetter: Boolean(user.coverLetterReference),
+      referenceLetter: user.coverLetterReference,
       spontaneousReference: user.spontaneousMessageReference,
     },
     cvs: cvs.map((row) => generated(row, { inModel: Boolean(row.templateContent), inAppLayout: Boolean(row.content) })),
