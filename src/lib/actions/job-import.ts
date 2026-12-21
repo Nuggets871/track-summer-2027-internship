@@ -12,7 +12,7 @@ import { getProfile } from "@/lib/data/profile";
 import { getSettings } from "@/lib/data/settings";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { normalizeSkillList } from "@/lib/skill-normalization";
-import { assertPublicHttpUrl } from "@/lib/url-safety";
+import { fetchPublicUrl } from "@/lib/url-safety";
 import { safeJsonParse } from "@/lib/utils";
 import { DEFAULT_MATCH_WEIGHTS } from "@/lib/constants";
 import { logActivity } from "@/lib/data/activity";
@@ -36,11 +36,10 @@ async function fetchHtml(url: string): Promise<string | null> {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     // Reject non-http(s) and private/loopback/metadata addresses before any
-    // network call - these URLs come from the user or from stored data.
-    const safeUrl = await assertPublicHttpUrl(url);
-    const res = await fetch(safeUrl, {
+    // network call, and again at each redirect: these URLs come from the user
+    // or from stored data.
+    const res = await fetchPublicUrl(url, {
       signal: controller.signal,
-      redirect: "follow",
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
