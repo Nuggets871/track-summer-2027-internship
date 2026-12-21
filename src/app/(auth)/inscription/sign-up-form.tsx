@@ -47,7 +47,7 @@ export function SignUpForm() {
             autoComplete="given-name"
             required
             autoFocus
-            placeholder="Camille"
+            placeholder="Léa"
             value={firstName}
             onChange={(event) => setFirstName(event.target.value)}
             className={FIELD}
