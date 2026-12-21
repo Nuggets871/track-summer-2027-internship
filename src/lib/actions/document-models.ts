@@ -26,6 +26,8 @@ function refreshModels() {
 }
 
 export async function importCvTemplate(formData: FormData): Promise<{ paragraphs: number }> {
+  // The session before the file is unzipped and read.
+  const { id: userId } = await requireUser();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) throw new Error("Aucun fichier fourni");
   if (file.size > MAX_TEMPLATE_BYTES) throw new Error("Fichier trop volumineux (10 Mo maximum).");
@@ -35,7 +37,6 @@ export async function importCvTemplate(formData: FormData): Promise<{ paragraphs
   const paragraphs = await readTemplateParagraphs(bytes);
   if (paragraphs.length < MIN_TEMPLATE_PARAGRAPHS) throw new Error("Ce document ne contient presque pas de texte à adapter.");
 
-  const { id: userId } = await requireUser();
   const uploadsDirectory = path.join(process.cwd(), "uploads");
   await mkdir(uploadsDirectory, { recursive: true });
   const storedName = `${randomUUID()}.docx`;

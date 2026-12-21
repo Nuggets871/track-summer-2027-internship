@@ -6,8 +6,8 @@ import path from "node:path";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/dal";
-import { ELIGIBILITY_STATUSES, LEGACY_STAGE_KEY_MAP, labelFor } from "@/lib/constants";
-import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
+import { ELIGIBILITY_STATUSES, labelFor } from "@/lib/constants";
+import { demoDataAllowed } from "@/lib/demo-data";
 import { safeJsonParse } from "@/lib/utils";
 
 // Parents first: a restore recreates rows in this order, so userId
@@ -134,49 +134,20 @@ function reviveDates<T extends Record<string, unknown>>(obj: T): T {
 }
 
 /**
- * Deletes every demo application flagged isDemo=true (seeded by
- * `npm run db:seed`). Cascades take care of their child rows (job analysis,
- * cover letter, documents). Never touches user-created data.
+ * Deletes the demo applications of the signed-in account (seeded by
+ * `npm run db:seed`, flagged isDemo), then the demo companies nobody uses any
+ * more. A development aid only: companies are shared between accounts and a
+ * real application can sit on a demo company of the same name, so production
+ * refuses it outright, and the Settings page does not offer it there.
  */
 export async function clearDemoData() {
+  if (!demoDataAllowed()) throw new Error("Les données de démonstration n'existent qu'en développement.");
+  const { id: userId } = await requireUser();
   await prisma.$transaction([
-    prisma.application.deleteMany({ where: { isDemo: true } }),
-    prisma.company.deleteMany({ where: { isDemo: true } }),
+    prisma.application.deleteMany({ where: { userId, isDemo: true } }),
+    prisma.company.deleteMany({ where: { isDemo: true, applications: { none: {} }, documents: { none: {} } } }),
   ]);
   revalidatePath("/", "layout");
-}
-
-export async function ensureDefaultPipelineStages() {
-  await ensureApplicationPipelineStages();
-  await migrateLegacyPipelineStages();
-}
-
-/**
- * One-time, idempotent upgrade path for local databases created by an
- * earlier version of the app (15 statuses instead of 7): every application
- * on a legacy status is repointed to its consolidated replacement (see
- * LEGACY_STAGE_KEY_MAP), then the now-unused legacy stage is removed.
- * No application is ever deleted - only its statusId changes.
- */
-export async function migrateLegacyPipelineStages() {
-  const legacyKeys = Object.keys(LEGACY_STAGE_KEY_MAP);
-  const legacyStages = await prisma.pipelineStage.findMany({
-    where: { kind: "APPLICATION", key: { in: legacyKeys } },
-  });
-  if (legacyStages.length === 0) return;
-
-  const currentStages = await prisma.pipelineStage.findMany({ where: { kind: "APPLICATION" } });
-  const byKey = new Map(currentStages.map((s) => [s.key, s]));
-
-  await prisma.$transaction(async (tx) => {
-    for (const legacy of legacyStages) {
-      const newKey = LEGACY_STAGE_KEY_MAP[legacy.key];
-      const target = byKey.get(newKey);
-      if (!target) continue; // shouldn't happen · the 7 defaults are ensured above
-      await tx.application.updateMany({ where: { statusId: legacy.id }, data: { statusId: target.id } });
-      await tx.pipelineStage.delete({ where: { id: legacy.id } });
-    }
-  });
 }
 
 // --- CSV --------------------------------------------------------------

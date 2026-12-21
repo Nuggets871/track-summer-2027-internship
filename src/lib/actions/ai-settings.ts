@@ -95,6 +95,8 @@ export async function deleteAiKey() {
 }
 
 export async function testAiConnection(): Promise<{ ok: boolean; message: string }> {
+  // Without a session the provider falls back to the instance key.
+  await requireUserForAction();
   const provider = await getProvider();
   return provider.testConnection();
 }
