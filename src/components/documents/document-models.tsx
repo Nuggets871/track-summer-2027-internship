@@ -153,11 +153,11 @@ function SpontaneousReferenceButton({ reference }: { reference: string | null })
  */
 export function DocumentModels({
   cvTemplateName,
-  hasLetter,
+  referenceLetter,
   spontaneousReference,
 }: {
   cvTemplateName: string | null;
-  hasLetter: boolean;
+  referenceLetter: string | null;
   spontaneousReference: string | null;
 }) {
   return (
@@ -165,8 +165,8 @@ export function DocumentModels({
       <ModelRow icon={FileText} title="CV Word" state={cvTemplateName ?? "Sa mise en page est gardée, seul le texte s'adapte à chaque offre."}>
         <CvTemplateButtons hasTemplate={Boolean(cvTemplateName)} />
       </ModelRow>
-      <ModelRow icon={Mail} title="Lettre de motivation" state={hasLetter ? "Enregistrée" : "Chaque nouvelle lettre reprend sa voix et sa structure."}>
-        <ReferenceLetterPanel hasLetter={hasLetter} label={hasLetter ? "Voir" : "Ajouter"} size="sm" />
+      <ModelRow icon={Mail} title="Lettre de motivation" state={referenceLetter ? "Enregistrée" : "Chaque nouvelle lettre reprend sa voix et sa structure."}>
+        <ReferenceLetterPanel letter={referenceLetter} label={referenceLetter ? "Voir" : "Ajouter"} size="sm" />
       </ModelRow>
       <ModelRow
         icon={Send}
