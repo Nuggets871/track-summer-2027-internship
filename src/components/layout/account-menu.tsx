@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
 import { LogOut, Palette, Settings2, ShieldCheck } from "lucide-react";
 import {
@@ -27,6 +28,8 @@ export function AccountMenu({
   isAdmin?: boolean;
   signOutAction: () => Promise<void>;
 }) {
+  const [signingOut, startSignOut] = useTransition();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -62,13 +65,16 @@ export function AccountMenu({
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <form action={signOutAction}>
-          <DropdownMenuItem asChild>
-            <button type="submit" aria-label="Se déconnecter" className="w-full text-danger-foreground">
-              <LogOut className="size-4" /> Se déconnecter
-            </button>
-          </DropdownMenuItem>
-        </form>
+        {/* Not a form: choosing an item closes the menu at once, which removes
+            the form from the page before the browser submits it, and the
+            click did nothing. */}
+        <DropdownMenuItem
+          disabled={signingOut}
+          onSelect={() => startSignOut(() => signOutAction())}
+          className="text-danger-foreground"
+        >
+          <LogOut className="size-4" /> Se déconnecter
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
