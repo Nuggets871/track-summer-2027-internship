@@ -7,7 +7,7 @@ import { extractJobPostingFromHtml, extractJobPostingFromText, normalizeLanguage
 import { extractJobPostingWithAI } from "@/lib/ai/prompts/job-extraction";
 import { isAiConfigured } from "@/lib/ai/provider";
 import { computeJobMatch, computeEligibility, type MatchResult, type EligibilityResult } from "@/lib/job-matching";
-import { requireUser } from "@/lib/auth/dal";
+import { requireUser, requireUserForAction } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { getSettings } from "@/lib/data/settings";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
@@ -162,6 +162,9 @@ async function runMatchAndEligibility(extracted: ExtractedJobData) {
 }
 
 export async function analyzeJobUrl(url: string): Promise<AnalyzeOutcome> {
+  // The session first: without it the server would fetch any page, and spend
+  // the instance's fallback AI key, for whoever calls the action.
+  await requireUserForAction();
   const html = await fetchHtml(url);
   if (!html || html.trim().length < 200) {
     return { ok: false, reason: "FETCH_FAILED" };
@@ -187,6 +190,7 @@ export async function analyzeJobUrl(url: string): Promise<AnalyzeOutcome> {
 }
 
 export async function analyzeJobText(pastedText: string, url?: string): Promise<AnalyzeOutcome> {
+  await requireUserForAction();
   if (!pastedText.trim() || pastedText.trim().length < 50) {
     return { ok: false, reason: "EMPTY_CONTENT" };
   }
