@@ -27,7 +27,11 @@ export const AutoTextarea = React.forwardRef<
     const element = ownRef.current;
     if (!element) return;
     element.style.height = "auto";
-    element.style.height = `${Math.min(element.scrollHeight, maxHeight)}px`;
+    const contentHeight = element.scrollHeight;
+    element.style.height = `${Math.min(contentHeight, maxHeight)}px`;
+    // The scrollbar only exists once the text is taller than the field may
+    // be: without it, everything past maxHeight was out of reach.
+    element.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden";
   }, [maxHeight]);
 
   // On mount for pre-filled text (a value restored from the draft), and again
@@ -48,7 +52,7 @@ export const AutoTextarea = React.forwardRef<
         fit();
         onInput?.(event);
       }}
-      style={{ ...style, maxHeight, overflowY: "hidden" }}
+      style={{ ...style, maxHeight }}
       className={cn(
         "flex w-full resize-none rounded-md border border-border bg-surface px-3 py-2 text-sm leading-relaxed text-foreground placeholder:text-muted-foreground/80 outline-none transition-colors hover:border-border-strong focus:border-primary focus:ring-2 focus:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         className,
