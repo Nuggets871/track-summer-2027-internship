@@ -334,9 +334,12 @@ export function OpportunitiesTable({
               ))}
             </SelectContent>
           </Select>
-          <ul className="grid gap-2.5 md:grid-cols-2">
+          {/* grid-cols-1, not the implicit column: an implicit track grows to
+              the full width of a long company name, truncate or not, and the
+              phone then zooms the whole page out to fit it. */}
+          <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {filtered.map((o) => (
-              <li key={o.id} className="flex flex-col gap-2.5 rounded-[20px] border border-border/70 bg-surface p-4 shadow-[var(--panel-shadow)]">
+              <li key={o.id} className="flex min-w-0 flex-col gap-2.5 rounded-[20px] border border-border/70 bg-surface p-4 shadow-[var(--panel-shadow)]">
                 <div className="flex items-start justify-between gap-3">
                   <Link href={`/opportunities/${o.id}`} className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold text-foreground">{o.company.name}</span>
