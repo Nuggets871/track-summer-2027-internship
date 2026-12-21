@@ -16,26 +16,6 @@ export const DEFAULT_PIPELINE_STAGES = [
   { key: "ARCHIVED", label: "Archivée", color: "#71717a", order: 6 },
 ] as const;
 
-// Maps every status key from the previous (15-status) product generation to
-// the new consolidated one - used by ensureDefaultPipelineStages() to
-// upgrade an existing local database in place, without ever losing an
-// application (see src/lib/actions/backup.ts migrateLegacyPipelineStages).
-export const LEGACY_STAGE_KEY_MAP: Record<string, string> = {
-  TO_EXPLORE: "SAVED",
-  TO_CONTACT: "SAVED",
-  TO_PREPARE: "PREPARING",
-  READY: "PREPARING",
-  SENT: "APPLIED",
-  FOLLOW_UP: "APPLIED",
-  RESPONSE_RECEIVED: "APPLIED",
-  ASSESSMENT: "INTERVIEW",
-  INTERVIEW_HR: "INTERVIEW",
-  INTERVIEW_MANAGER: "INTERVIEW",
-  INTERVIEW_FINAL: "INTERVIEW",
-  GHOSTED: "ARCHIVED",
-  ABANDONED: "ARCHIVED",
-  // OFFER and REJECTED already match the new key names 1:1.
-};
 
 // Stages considered "active pipeline" (not terminal) - used for stats.
 export const TERMINAL_STAGE_KEYS = ["OFFER", "REJECTED", "ARCHIVED"];

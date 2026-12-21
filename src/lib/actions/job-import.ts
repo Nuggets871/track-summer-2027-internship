@@ -7,12 +7,12 @@ import { extractJobPostingFromHtml, extractJobPostingFromText, normalizeLanguage
 import { extractJobPostingWithAI } from "@/lib/ai/prompts/job-extraction";
 import { isAiConfigured } from "@/lib/ai/provider";
 import { computeJobMatch, computeEligibility, type MatchResult, type EligibilityResult } from "@/lib/job-matching";
-import { requireUser } from "@/lib/auth/dal";
+import { requireUser, requireUserForAction } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { getSettings } from "@/lib/data/settings";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { normalizeSkillList } from "@/lib/skill-normalization";
-import { assertPublicHttpUrl } from "@/lib/url-safety";
+import { fetchPublicUrl } from "@/lib/url-safety";
 import { safeJsonParse } from "@/lib/utils";
 import { DEFAULT_MATCH_WEIGHTS } from "@/lib/constants";
 import { logActivity } from "@/lib/data/activity";
@@ -36,11 +36,10 @@ async function fetchHtml(url: string): Promise<string | null> {
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     // Reject non-http(s) and private/loopback/metadata addresses before any
-    // network call - these URLs come from the user or from stored data.
-    const safeUrl = await assertPublicHttpUrl(url);
-    const res = await fetch(safeUrl, {
+    // network call, and again at each redirect: these URLs come from the user
+    // or from stored data.
+    const res = await fetchPublicUrl(url, {
       signal: controller.signal,
-      redirect: "follow",
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -162,6 +161,9 @@ async function runMatchAndEligibility(extracted: ExtractedJobData) {
 }
 
 export async function analyzeJobUrl(url: string): Promise<AnalyzeOutcome> {
+  // The session first: without it the server would fetch any page, and spend
+  // the instance's fallback AI key, for whoever calls the action.
+  await requireUserForAction();
   const html = await fetchHtml(url);
   if (!html || html.trim().length < 200) {
     return { ok: false, reason: "FETCH_FAILED" };
@@ -187,6 +189,7 @@ export async function analyzeJobUrl(url: string): Promise<AnalyzeOutcome> {
 }
 
 export async function analyzeJobText(pastedText: string, url?: string): Promise<AnalyzeOutcome> {
+  await requireUserForAction();
   if (!pastedText.trim() || pastedText.trim().length < 50) {
     return { ok: false, reason: "EMPTY_CONTENT" };
   }

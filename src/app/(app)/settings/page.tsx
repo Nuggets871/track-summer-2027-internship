@@ -7,6 +7,7 @@ import { AiSettingsForm } from "@/components/settings/ai-settings-form";
 import { DocumentLanguageCard } from "@/components/settings/document-language-card";
 import { getDocumentLanguage } from "@/lib/data/settings";
 import { DataBackupPanel } from "@/components/settings/data-backup-panel";
+import { demoDataAllowed } from "@/lib/demo-data";
 import { ThemeSettingsCard } from "@/components/settings/theme-settings-card";
 import { AmbianceSettingsCard } from "@/components/settings/ambiance-settings-card";
 import { getCurrentTheme } from "@/lib/data/theme";
@@ -58,7 +59,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </TabsContent>
         <TabsContent value="data" className="mt-5 max-w-3xl">
           <div className="flex flex-col gap-4">
-            <DataBackupPanel />
+            <DataBackupPanel showDemoData={demoDataAllowed()} />
             <TrashPanel
               items={trashed.map((application) => ({
                 id: application.id,

@@ -67,9 +67,29 @@ export async function assertPublicHttpUrl(raw: string): Promise<URL> {
     return url;
   }
 
-  const { address } = await lookup(hostname);
-  if (isPrivateIp(address)) {
+  // Every address the name resolves to: a name with one public and one
+  // private address could otherwise be fetched on the private one.
+  const addresses = await lookup(hostname, { all: true });
+  if (addresses.length === 0 || addresses.some(({ address }) => isPrivateIp(address))) {
     throw new Error("Cette adresse réseau privée n'est pas autorisée.");
   }
   return url;
+}
+
+const MAX_REDIRECTS = 5;
+
+/**
+ * fetch() for a URL from outside, with the guard above applied to the URL and
+ * to every redirect: a public page that answers "go to http://127.0.0.1/" is
+ * refused instead of followed. Throws like assertPublicHttpUrl.
+ */
+export async function fetchPublicUrl(raw: string, init: Omit<RequestInit, "redirect"> = {}): Promise<Response> {
+  let target = await assertPublicHttpUrl(raw);
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const response = await fetch(target, { ...init, redirect: "manual" });
+    const location = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
+    if (!location) return response;
+    target = await assertPublicHttpUrl(new URL(location, target).toString());
+  }
+  throw new Error("Trop de redirections.");
 }
