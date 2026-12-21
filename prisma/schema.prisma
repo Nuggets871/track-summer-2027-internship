@@ -249,6 +249,40 @@ model McpActivity {
   @@index([createdAt])
 }
 
+/// One row an assistant changed through the MCP endpoint, with the values
+/// before and after, so the owner can see it and undo it (Agent IA >
+/// Historique). Only the columns that changed are kept, never an AI key.
+model McpChange {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connectionId   String?
+  /// The connection's name at the time ("Claude"), kept if it is revoked.
+  connectionName String?
+  tool           String
+  /// Which table: user | setting | application | coverLetter | generatedCv |
+  /// jobAnalysis | document | lead (src/lib/mcp/change-log.ts).
+  model          String
+  /// How the row is found again: id, or applicationId / userId for the
+  /// tables that hang off an application or the account.
+  keyField       String
+  keyValue       String
+  /// What the row is, for a person: "Candidature Acme · Stage data".
+  label          String
+  /// JSON string[]: the columns that changed.
+  fields         String
+  /// JSON object of those columns before. Null when the assistant created
+  /// the row.
+  before         String?
+  /// JSON object of those columns after. Null when the assistant deleted the
+  /// row.
+  after          String?
+  createdAt      DateTime  @default(now())
+  revertedAt     DateTime?
+
+  @@index([userId, createdAt])
+}
+
 // ---------------------------------------------------------------------------
 // Documents
 // ---------------------------------------------------------------------------
@@ -430,6 +464,7 @@ model User {
   leads         Lead[]
   mcpActivities McpActivity[]
   mcpConnections McpConnection[]
+  mcpChanges    McpChange[]
   adminActions  AdminAction[] @relation("AdminActionAdmin")
   adminActionsOn AdminAction[] @relation("AdminActionTarget")
 }

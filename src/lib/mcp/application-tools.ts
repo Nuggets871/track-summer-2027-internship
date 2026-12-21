@@ -4,9 +4,13 @@ import { requireUser } from "@/lib/auth/dal";
 import { getProfile } from "@/lib/data/profile";
 import { ensureApplicationPipelineStages } from "@/lib/data/pipeline-stages";
 import { logActivity } from "@/lib/data/activity";
-import { clamp, safeJsonParse } from "@/lib/utils";
+import { clamp, daysUntil, safeJsonParse } from "@/lib/utils";
+import { getSettings } from "@/lib/data/settings";
+import { hasFullMcpAccess } from "@/lib/auth/request-user";
+import { SENT_OR_LATER_STAGE_KEYS, TERMINAL_STAGE_KEYS } from "@/lib/constants";
 import { logMcpActivity } from "@/lib/internships";
-import { generateCoverLetterForApplication, generateCvForApplication } from "@/lib/actions/ai-actions";
+import { applicationTargets, trackChanges } from "@/lib/mcp/change-log";
+import { generateCoverLetterForApplication, generateCvForApplication, generateCvFromTemplate, generateSpontaneousMessage } from "@/lib/actions/ai-actions";
 import { markApplicationAsSent, updateApplicationStatus } from "@/lib/actions/applications";
 import { convertLead, discardLead } from "@/lib/actions/leads";
 import type { CoverLetterLanguage, CoverLetterTone } from "@/lib/ai/prompts/cover-letter";
@@ -279,7 +283,7 @@ async function resolveStage(raw: string) {
 /** Moves an opportunity to another pipeline stage by key or label. */
 export async function setApplicationStatus(applicationId: string, status: string) {
   const stage = await resolveStage(status);
-  await updateApplicationStatus(applicationId, stage.id);
+  await trackChanges("setApplicationStatus", applicationTargets(applicationId), () => updateApplicationStatus(applicationId, stage.id));
   await logMcpActivity("setApplicationStatus", { detail: JSON.stringify({ applicationId, status: stage.key }) });
   return { id: applicationId, statusKey: stage.key, statusLabel: stage.label };
 }
@@ -290,7 +294,7 @@ export async function setApplicationStatus(applicationId: string, status: string
  * path as the UI's one-click shortcut.
  */
 export async function markSent(applicationId: string) {
-  await markApplicationAsSent(applicationId);
+  await trackChanges("markSent", applicationTargets(applicationId), () => markApplicationAsSent(applicationId));
   const { id: userId } = await requireUser();
   const application = await prisma.application.findFirstOrThrow({
     where: { id: applicationId, userId },
@@ -328,7 +332,7 @@ export async function appendNote(applicationId: string, input: ApplicationNoteIn
   const stamp = new Date().toISOString().slice(0, 10);
   const merged = [existing.notes?.trim(), `[${stamp}] ${note}`].filter(Boolean).join("\n\n");
 
-  await prisma.application.update({
+  await trackChanges("appendNote", applicationTargets(applicationId), () => prisma.application.update({
     where: { id: applicationId },
     data: {
       notes: merged,
@@ -338,7 +342,7 @@ export async function appendNote(applicationId: string, input: ApplicationNoteIn
         : {}),
       lastInteractionAt: new Date(),
     },
-  });
+  }));
 
   await logActivity(applicationId, "NOTE", note.slice(0, 280));
   revalidatePath(`/opportunities/${applicationId}`);
@@ -353,7 +357,9 @@ export async function generateCoverLetterTool(
   tone: CoverLetterTone,
   language: CoverLetterLanguage,
 ) {
-  const { letter, usedAi } = await generateCoverLetterForApplication(applicationId, tone, language);
+  const { letter, usedAi } = await trackChanges("generateCoverLetter", applicationTargets(applicationId, ["application", "coverLetter"]), () =>
+    generateCoverLetterForApplication(applicationId, tone, language),
+  );
   await logMcpActivity("generateCoverLetter", { detail: JSON.stringify({ applicationId, tone, language, usedAi }) });
   return {
     id: applicationId,
@@ -370,7 +376,9 @@ export async function generateCoverLetterTool(
 
 /** Generates (or regenerates) the opportunity-tailored CV via the app's AI. */
 export async function generateCvTool(applicationId: string, language: CvLanguage) {
-  const { cv, usedAi } = await generateCvForApplication(applicationId, language);
+  const { cv, usedAi } = await trackChanges("generateCv", applicationTargets(applicationId, ["application", "generatedCv"]), () =>
+    generateCvForApplication(applicationId, language),
+  );
   await logMcpActivity("generateCv", { detail: JSON.stringify({ applicationId, language, usedAi }) });
   return {
     id: applicationId,
@@ -425,14 +433,125 @@ export async function getCandidateProfile() {
 
 /** Converts a staged Pistes lead into a tracked opportunity; returns its new id. */
 export async function convertLeadTool(leadId: string) {
-  const applicationId = await convertLead(leadId);
+  const applicationId = await trackChanges("convertLead", [{ model: "lead", keyValue: leadId }], () => convertLead(leadId), {
+    created: (createdId) => applicationTargets(createdId),
+  });
   await logMcpActivity("convertLead", { detail: JSON.stringify({ leadId, applicationId }) });
   return { leadId, applicationId };
 }
 
 /** Discards a staged Pistes lead without turning it into an opportunity. */
 export async function discardLeadTool(leadId: string) {
-  await discardLead(leadId);
+  await trackChanges("discardLead", [{ model: "lead", keyValue: leadId }], () => discardLead(leadId));
   await logMcpActivity("discardLead", { detail: JSON.stringify({ leadId }) });
   return { leadId, status: "DISCARDED" as const };
+}
+
+// --- Document models -----------------------------------------------------------
+
+/**
+ * Which models the documents are written from: the reference cover letter,
+ * the spontaneous email and the Word CV. A standard connection learns only
+ * whether each exists; their texts are the candidate's own writing, so only
+ * a full connection reads them.
+ */
+export async function getDocumentModels() {
+  const profile = await getProfile();
+  const fullAccess = hasFullMcpAccess();
+  const template = profile.cvTemplateDocumentId
+    ? await prisma.document.findFirst({ where: { id: profile.cvTemplateDocumentId, userId: profile.id }, select: { id: true, name: true } })
+    : null;
+  await logMcpActivity("getDocumentModels", {});
+  const text = (value: string | null) => ({
+    present: Boolean(value?.trim()),
+    length: value?.trim().length ?? 0,
+    ...(fullAccess ? { text: value?.trim() || null } : {}),
+  });
+  return {
+    referenceCoverLetter: text(profile.coverLetterReference),
+    spontaneousMessage: text(profile.spontaneousMessageReference),
+    cvTemplate: template ? { present: true, name: template.name } : { present: false },
+    usage:
+      "La lettre de référence guide generateCoverLetter, le mail modèle guide generateSpontaneousMessage, le CV Word modèle sert à adaptCvToTemplate. Ils se gèrent dans Documents > Modèles.",
+  };
+}
+
+/** Writes the first message of a spontaneous application with the app's AI,
+ * in the tone and length of the candidate's own email when there is one. */
+export async function generateSpontaneousMessageTool(applicationId: string) {
+  const message = await trackChanges("generateSpontaneousMessage", applicationTargets(applicationId), () => generateSpontaneousMessage(applicationId));
+  await logMcpActivity("generateSpontaneousMessage", { detail: JSON.stringify({ applicationId }) });
+  const profile = await getProfile();
+  return { id: applicationId, message, usedModel: Boolean(profile.spontaneousMessageReference?.trim()) };
+}
+
+/** Adapts the candidate's Word CV to one offer with the app's AI: the layout
+ * stays as it is, only the text of its lines changes. */
+export async function adaptCvToTemplateTool(applicationId: string, language: CvLanguage) {
+  const { changed } = await trackChanges("adaptCvToTemplate", applicationTargets(applicationId, ["generatedCv"]), () => generateCvFromTemplate(applicationId, language));
+  await logMcpActivity("adaptCvToTemplate", { detail: JSON.stringify({ applicationId, language, changed }) });
+  return { id: applicationId, language, changedLines: changed, downloadDocx: `/api/cv/${applicationId}/docx?model=1` };
+}
+
+// --- Today's agenda --------------------------------------------------------------
+
+export type AgendaKind = "deadline" | "nextAction" | "followUp" | "readyToSend" | "stale";
+
+const AGENDA_ORDER: AgendaKind[] = ["deadline", "nextAction", "followUp", "readyToSend", "stale"];
+const MAX_AGENDA_ITEMS = 30;
+
+/**
+ * What to do today, most pressing first: deadlines near for an application
+ * not sent yet, next actions due, follow-ups due, applications whose letter
+ * and CV are ready but not sent, and sent ones silent for too long. Each item
+ * names its application, so the assistant can act on it.
+ */
+export async function getTodayAgenda() {
+  const { id: userId } = await requireUser();
+  const settings = await getSettings();
+  const [applications, leadsToSort] = await Promise.all([
+    prisma.application.findMany({
+      where: { userId, deletedAt: null, status: { key: { notIn: TERMINAL_STAGE_KEYS } } },
+      select: {
+        id: true, title: true, deadline: true, nextAction: true, nextActionDate: true, followUpAt: true,
+        appliedAt: true, lastInteractionAt: true, discoveredAt: true,
+        company: { select: { name: true } },
+        status: { select: { key: true, label: true } },
+        coverLetter: { select: { content: true } },
+        generatedCv: { select: { content: true, templateContent: true } },
+      },
+    }),
+    prisma.lead.count({ where: { userId, status: "NEW" } }),
+  ]);
+
+  type AgendaItem = { kind: AgendaKind; applicationId: string; company: string; title: string; status: string; what: string; date: string | null; daysFromToday: number | null };
+  const items: AgendaItem[] = [];
+  for (const application of applications) {
+    const sent = SENT_OR_LATER_STAGE_KEYS.includes(application.status.key);
+    const base = { applicationId: application.id, company: application.company.name, title: application.title, status: application.status.label };
+    const add = (kind: AgendaKind, what: string, date: Date | null) => items.push({ ...base, kind, what, date: iso(date), daysFromToday: daysUntil(date) });
+
+    const toDeadline = daysUntil(application.deadline);
+    if (!sent && toDeadline !== null && toDeadline <= settings.deadlineWarningDays) {
+      add("deadline", toDeadline < 0 ? `Date limite dépassée de ${-toDeadline} j` : toDeadline === 0 ? "Date limite aujourd'hui" : `Date limite dans ${toDeadline} j`, application.deadline);
+    }
+    const toNextAction = daysUntil(application.nextActionDate);
+    if (toNextAction !== null && toNextAction <= 0) add("nextAction", application.nextAction || "Action prévue", application.nextActionDate);
+    const toFollowUp = daysUntil(application.followUpAt);
+    if (application.status.key === "APPLIED" && toFollowUp !== null && toFollowUp <= 0) add("followUp", "Relancer", application.followUpAt);
+    const ready = Boolean(application.coverLetter?.content?.trim()) && Boolean(application.generatedCv?.content || application.generatedCv?.templateContent);
+    if (!sent && ready) add("readyToSend", "Lettre et CV prêts : à envoyer", null);
+    const reference = application.lastInteractionAt ?? application.appliedAt ?? application.discoveredAt;
+    const silentDays = reference && application.appliedAt ? -(daysUntil(reference) ?? 0) : 0;
+    if (silentDays > settings.staleOpportunityDays && !(toFollowUp !== null && toFollowUp <= 0)) add("stale", `Sans réponse depuis ${silentDays} j`, reference);
+  }
+
+  items.sort((left, right) => AGENDA_ORDER.indexOf(left.kind) - AGENDA_ORDER.indexOf(right.kind) || (left.daysFromToday ?? 0) - (right.daysFromToday ?? 0));
+  await logMcpActivity("getTodayAgenda", { listed: items.length });
+  return {
+    today: new Date().toISOString().slice(0, 10),
+    counts: Object.fromEntries(AGENDA_ORDER.map((kind) => [kind, items.filter((item) => item.kind === kind).length])),
+    leadsToSort,
+    items: items.slice(0, MAX_AGENDA_ITEMS),
+  };
 }

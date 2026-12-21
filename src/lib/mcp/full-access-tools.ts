@@ -6,6 +6,7 @@ import { getProfile, type AppProfile } from "@/lib/data/profile";
 import { getSettings } from "@/lib/data/settings";
 import { logActivity } from "@/lib/data/activity";
 import { logMcpActivity } from "@/lib/internships";
+import { accountTarget, applicationTargets, trackChanges } from "@/lib/mcp/change-log";
 import { safeJsonParse } from "@/lib/utils";
 import { normalizeSkillList } from "@/lib/skill-normalization";
 import { fitCvToOnePage, normalizeCvContent, parseCvContent } from "@/lib/cv-content";
@@ -16,6 +17,7 @@ import { deleteApplication, restoreApplication, updateApplication, type Applicat
 import { saveCoverLetterContent, saveCvContent } from "@/lib/actions/ai-actions";
 import { recalculateJobMatch } from "@/lib/actions/job-import";
 import { deleteApplicationDocument } from "@/lib/actions/documents";
+import { saveSpontaneousReference } from "@/lib/actions/document-models";
 
 /**
  * The editing tools of an assistant its owner raised to full access (Agent IA
@@ -104,7 +106,7 @@ export async function updateCandidateProfileTool(patch: ProfilePatch) {
     merged.skills = normalizeSkillList([...(merged.skills ?? []), ...(addSkills ?? [])]).filter((skill) => !removed.has(skill.toLowerCase()));
   }
 
-  await updateProfile(merged);
+  await trackChanges("updateCandidateProfile", [accountTarget("user")], () => updateProfile(merged));
   const changed = [...Object.keys(fields), ...(addSkills?.length ? ["addSkills"] : []), ...(removeSkills?.length ? ["removeSkills"] : [])];
   await logMcpActivity("updateCandidateProfile", { detail: JSON.stringify({ changed }) });
   const profile = await getProfile();
@@ -122,9 +124,19 @@ export async function updateCandidateProfileTool(patch: ProfilePatch) {
 /** Replaces the reference cover letter, or clears it with an empty text. */
 export async function setReferenceCoverLetterTool(text: string) {
   assertFullAccess();
-  if (text.trim()) await saveReferenceCoverLetterText(text);
-  else await clearReferenceCoverLetter();
+  await trackChanges("setReferenceCoverLetter", [accountTarget("user")], async () => {
+    if (text.trim()) await saveReferenceCoverLetterText(text);
+    else await clearReferenceCoverLetter();
+  });
   await logMcpActivity("setReferenceCoverLetter", { detail: JSON.stringify({ cleared: !text.trim(), length: text.trim().length }) });
+  return { saved: Boolean(text.trim()), length: text.trim().length };
+}
+
+/** Replaces the example spontaneous email, or clears it with an empty text. */
+export async function setSpontaneousMessageReferenceTool(text: string) {
+  assertFullAccess();
+  await trackChanges("setSpontaneousMessageReference", [accountTarget("user")], () => saveSpontaneousReference(text));
+  await logMcpActivity("setSpontaneousMessageReference", { detail: JSON.stringify({ cleared: !text.trim(), length: text.trim().length }) });
   return { saved: Boolean(text.trim()), length: text.trim().length };
 }
 
@@ -143,7 +155,7 @@ export type SearchPreferencesPatch = {
 export async function updateSearchPreferencesTool(patch: SearchPreferencesPatch) {
   assertFullAccess();
   // Dates arrive as ISO strings: the action's schema coerces them.
-  await updateSettings(patch as Parameters<typeof updateSettings>[0]);
+  await trackChanges("updateSearchPreferences", [accountTarget("setting")], () => updateSettings(patch as Parameters<typeof updateSettings>[0]));
   await logMcpActivity("updateSearchPreferences", { detail: JSON.stringify({ changed: Object.keys(patch) }) });
   const settings = await getSettings();
   return {
@@ -165,7 +177,7 @@ export type ApplicationFieldsPatch = { [Field in keyof Omit<ApplicationUpdateInp
 export async function updateApplicationTool(applicationId: string, fields: ApplicationFieldsPatch) {
   assertFullAccess();
   await assertOwnedApplication(applicationId);
-  await updateApplication(applicationId, fields as ApplicationUpdateInput);
+  await trackChanges("updateApplication", applicationTargets(applicationId), () => updateApplication(applicationId, fields as ApplicationUpdateInput));
   await logActivity(applicationId, "NOTE", `Modifiée par ${assistantName()} : ${Object.keys(fields).join(", ")}`);
   await logMcpActivity("updateApplication", { detail: JSON.stringify({ applicationId, changed: Object.keys(fields) }) });
   return { id: applicationId, changed: Object.keys(fields) };
@@ -175,14 +187,14 @@ export async function updateApplicationTool(applicationId: string, fields: Appli
 export async function deleteApplicationTool(applicationId: string) {
   assertFullAccess();
   await assertOwnedApplication(applicationId);
-  await deleteApplication(applicationId);
+  await trackChanges("deleteApplication", applicationTargets(applicationId), () => deleteApplication(applicationId));
   await logMcpActivity("deleteApplication", { detail: JSON.stringify({ applicationId }) });
   return { id: applicationId, status: "IN_BIN" as const };
 }
 
 export async function restoreApplicationTool(applicationId: string) {
   assertFullAccess();
-  await restoreApplication(applicationId);
+  await trackChanges("restoreApplication", applicationTargets(applicationId), () => restoreApplication(applicationId));
   await logMcpActivity("restoreApplication", { detail: JSON.stringify({ applicationId }) });
   return { id: applicationId, status: "RESTORED" as const };
 }
@@ -232,13 +244,15 @@ export async function saveCoverLetterTool(applicationId: string, content: string
   assertFullAccess();
   await assertOwnedApplication(applicationId);
   const existing = await prisma.coverLetter.findUnique({ where: { applicationId }, select: { content: true, revisionHistory: true } });
-  await saveCoverLetterContent(applicationId, content);
-  await prisma.coverLetter.update({
-    where: { applicationId },
-    data: {
-      ...(language ? { language } : {}),
-      ...(existing?.content ? { revisionHistory: JSON.stringify([...safeJsonParse<unknown[]>(existing.revisionHistory, []), { content: existing.content, savedAt: new Date().toISOString() }].slice(-10)) } : {}),
-    },
+  await trackChanges("saveCoverLetter", applicationTargets(applicationId, ["application", "coverLetter"]), async () => {
+    await saveCoverLetterContent(applicationId, content);
+    await prisma.coverLetter.update({
+      where: { applicationId },
+      data: {
+        ...(language ? { language } : {}),
+        ...(existing?.content ? { revisionHistory: JSON.stringify([...safeJsonParse<unknown[]>(existing.revisionHistory, []), { content: existing.content, savedAt: new Date().toISOString() }].slice(-10)) } : {}),
+      },
+    });
   });
   await logActivity(applicationId, "NOTE", `Lettre de motivation écrite par ${assistantName()}`);
   await logMcpActivity("saveCoverLetter", { detail: JSON.stringify({ applicationId, length: content.length }) });
@@ -256,8 +270,10 @@ export async function saveCvTool(applicationId: string, content: unknown, option
   await assertOwnedApplication(applicationId);
   let normalized = normalizeCvContent(content);
   if (options.fitToOnePage) normalized = fitCvToOnePage(normalized);
-  await saveCvContent(applicationId, normalized);
-  if (options.language) await prisma.generatedCv.update({ where: { applicationId }, data: { language: options.language } });
+  await trackChanges("saveCv", applicationTargets(applicationId, ["application", "generatedCv"]), async () => {
+    await saveCvContent(applicationId, normalized);
+    if (options.language) await prisma.generatedCv.update({ where: { applicationId }, data: { language: options.language } });
+  });
   await logActivity(applicationId, "NOTE", `CV adapté écrit par ${assistantName()}`);
   await logMcpActivity("saveCv", { detail: JSON.stringify({ applicationId, sections: normalized.sections.length }) });
   return {
@@ -310,7 +326,9 @@ export async function saveCompatibilityTool(applicationId: string, estimate: Ass
     ...(estimate.requiredLanguages ? { requiredLanguages: JSON.stringify(estimate.requiredLanguages) } : {}),
     ...(estimate.offerText ? { rawExtractedText: estimate.offerText.slice(0, 8000) } : {}),
   };
-  await prisma.jobAnalysis.upsert({ where: { applicationId }, create: { applicationId, ...fields }, update: fields });
+  await trackChanges("saveCompatibility", applicationTargets(applicationId, ["jobAnalysis"]), () =>
+    prisma.jobAnalysis.upsert({ where: { applicationId }, create: { applicationId, ...fields }, update: fields }),
+  );
   await logActivity(applicationId, "NOTE", `Compatibilité estimée par ${assistantName()} : ${fields.matchScore} %`);
   await logMcpActivity("saveCompatibility", { detail: JSON.stringify({ applicationId, matchScore: fields.matchScore }) });
   revalidatePath("/", "layout");
@@ -325,7 +343,7 @@ export async function recalculateCompatibilityTool(applicationId: string) {
   await assertOwnedApplication(applicationId);
   const existing = await prisma.jobAnalysis.findUnique({ where: { applicationId }, select: { id: true } });
   if (!existing) throw new Error("Aucune analyse à recalculer : enregistre d'abord une compatibilité avec saveCompatibility.");
-  const { match, eligibility } = await recalculateJobMatch(applicationId);
+  const { match, eligibility } = await trackChanges("recalculateCompatibility", applicationTargets(applicationId, ["jobAnalysis"]), () => recalculateJobMatch(applicationId));
   await logMcpActivity("recalculateCompatibility", { detail: JSON.stringify({ applicationId, matchScore: match.total }) });
   return { id: applicationId, matchScore: match.total, factors: match.factors, eligibilityStatus: eligibility.status, recommendation: match.recommendation };
 }
@@ -360,13 +378,19 @@ export async function uploadDocumentTool(input: {
   if (!input.text && !input.base64) throw new Error("Donne le contenu du fichier : text pour un texte, base64 pour un fichier binaire.");
   const bytes = input.base64 ? Buffer.from(input.base64, "base64") : Buffer.from(input.text ?? "", "utf8");
   if (bytes.length > MAX_MCP_DOCUMENT_BYTES) throw new Error("Fichier trop volumineux pour un envoi par l'assistant (5 Mo maximum).");
-  const document = await storeApplicationDocument({
-    applicationId: input.applicationId,
-    fileName: input.fileName,
-    category: readDocumentCategory(input.category),
-    bytes,
-    mimeType: input.mimeType ?? (input.text ? "text/plain" : null),
-  });
+  const document = await trackChanges(
+    "uploadDocument",
+    [],
+    () =>
+      storeApplicationDocument({
+        applicationId: input.applicationId,
+        fileName: input.fileName,
+        category: readDocumentCategory(input.category),
+        bytes,
+        mimeType: input.mimeType ?? (input.text ? "text/plain" : null),
+      }),
+    { created: (stored) => [{ model: "document", keyValue: stored.id }] },
+  );
   revalidatePath(`/opportunities/${input.applicationId}`);
   await logMcpActivity("uploadDocument", { detail: JSON.stringify({ applicationId: input.applicationId, documentId: document.id }) });
   return { id: document.id, name: document.name, url: `/api/documents/${document.id}` };
@@ -377,7 +401,9 @@ export async function deleteDocumentTool(documentId: string) {
   const { id: userId } = await requireUser();
   const found = await prisma.document.findFirst({ where: { id: documentId, userId }, select: { id: true } });
   if (!found) throw new Error(`Document introuvable : ${documentId}`);
-  await deleteApplicationDocument(documentId);
+  // Only the row goes: the file stays on disk, so the history can bring the
+  // document back.
+  await trackChanges("deleteDocument", [{ model: "document", keyValue: documentId }], () => deleteApplicationDocument(documentId));
   await logMcpActivity("deleteDocument", { detail: JSON.stringify({ documentId }) });
   return { id: documentId, deleted: true };
 }

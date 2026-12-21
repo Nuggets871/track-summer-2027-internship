@@ -3,23 +3,26 @@ import { getMcpConnections, getMcpSummary } from "@/lib/data/mcp";
 import { InboxView } from "@/components/inbox/inbox-view";
 import { McpMonitor } from "@/components/inbox/mcp-monitor";
 import { AgentConnections } from "@/components/inbox/agent-connections";
+import { McpHistory } from "@/components/inbox/mcp-history";
+import { getMcpHistory } from "@/lib/mcp/change-log";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata = { title: "Agent IA" };
 
-const TABS = ["pistes", "connexions"];
+const TABS = ["pistes", "connexions", "historique"];
 
 /**
  * The assistant working for the student, in one place: what it brought in to
- * sort, and the connections that let it in.
+ * sort, the connections that let it in, and what it changed.
  */
 export default async function AgentPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
-  const [advertisedLeads, spontaneousLeads, summary, connections, { tab }] = await Promise.all([
+  const [advertisedLeads, spontaneousLeads, summary, connections, history, { tab }] = await Promise.all([
     getAdvertisedLeads(),
     getSpontaneousLeads(),
     getMcpSummary(),
     getMcpConnections(),
+    getMcpHistory(),
     searchParams,
   ]);
   const leadCount = advertisedLeads.length + spontaneousLeads.length;
@@ -44,12 +47,16 @@ export default async function AgentPage({ searchParams }: { searchParams: Promis
           <TabsTrigger value="connexions">
             Connexions <span className="tabular-nums text-subtle-foreground">{connections.length}</span>
           </TabsTrigger>
+          {(connections.length > 0 || history.length > 0) && <TabsTrigger value="historique">Historique</TabsTrigger>}
         </TabsList>
         <TabsContent value="pistes" className="mt-5">
           <InboxView advertisedLeads={advertisedLeads} spontaneousLeads={spontaneousLeads} />
         </TabsContent>
         <TabsContent value="connexions" className="mt-5">
           <AgentConnections connections={connections} />
+        </TabsContent>
+        <TabsContent value="historique" className="mt-5">
+          <McpHistory sessions={history} />
         </TabsContent>
       </Tabs>
     </div>

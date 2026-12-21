@@ -3,13 +3,17 @@ import { requireUser } from "@/lib/auth/dal";
 import { getSettings } from "@/lib/data/settings";
 import { TERMINAL_STAGE_KEYS } from "@/lib/constants";
 import { daysUntil, safeJsonParse } from "@/lib/utils";
+import { groupIntoSessions } from "@/lib/mcp/change-log";
+
+/** How far back the bell shows an assistant's sessions. */
+const ASSISTANT_ALERT_DAYS = 7;
 
 export type SmartAlert = {
   id: string;
   severity: "info" | "warning" | "critical";
   message: string;
   href: string;
-  category: "deadline" | "next-action" | "stale";
+  category: "deadline" | "next-action" | "stale" | "assistant";
   date: Date;
   /** Already seen in the bell - cleared when the panel is opened. */
   read: boolean;
@@ -17,19 +21,25 @@ export type SmartAlert = {
 
 /**
  * Every alert here is derived live from opportunities using the thresholds
- * in Settings - nothing is persisted, so there is never a stale
+ * in Settings, and from the assistants' change history - nothing is persisted, so there is never a stale
  * notification to clean up. This is the single source for both the bell in
  * the topbar and Home's "Actions à faire".
  */
 export async function getSmartAlerts(): Promise<SmartAlert[]> {
   const [{ id: userId }, settings] = await Promise.all([requireUser(), getSettings()]);
 
-  const [activeApplications, owner] = await Promise.all([
+  const [activeApplications, owner, assistantChanges] = await Promise.all([
     prisma.application.findMany({
       where: { userId, deletedAt: null, status: { key: { notIn: TERMINAL_STAGE_KEYS } } },
       include: { company: true, status: true },
     }),
     prisma.user.findUnique({ where: { id: userId }, select: { readAlertIds: true } }),
+    prisma.mcpChange.findMany({
+      where: { userId, createdAt: { gte: new Date(Date.now() - ASSISTANT_ALERT_DAYS * 86_400_000) } },
+      orderBy: { createdAt: "desc" },
+      take: 300,
+      select: { id: true, connectionId: true, connectionName: true, createdAt: true, revertedAt: true },
+    }),
   ]);
 
   const readIds = new Set(safeJsonParse<string[]>(owner?.readAlertIds, []));
@@ -88,6 +98,21 @@ export async function getSmartAlerts(): Promise<SmartAlert[]> {
         });
       }
     }
+  }
+
+  // 4. What an assistant changed, one alert per session. Keyed on its newest
+  // change, so a session that goes on comes back as unread.
+  for (const session of groupIntoSessions(assistantChanges)) {
+    const pending = session.rows.filter((row) => !row.revertedAt).length;
+    if (!pending) continue;
+    alerts.push({
+      id: `assistant-${session.rows[0].id}`,
+      severity: "info",
+      category: "assistant",
+      message: `${session.connectionName} a fait ${pending} modification${pending > 1 ? "s" : ""}`,
+      href: "/agent?tab=historique",
+      date: session.rows[0].createdAt,
+    });
   }
 
   return alerts
