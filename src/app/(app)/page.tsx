@@ -246,16 +246,6 @@ export default async function HomePage() {
     </p>
   );
 
-  // A folder still being filled: the greeting and that folder, nothing at zero.
-  if (journey?.pending) {
-    return (
-      <div className="flex w-full flex-col">
-        {greetingRow}
-        <JourneyCard state={journey} label={firstName ? `Dossier de ${firstName}` : "Ton dossier"} />
-      </div>
-    );
-  }
-
   const model = buildSceneModel({
     applications: data.pipeline,
     sentTotal: data.counts.sent,
@@ -265,6 +255,11 @@ export default async function HomePage() {
   return (
     <div className="flex w-full flex-col">
       {greetingRow}
+      {journey?.pending && (
+        <div className={cn("mb-4", isForestAmbiance(ambiance.id) && "max-md:mb-9")}>
+          <JourneyCard state={journey} />
+        </div>
+      )}
       <div className="relative">
         <Hero data={data} ambiance={ambiance} palette={look.palette} model={model} />
         {isForestAmbiance(ambiance.id) && <HeroUndergrowth ambiance={ambiance.id} />}
