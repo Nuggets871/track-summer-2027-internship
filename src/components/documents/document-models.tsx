@@ -6,7 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AutoTextarea } from "@/components/profile/auto-textarea";
+import { Textarea } from "@/components/ui/textarea";
 import { ReferenceLetterPanel } from "@/components/profile/reference-letter-panel";
 import { clearCvTemplate, importCvTemplate, saveSpontaneousReference } from "@/lib/actions/document-models";
 
@@ -110,17 +110,18 @@ function SpontaneousReferenceButton({ reference }: { reference: string | null })
         <PenLine /> {reference ? "Modifier" : "Coller un mail"}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent size="lg">
+        <DialogContent size="xl" className="flex h-[92dvh] max-h-[92dvh] flex-col">
           <DialogHeader>
             <DialogTitle>Mail de candidature spontanée</DialogTitle>
             <p className="text-[13px] leading-relaxed text-muted-foreground">
               Colle un mail que tu as envoyé. Les prochains messages en reprennent le ton, la longueur et la structure, avec le contenu de chaque entreprise.
             </p>
           </DialogHeader>
-          <DialogBody className="pb-3">
-            <AutoTextarea
-              minRows={12}
-              maxHeight={480}
+          {/* The field takes the room left and scrolls on its own, so the title
+              and the buttons stay in sight however long the email is. */}
+          <DialogBody className="min-h-0 flex-1 pb-3">
+            <Textarea
+              className="h-full resize-none overflow-y-auto leading-relaxed"
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               placeholder={"Bonjour Madame Durand,\n\n..."}
@@ -152,11 +153,11 @@ function SpontaneousReferenceButton({ reference }: { reference: string | null })
  */
 export function DocumentModels({
   cvTemplateName,
-  hasLetter,
+  referenceLetter,
   spontaneousReference,
 }: {
   cvTemplateName: string | null;
-  hasLetter: boolean;
+  referenceLetter: string | null;
   spontaneousReference: string | null;
 }) {
   return (
@@ -164,8 +165,8 @@ export function DocumentModels({
       <ModelRow icon={FileText} title="CV Word" state={cvTemplateName ?? "Sa mise en page est gardée, seul le texte s'adapte à chaque offre."}>
         <CvTemplateButtons hasTemplate={Boolean(cvTemplateName)} />
       </ModelRow>
-      <ModelRow icon={Mail} title="Lettre de motivation" state={hasLetter ? "Enregistrée" : "Chaque nouvelle lettre reprend sa voix et sa structure."}>
-        <ReferenceLetterPanel hasLetter={hasLetter} label={hasLetter ? "Voir" : "Ajouter"} size="sm" />
+      <ModelRow icon={Mail} title="Lettre de motivation" state={referenceLetter ? "Enregistrée" : "Chaque nouvelle lettre reprend sa voix et sa structure."}>
+        <ReferenceLetterPanel letter={referenceLetter} label={referenceLetter ? "Voir" : "Ajouter"} size="sm" />
       </ModelRow>
       <ModelRow
         icon={Send}
