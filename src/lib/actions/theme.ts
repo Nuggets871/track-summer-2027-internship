@@ -64,3 +64,21 @@ export async function saveAmbiance(next: string): Promise<{ ok: boolean }> {
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/** Turns the fairy cursor on or off for the signed-in account. The page has
+ * already switched; this keeps it on the next load and on other devices. */
+export async function saveFairyCursor(enabled: boolean): Promise<{ ok: boolean }> {
+  const { id: userId } = await requireUser();
+  const fairyCursor = enabled === true;
+
+  await withSettingsRowRace(() =>
+    prisma.setting.upsert({
+      where: { userId },
+      update: { fairyCursor },
+      create: { userId, fairyCursor },
+    }),
+  );
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

@@ -8,6 +8,7 @@ import { TopNav } from "@/components/layout/top-nav";
 import { ForestTrunks } from "@/components/layout/forest-trunks";
 import { ForestFloor } from "@/components/home/forest-undergrowth";
 import { CritterTouch } from "@/components/layout/critter-touch";
+import { FairySparkles } from "@/components/layout/fairy-sparkles";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { QuickAddDialog } from "@/components/layout/quick-add-dialog";
 import { getSearchIndex } from "@/lib/data/search-index";
@@ -113,7 +114,8 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
 
   return (
     // The look of the account is rendered with the page: the palette as
-    // `data-theme`, the ambiance as `data-ambiance`, and the mode as the
+    // `data-theme`, the ambiance as `data-ambiance`, the fairy cursor as
+    // `data-cursor`, and the mode as the
     // class next-themes would have put there, so the first frame is already
     // dressed and nothing has to be patched before or after paint.
     // suppressHydrationWarning is what lets next-themes own the class from
@@ -122,6 +124,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       data-theme={look.palette}
       data-ambiance={ambiance.id}
+      data-cursor={look.fairyCursor ? "fee" : undefined}
       className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} ${fraunces.variable} ${cormorant.variable} ${barlowCondensed.variable} antialiased ${mode === "dark" ? "dark" : mode === "light" ? "light" : ""}`}
       suppressHydrationWarning
     >
@@ -134,6 +137,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           {isForestAmbiance(ambiance.id) && <ForestTrunks ambiance={ambiance.id} />}
           {isForestAmbiance(ambiance.id) && <ForestFloor ambiance={ambiance.id} />}
           {ambiance.liveScene && <CritterTouch />}
+          <FairySparkles />
           <TopNav userMenu={<UserMenu collapsed={false} />} isAdmin={user.isAdmin} badges={badges} />
           {/* The page takes the whole width, with a gutter that widens in a
               forest ambiance to leave the sides to the trunks. On a phone

@@ -475,6 +475,68 @@ select:disabled {
   cursor: not-allowed;
 }
 
+/*
+ * The fairy cursor (Paramètres > Apparence): a little fairy holds the
+ * pointer, the star of her wand on the exact spot that gets clicked (6 6).
+ * Sparkles join the star on whatever acts. A text field keeps its caret bar
+ * and a disabled control its sign, which say something the fairy does not.
+ */
+@media (pointer: fine) {
+  html[data-cursor="fee"] {
+    cursor: url("/cursors/fee.svg") 6 6, auto;
+  }
+  html[data-cursor="fee"]
+    :is(
+      a[href],
+      button,
+      [role="button"],
+      [role="tab"],
+      [role="checkbox"],
+      [role="switch"],
+      [role="menuitem"],
+      [role="option"],
+      summary,
+      label[for],
+      select,
+      .cursor-pointer,
+      .forest-touch
+    ) {
+    cursor: url("/cursors/fee-clic.svg") 6 6, pointer;
+  }
+  html[data-cursor="fee"] :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"]), textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+  html[data-cursor="fee"] :is(:disabled, [aria-disabled="true"], [data-disabled]) {
+    cursor: not-allowed;
+  }
+}
+
+/* The sparkles of her click (see FairySparkles). */
+.fairy-burst {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+}
+.fairy-burst > span {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px;
+  background: #ffc93d;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: fairy-sparkle 600ms ease-out both;
+}
+@keyframes fairy-sparkle {
+  from {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--sparkle-x), var(--sparkle-y)) scale(1) rotate(90deg);
+    opacity: 0;
+  }
+}
+
 /* The ring follows whatever radius the element already has. It used to force
  * `border-radius: 6px` here, which quietly flattened every rounded surface the
  * moment it received focus, a dialog included. */
