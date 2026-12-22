@@ -8,7 +8,7 @@ import { DEFAULT_AMBIANCE, resolveAmbiance, type AmbianceId } from "@/lib/ambian
  * The look of the account on the other side of this request: the palette and
  * the mode, read from its session cookie.
  *
- * The ambiance rides along: it decides whether the palette and the mode are
+ * The ambiance and the fairy cursor ride along: it decides whether the palette and the mode are
  * used at all (see src/lib/ambiance.ts).
  *
  * The layouts render the page around these, so the first frame already wears
@@ -18,9 +18,9 @@ import { DEFAULT_AMBIANCE, resolveAmbiance, type AmbianceId } from "@/lib/ambian
  * cannot be resolved (no cookie, an expired session, a database hiccup) falls
  * back on the app's own rose and the operating system's mode, never throws.
  */
-export type CurrentTheme = { palette: string; mode: ThemeMode; ambiance: AmbianceId };
+export type CurrentTheme = { palette: string; mode: ThemeMode; ambiance: AmbianceId; fairyCursor: boolean };
 
-const FALLBACK: CurrentTheme = { palette: DEFAULT_PALETTE, mode: DEFAULT_MODE, ambiance: DEFAULT_AMBIANCE };
+const FALLBACK: CurrentTheme = { palette: DEFAULT_PALETTE, mode: DEFAULT_MODE, ambiance: DEFAULT_AMBIANCE, fairyCursor: false };
 
 export async function getCurrentTheme(): Promise<CurrentTheme> {
   try {
@@ -31,7 +31,7 @@ export async function getCurrentTheme(): Promise<CurrentTheme> {
       where: { tokenHash: createHash("sha256").update(secret).digest("hex") },
       select: {
         expiresAt: true,
-        user: { select: { settings: { select: { iconPalette: true, theme: true, ambiance: true } } } },
+        user: { select: { settings: { select: { iconPalette: true, theme: true, ambiance: true, fairyCursor: true } } } },
       },
     });
     if (!session || session.expiresAt < new Date()) return FALLBACK;
@@ -41,6 +41,7 @@ export async function getCurrentTheme(): Promise<CurrentTheme> {
       palette: resolvePalette(settings?.iconPalette ?? DEFAULT_PALETTE),
       mode: settings?.theme === "light" || settings?.theme === "dark" ? settings.theme : DEFAULT_MODE,
       ambiance: resolveAmbiance(settings?.ambiance),
+      fairyCursor: settings?.fairyCursor ?? false,
     };
   } catch {
     return FALLBACK;

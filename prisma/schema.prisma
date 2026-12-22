@@ -554,6 +554,9 @@ model Setting {
   // garden follows the palette and the mode; the three forest ambiances carry
   // their own colours.
   ambiance             String    @default("jardin")
+  // A little fairy instead of the mouse pointer, her wand on what she
+  // clicks (Paramètres > Apparence). Off unless the person turns it on.
+  fairyCursor          Boolean   @default(false)
   followUpRuleDays     Int       @default(7)
   staleOpportunityDays Int       @default(14)
   deadlineWarningDays  Int       @default(3)

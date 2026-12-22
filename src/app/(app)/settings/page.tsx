@@ -10,6 +10,7 @@ import { DataBackupPanel } from "@/components/settings/data-backup-panel";
 import { demoDataAllowed } from "@/lib/demo-data";
 import { ThemeSettingsCard } from "@/components/settings/theme-settings-card";
 import { AmbianceSettingsCard } from "@/components/settings/ambiance-settings-card";
+import { FairyCursorCard } from "@/components/settings/fairy-cursor-card";
 import { getCurrentTheme } from "@/lib/data/theme";
 import { getAmbiance } from "@/lib/ambiance";
 import { TrashPanel } from "@/components/settings/trash-panel";
@@ -55,6 +56,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <div className="flex flex-col gap-4">
             <AmbianceSettingsCard current={look.ambiance} />
             <ThemeSettingsCard waiting={getAmbiance(look.ambiance).forcedMode !== null} />
+            <FairyCursorCard initial={look.fairyCursor} />
           </div>
         </TabsContent>
         <TabsContent value="data" className="mt-5 max-w-3xl">
